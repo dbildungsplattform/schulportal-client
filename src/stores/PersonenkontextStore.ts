@@ -2,11 +2,13 @@ import axiosApiInstance from '@/services/ApiService';
 import { getResponseErrorCode } from '@/utils/errorHandlers';
 import { defineStore, type Store, type StoreDefinition } from 'pinia';
 import {
+  PersonenApiFactory,
   PersonenkontextApiFactory,
   type DbiamCreatePersonenkontextBodyParams,
   type DbiamCreatePersonWithPersonenkontexteBodyParams,
   type DBiamPersonenkontextResponse,
   type DBiamPersonResponse,
+  type PersonenApiInterface,
   type PersonenkontextApiInterface,
   type PersonenkontexteUpdateResponse,
   type PersonenzuordnungBodyParams,
@@ -17,6 +19,7 @@ import {
 import { usePersonStore, type PersonStore } from './PersonStore';
 import type { Zuordnung } from './types/Zuordnung';
 
+const personenApi: PersonenApiInterface = PersonenApiFactory(undefined, '', axiosApiInstance);
 const personenKontextApi: PersonenkontextApiInterface = PersonenkontextApiFactory(undefined, '', axiosApiInstance);
 
 export enum KlassenOption {
@@ -143,7 +146,7 @@ export const usePersonenkontextStore: StoreDefinition<
       this.errorCode = '';
       try {
         const { data }: { data: PersonenkontexteUpdateResponse } =
-          await personenKontextApi.personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu(
+          await personenApi.personenkontextControllerAddLandesbedienstetenzuordnung(
             personId,
             buildUpdateParams(updatedPersonenkontexte),
             personalnummer,
@@ -165,7 +168,7 @@ export const usePersonenkontextStore: StoreDefinition<
       this.errorCode = '';
       try {
         const { data }: { data: PersonenkontexteUpdateResponse } =
-          await personenKontextApi.personenkontextControllerBearbeitePersonenzuordnungen(
+          await personenApi.personenkontextControllerEditPersonenzuordnungen(
             personId,
             buildUpdateParams(updatedPersonenkontexte),
             personalnummer,

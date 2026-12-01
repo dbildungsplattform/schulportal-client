@@ -110,7 +110,7 @@ describe('useZuordnungCreation', () => {
       await flushPromises();
     };
     const mockCommit = (status: number, data: unknown): void => {
-      mockAdapter.onPut(new RegExp(`^/api/personenkontexte/person/${personId.value}`)).replyOnce(status, data);
+      mockAdapter.onPut(new RegExp(`^/api/personen/${personId.value}/personenkontexte`)).replyOnce(status, data);
     };
     const prepareAddition = async (organisation: Organisation = DoFactory.getSchule()): Promise<void> => {
       await selectRolle(lehrRolle, organisation);

@@ -76,7 +76,7 @@ describe('useZuordnungDeletion', () => {
     authStore.currentUser = DoFactory.getUserinfoResponse({ personId: DoFactory.getPerson().id });
     const deletion: ZuordnungDeletion = useZuordnungDeletion({ personId, isEditActive, mode, state });
 
-    const putUrl = (): string => `/api/personenkontexte/person/${personId.value}`;
+    const putUrl = (): string => `/api/personen/${personId.value}/personenkontexte`;
     const setSelection = (...selected: ZuordnungWithKlasse[]): void => {
       state.selectedZuordnungen.value = selected;
     };

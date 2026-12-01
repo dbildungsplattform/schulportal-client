@@ -2,12 +2,10 @@ import {
   DbiamPersonenuebersichtApiFactory,
   OrganisationsTyp,
   PersonenApiFactory,
-  PersonenkontextApiFactory,
   RollenArt,
   type DbiamPersonenuebersichtApiInterface,
   type DBiamPersonenuebersichtResponse,
   type PersonenApiInterface,
-  type PersonenkontextApiInterface,
   type PersonenkontexteUpdateResponse,
   type PersonenzuordnungenBearbeitenBodyParams,
 } from '@/api-client/generated';
@@ -28,7 +26,6 @@ import { PersonenUebersicht } from './types/PersonenUebersicht';
 import { Zuordnung } from './types/Zuordnung';
 
 const personenApi: PersonenApiInterface = PersonenApiFactory(undefined, '', axiosApiInstance);
-const personenKontextApi: PersonenkontextApiInterface = PersonenkontextApiFactory(undefined, '', axiosApiInstance);
 const personenuebersichtApi: DbiamPersonenuebersichtApiInterface = DbiamPersonenuebersichtApiFactory(
   undefined,
   '',
@@ -55,7 +52,7 @@ async function updatePersonenkontexte(
   };
 
   const { data }: { data: PersonenkontexteUpdateResponse } =
-    await personenKontextApi.personenkontextControllerBearbeitePersonenzuordnungen(personId, updateParams);
+    await personenApi.personenkontextControllerEditPersonenzuordnungen(personId, updateParams);
 
   return data;
 }

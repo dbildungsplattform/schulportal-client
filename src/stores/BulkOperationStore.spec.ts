@@ -67,7 +67,7 @@ describe('BulkOperationStore', () => {
       };
 
       mockAdapter.onGet('/api/dbiam/personenuebersicht/1').replyOnce(200, mockPersonResponse);
-      mockAdapter.onPut('/api/personenkontexte/person/1').replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut('/api/personen/1/personenkontexte').replyOnce(200, mockUpdateResponse);
 
       const unassign: Promise<void> = bulkOperationStore.bulkUnassignPersonenFromOrg('1234', [mockPersonId]);
       expect(bulkOperationStore.currentOperation?.progress).toBe(0);
@@ -106,7 +106,7 @@ describe('BulkOperationStore', () => {
       };
 
       mockAdapter.onGet(`/api/dbiam/personenuebersicht/${person.personId}`).replyOnce(200, mockPersonResponse);
-      mockAdapter.onPut(`/api/personenkontexte/person/${person.personId}`).replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut(`/api/personen/${person.personId}/personenkontexte`).replyOnce(200, mockUpdateResponse);
 
       const unassign: Promise<void> = bulkOperationStore.bulkUnassignPersonenFromOrg(mockSchule.id, [mockPersonId]);
 
@@ -171,7 +171,7 @@ describe('BulkOperationStore', () => {
         ],
       };
       mockAdapter.onGet('/api/dbiam/personenuebersicht/1').replyOnce(200, mockPersonResponse);
-      mockAdapter.onPut('/api/personenkontexte/person/1').replyOnce(500, { i18nKey: 'mockServerError' });
+      mockAdapter.onPut('/api/personen/1/personenkontexte').replyOnce(500, { i18nKey: 'mockServerError' });
 
       await bulkOperationStore.bulkUnassignPersonenFromOrg('1234', [mockPersonId]);
 
@@ -420,8 +420,8 @@ describe('BulkOperationStore', () => {
         .onGet('/api/dbiam/personenuebersicht/2')
         .replyOnce(200, DoFactory.getDBiamPersonenuebersichtResponse({ personId: '2' }, { organisation: orga }));
 
-      mockAdapter.onPut('/api/personenkontexte/person/1').replyOnce(200, mockUpdateResponse);
-      mockAdapter.onPut('/api/personenkontexte/person/2').replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut('/api/personen/1/personenkontexte').replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut('/api/personen/2/personenkontexte').replyOnce(200, mockUpdateResponse);
 
       const modifyPromise: Promise<void> = bulkOperationStore.bulkModifyPersonenRolle(
         personIds,
@@ -471,8 +471,8 @@ describe('BulkOperationStore', () => {
         .replyOnce(200, DoFactory.getDBiamPersonenuebersichtResponse({ personId: '1' }, { organisation }));
       mockAdapter.onGet('/api/dbiam/personenuebersicht/2').replyOnce(200, mockPersonResponse);
 
-      mockAdapter.onPut('/api/personenkontexte/person/1').replyOnce(200, mockUpdateResponse);
-      mockAdapter.onPut('/api/personenkontexte/person/2').replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut('/api/personen/1/personenkontexte').replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut('/api/personen/2/personenkontexte').replyOnce(200, mockUpdateResponse);
 
       const modifyPromise: Promise<void> = bulkOperationStore.bulkModifyPersonenRolle(
         personIds,
@@ -559,7 +559,7 @@ describe('BulkOperationStore', () => {
       });
       mockUpdateResponses.forEach((response: PersonenkontexteUpdateResponse) => {
         mockAdapter
-          .onPut(`/api/personenkontexte/person/${response.dBiamPersonenkontextResponses[0]!.personId}`)
+          .onPut(`/api/personen/${response.dBiamPersonenkontextResponses[0]!.personId}/personenkontexte`)
           .replyOnce(200, response);
       });
 
@@ -656,7 +656,7 @@ describe('BulkOperationStore', () => {
       });
 
       mockAdapter.onGet(`/api/dbiam/personenuebersicht/${personId}`).replyOnce(200, mockPersonResponse);
-      mockAdapter.onPut(`/api/personenkontexte/person/${personId}`).replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut(`/api/personen/${personId}/personenkontexte`).replyOnce(200, mockUpdateResponse);
 
       await bulkOperationStore.bulkModifyPersonenRolle(
         [personId],
@@ -732,7 +732,7 @@ describe('BulkOperationStore', () => {
       });
 
       mockAdapter.onGet(`/api/dbiam/personenuebersicht/${personId}`).replyOnce(200, mockPersonResponse);
-      mockAdapter.onPut(`/api/personenkontexte/person/${personId}`).replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut(`/api/personen/${personId}/personenkontexte`).replyOnce(200, mockUpdateResponse);
 
       await bulkOperationStore.bulkModifyPersonenRolle([personId], selectedOrganisationId, selectedRolleId);
 
@@ -833,7 +833,7 @@ describe('BulkOperationStore', () => {
       });
 
       mockAdapter.onGet(`/api/dbiam/personenuebersicht/${personId}`).replyOnce(200, mockPersonResponse);
-      mockAdapter.onPut(`/api/personenkontexte/person/${personId}`).replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut(`/api/personen/${personId}/personenkontexte`).replyOnce(200, mockUpdateResponse);
 
       await bulkOperationStore.bulkModifyPersonenRolle([personId], selectedOrganisationId, selectedRolleId);
 
@@ -887,7 +887,7 @@ describe('BulkOperationStore', () => {
         }),
       );
 
-      mockAdapter.onPut('/api/personenkontexte/person/2').replyOnce(500, { i18nKey: 'mockPutError' });
+      mockAdapter.onPut('/api/personen/2/personenkontexte').replyOnce(500, { i18nKey: 'mockPutError' });
 
       const modifyPromise: Promise<void> = bulkOperationStore.bulkModifyPersonenRolle(
         personIds,
@@ -1031,7 +1031,7 @@ describe('BulkOperationStore', () => {
       };
 
       mockAdapter.onGet(`/api/dbiam/personenuebersicht/${personId}`).replyOnce(200, mockPersonResponse);
-      mockAdapter.onPut(`/api/personenkontexte/person/${personId}`).replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut(`/api/personen/${personId}/personenkontexte`).replyOnce(200, mockUpdateResponse);
 
       const unassignPromise: Promise<void> = bulkOperationStore.bulkUnassignPersonenFromRolle(
         organisationId,
@@ -1115,7 +1115,7 @@ describe('BulkOperationStore', () => {
       };
 
       mockAdapter.onGet(`/api/dbiam/personenuebersicht/${personId}`).replyOnce(200, mockPersonResponse);
-      mockAdapter.onPut(`/api/personenkontexte/person/${personId}`).replyOnce(200, mockUpdateResponse);
+      mockAdapter.onPut(`/api/personen/${personId}/personenkontexte`).replyOnce(200, mockUpdateResponse);
 
       const unassignPromise: Promise<void> = bulkOperationStore.bulkUnassignPersonenFromRolle(
         organisationId,
@@ -1237,7 +1237,7 @@ describe('BulkOperationStore', () => {
       );
 
       mockAdapter.onGet(`/api/dbiam/personenuebersicht/${mockPersonId}`).replyOnce(200, mockKontexte.get(mockPersonId));
-      mockAdapter.onPut(`/api/personenkontexte/person/${mockPersonId}`).replyOnce(500, { i18nKey: 'mockPutError' });
+      mockAdapter.onPut(`/api/personen/${mockPersonId}/personenkontexte`).replyOnce(500, { i18nKey: 'mockPutError' });
 
       const unassignPromise: Promise<void> = bulkOperationStore.bulkUnassignPersonenFromRolle(
         mockSchule.id,
@@ -1345,7 +1345,7 @@ describe('BulkOperationStore', () => {
         .onGet(`/api/dbiam/personenuebersicht/${personId}`)
         .replyOnce(200, DoFactory.getDBiamPersonenuebersichtResponse({ personId }));
       mockAdapter
-        .onPut(`/api/personenkontexte/person/${personId}`)
+        .onPut(`/api/personen/${personId}/personenkontexte`)
         .replyOnce(200, DoFactory.getPersonenkontextUpdateResponse());
 
       expect(bulkOperationStore.currentOperation?.isRunning).toBe(true);
@@ -1412,7 +1412,7 @@ describe('BulkOperationStore', () => {
         mockAdapter.onGet(`/api/dbiam/personenuebersicht/${personId}`).replyOnce(200, mockKontexte.get(personId));
       });
       mockPersonIds.forEach((personId: string) => {
-        mockAdapter.onPut(`/api/personenkontexte/person/${personId}`).replyOnce(200, []);
+        mockAdapter.onPut(`/api/personen/${personId}/personenkontexte`).replyOnce(200, []);
       });
 
       await bulkOperationStore.bulkChangeKlasse(mockPersonIds, mockSchule.id, klassenId);
@@ -1425,7 +1425,7 @@ describe('BulkOperationStore', () => {
       mockAdapter
         .onGet(`/api/dbiam/personenuebersicht/${personIds[1]}`)
         .replyOnce(200, DoFactory.getDBiamPersonenuebersichtResponse({ personId: personIds[1] }));
-      mockAdapter.onPut(`/api/personenkontexte/person/${personIds[1]}`).replyOnce(500, { i18nKey: 'putError' });
+      mockAdapter.onPut(`/api/personen/${personIds[1]}/personenkontexte`).replyOnce(500, { i18nKey: 'putError' });
 
       const bulkChangeKlassePromise: Promise<void> = bulkOperationStore.bulkChangeKlasse(
         personIds,
