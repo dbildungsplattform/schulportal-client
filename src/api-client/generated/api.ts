@@ -1506,19 +1506,19 @@ export interface ImportvorgangByIdBodyParams {
  */
 export interface LandesbedienstetenzuordnungHinzufuegenBodyParams {
     /**
-     * Date of the most recently changed assignment.
+     * Date of the most recently changed Zuordnung.
      * @type {string}
      * @memberof LandesbedienstetenzuordnungHinzufuegenBodyParams
      */
     'lastModified'?: string | null;
     /**
-     * Number of assignments in the current snapshot.
+     * Number of Zuordnungen in the current snapshot.
      * @type {number}
      * @memberof LandesbedienstetenzuordnungHinzufuegenBodyParams
      */
     'count': number;
     /**
-     * New assignments only.
+     * New Zuordnungen only.
      * @type {Array<PersonenzuordnungBodyParams>}
      * @memberof LandesbedienstetenzuordnungHinzufuegenBodyParams
      */
@@ -3724,19 +3724,19 @@ export interface PersonenzuordnungBodyParams {
  */
 export interface PersonenzuordnungenBearbeitenBodyParams {
     /**
-     * Date of the most recently changed assignment.
+     * Date of the most recently changed Zuordnung.
      * @type {string}
      * @memberof PersonenzuordnungenBearbeitenBodyParams
      */
     'lastModified'?: string | null;
     /**
-     * Number of assignments in the current snapshot.
+     * Number of Zuordnungen in the current snapshot.
      * @type {number}
      * @memberof PersonenzuordnungenBearbeitenBodyParams
      */
     'count': number;
     /**
-     * Complete desired assignment set.
+     * Complete desired Zuordnungen set.
      * @type {Array<PersonenzuordnungBodyParams>}
      * @memberof PersonenzuordnungenBearbeitenBodyParams
      */
@@ -11091,6 +11091,110 @@ export const PersonenApiAxiosParamCreator = function (configuration?: Configurat
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        personenkontextControllerAddLandesbedienstetenzuordnung: async (personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'personId' is not null or undefined
+            assertParamExists('personenkontextControllerAddLandesbedienstetenzuordnung', 'personId', personId)
+            // verify required parameter 'landesbedienstetenzuordnungHinzufuegenBodyParams' is not null or undefined
+            assertParamExists('personenkontextControllerAddLandesbedienstetenzuordnung', 'landesbedienstetenzuordnungHinzufuegenBodyParams', landesbedienstetenzuordnungHinzufuegenBodyParams)
+            const localVarPath = `/api/personen/{personId}/landesbedienstetenzuordnungen`
+                .replace(`{${"personId"}}`, encodeURIComponent(String(personId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            // authentication oauth2 required
+            // oauth required
+            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
+
+            if (personalnummer !== undefined) {
+                localVarQueryParameter['personalnummer'] = personalnummer;
+            }
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(landesbedienstetenzuordnungHinzufuegenBodyParams, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        personenkontextControllerEditPersonenzuordnungen: async (personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'personId' is not null or undefined
+            assertParamExists('personenkontextControllerEditPersonenzuordnungen', 'personId', personId)
+            // verify required parameter 'personenzuordnungenBearbeitenBodyParams' is not null or undefined
+            assertParamExists('personenkontextControllerEditPersonenzuordnungen', 'personenzuordnungenBearbeitenBodyParams', personenzuordnungenBearbeitenBodyParams)
+            const localVarPath = `/api/personen/{personId}/personenkontexte`
+                .replace(`{${"personId"}}`, encodeURIComponent(String(personId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            // authentication oauth2 required
+            // oauth required
+            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
+
+            if (personalnummer !== undefined) {
+                localVarQueryParameter['personalnummer'] = personalnummer;
+            }
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(personenzuordnungenBearbeitenBodyParams, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -11256,6 +11360,30 @@ export const PersonenApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.personControllerUpdatePerson(personId, updatePersonBodyParams, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async personenkontextControllerAddLandesbedienstetenzuordnung(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonenkontexteUpdateResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.personenkontextControllerAddLandesbedienstetenzuordnung(personId, landesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async personenkontextControllerEditPersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonenkontexteUpdateResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.personenkontextControllerEditPersonenzuordnungen(personId, personenzuordnungenBearbeitenBodyParams, personalnummer, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
     }
 };
 
@@ -11408,6 +11536,28 @@ export const PersonenApiFactory = function (configuration?: Configuration, baseP
         personControllerUpdatePerson(personId: string, updatePersonBodyParams: UpdatePersonBodyParams, options?: any): AxiosPromise<PersonendatensatzResponse> {
             return localVarFp.personControllerUpdatePerson(personId, updatePersonBodyParams, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        personenkontextControllerAddLandesbedienstetenzuordnung(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: any): AxiosPromise<PersonenkontexteUpdateResponse> {
+            return localVarFp.personenkontextControllerAddLandesbedienstetenzuordnung(personId, landesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        personenkontextControllerEditPersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: any): AxiosPromise<PersonenkontexteUpdateResponse> {
+            return localVarFp.personenkontextControllerEditPersonenzuordnungen(personId, personenzuordnungenBearbeitenBodyParams, personalnummer, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -11558,6 +11708,28 @@ export interface PersonenApiInterface {
      * @memberof PersonenApiInterface
      */
     personControllerUpdatePerson(personId: string, updatePersonBodyParams: UpdatePersonBodyParams, options?: AxiosRequestConfig): AxiosPromise<PersonendatensatzResponse>;
+
+    /**
+     * 
+     * @param {string} personId The ID for the person.
+     * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+     * @param {string} [personalnummer] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PersonenApiInterface
+     */
+    personenkontextControllerAddLandesbedienstetenzuordnung(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): AxiosPromise<PersonenkontexteUpdateResponse>;
+
+    /**
+     * 
+     * @param {string} personId The ID for the person.
+     * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+     * @param {string} [personalnummer] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PersonenApiInterface
+     */
+    personenkontextControllerEditPersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): AxiosPromise<PersonenkontexteUpdateResponse>;
 
 }
 
@@ -11734,6 +11906,32 @@ export class PersonenApi extends BaseAPI implements PersonenApiInterface {
      */
     public personControllerUpdatePerson(personId: string, updatePersonBodyParams: UpdatePersonBodyParams, options?: AxiosRequestConfig) {
         return PersonenApiFp(this.configuration).personControllerUpdatePerson(personId, updatePersonBodyParams, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string} personId The ID for the person.
+     * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+     * @param {string} [personalnummer] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PersonenApi
+     */
+    public personenkontextControllerAddLandesbedienstetenzuordnung(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: AxiosRequestConfig) {
+        return PersonenApiFp(this.configuration).personenkontextControllerAddLandesbedienstetenzuordnung(personId, landesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string} personId The ID for the person.
+     * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+     * @param {string} [personalnummer] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PersonenApi
+     */
+    public personenkontextControllerEditPersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: AxiosRequestConfig) {
+        return PersonenApiFp(this.configuration).personenkontextControllerEditPersonenzuordnungen(personId, personenzuordnungenBearbeitenBodyParams, personalnummer, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -12023,110 +12221,6 @@ export const PersonenkontextApiAxiosParamCreator = function (configuration?: Con
                 options: localVarRequestOptions,
             };
         },
-        /**
-         * 
-         * @param {string} personId The ID for the person.
-         * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
-         * @param {string} [personalnummer] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        personenkontextControllerBearbeitePersonenzuordnungen: async (personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'personId' is not null or undefined
-            assertParamExists('personenkontextControllerBearbeitePersonenzuordnungen', 'personId', personId)
-            // verify required parameter 'personenzuordnungenBearbeitenBodyParams' is not null or undefined
-            assertParamExists('personenkontextControllerBearbeitePersonenzuordnungen', 'personenzuordnungenBearbeitenBodyParams', personenzuordnungenBearbeitenBodyParams)
-            const localVarPath = `/api/personenkontexte/person/{personId}`
-                .replace(`{${"personId"}}`, encodeURIComponent(String(personId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            // authentication oauth2 required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
-
-            if (personalnummer !== undefined) {
-                localVarQueryParameter['personalnummer'] = personalnummer;
-            }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(personenzuordnungenBearbeitenBodyParams, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @param {string} personId The ID for the person.
-         * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
-         * @param {string} [personalnummer] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu: async (personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'personId' is not null or undefined
-            assertParamExists('personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu', 'personId', personId)
-            // verify required parameter 'landesbedienstetenzuordnungHinzufuegenBodyParams' is not null or undefined
-            assertParamExists('personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu', 'landesbedienstetenzuordnungHinzufuegenBodyParams', landesbedienstetenzuordnungHinzufuegenBodyParams)
-            const localVarPath = `/api/personenkontexte/person/{personId}/landesbedienstetenzuordnungen`
-                .replace(`{${"personId"}}`, encodeURIComponent(String(personId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            // authentication oauth2 required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
-
-            if (personalnummer !== undefined) {
-                localVarQueryParameter['personalnummer'] = personalnummer;
-            }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(landesbedienstetenzuordnungHinzufuegenBodyParams, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
     }
 };
 
@@ -12145,30 +12239,6 @@ export const PersonenkontextApiFp = function(configuration?: Configuration) {
          */
         async dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams: DbiamCreatePersonWithPersonenkontexteBodyParams, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DBiamPersonResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
-        },
-        /**
-         * 
-         * @param {string} personId The ID for the person.
-         * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
-         * @param {string} [personalnummer] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async personenkontextControllerBearbeitePersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonenkontexteUpdateResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.personenkontextControllerBearbeitePersonenzuordnungen(personId, personenzuordnungenBearbeitenBodyParams, personalnummer, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
-        },
-        /**
-         * 
-         * @param {string} personId The ID for the person.
-         * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
-         * @param {string} [personalnummer] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonenkontexteUpdateResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu(personId, landesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
     }
@@ -12190,28 +12260,6 @@ export const PersonenkontextApiFactory = function (configuration?: Configuration
         dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams: DbiamCreatePersonWithPersonenkontexteBodyParams, options?: any): AxiosPromise<DBiamPersonResponse> {
             return localVarFp.dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams, options).then((request) => request(axios, basePath));
         },
-        /**
-         * 
-         * @param {string} personId The ID for the person.
-         * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
-         * @param {string} [personalnummer] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        personenkontextControllerBearbeitePersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: any): AxiosPromise<PersonenkontexteUpdateResponse> {
-            return localVarFp.personenkontextControllerBearbeitePersonenzuordnungen(personId, personenzuordnungenBearbeitenBodyParams, personalnummer, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @param {string} personId The ID for the person.
-         * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
-         * @param {string} [personalnummer] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: any): AxiosPromise<PersonenkontexteUpdateResponse> {
-            return localVarFp.personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu(personId, landesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer, options).then((request) => request(axios, basePath));
-        },
     };
 };
 
@@ -12229,28 +12277,6 @@ export interface PersonenkontextApiInterface {
      * @memberof PersonenkontextApiInterface
      */
     dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams: DbiamCreatePersonWithPersonenkontexteBodyParams, options?: AxiosRequestConfig): AxiosPromise<DBiamPersonResponse>;
-
-    /**
-     * 
-     * @param {string} personId The ID for the person.
-     * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
-     * @param {string} [personalnummer] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof PersonenkontextApiInterface
-     */
-    personenkontextControllerBearbeitePersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): AxiosPromise<PersonenkontexteUpdateResponse>;
-
-    /**
-     * 
-     * @param {string} personId The ID for the person.
-     * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
-     * @param {string} [personalnummer] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof PersonenkontextApiInterface
-     */
-    personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): AxiosPromise<PersonenkontexteUpdateResponse>;
 
 }
 
@@ -12270,32 +12296,6 @@ export class PersonenkontextApi extends BaseAPI implements PersonenkontextApiInt
      */
     public dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams: DbiamCreatePersonWithPersonenkontexteBodyParams, options?: AxiosRequestConfig) {
         return PersonenkontextApiFp(this.configuration).dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {string} personId The ID for the person.
-     * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
-     * @param {string} [personalnummer] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof PersonenkontextApi
-     */
-    public personenkontextControllerBearbeitePersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: AxiosRequestConfig) {
-        return PersonenkontextApiFp(this.configuration).personenkontextControllerBearbeitePersonenzuordnungen(personId, personenzuordnungenBearbeitenBodyParams, personalnummer, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {string} personId The ID for the person.
-     * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
-     * @param {string} [personalnummer] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof PersonenkontextApi
-     */
-    public personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: AxiosRequestConfig) {
-        return PersonenkontextApiFp(this.configuration).personenkontextControllerFuegeLandesbedienstetenzuordnungHinzu(personId, landesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
