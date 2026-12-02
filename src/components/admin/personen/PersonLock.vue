@@ -5,7 +5,7 @@
   import { type Personendatensatz } from '@/stores/PersonStore';
   import type { TranslatedObject } from '@/types';
   import { formatDateToISO, isValidDate, notInPast } from '@/utils/date';
-  import { PersonLockOccasion, type UserLock } from '@/utils/lock';
+  import { formatLockedUntil, PersonLockOccasion, type UserLock } from '@/utils/lock';
   import { DDMMYYYY } from '@/utils/validation';
   import { toTypedSchema } from '@vee-validate/yup';
   import { useForm, type BaseFieldProps, type FormContext, type TypedSchema } from 'vee-validate';
@@ -87,7 +87,7 @@
       return '';
     }
     return !props.person.person.userLock.some(
-      (lock: UserLock) => lock.lock_occasion === PersonLockOccasion.MANUELL_GESPERRT,
+      (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.MANUELL_GESPERRT,
     )
       ? t('person.lockError')
       : t('person.unlockError');
@@ -107,7 +107,7 @@
 
   const isManuallyLocked: ComputedRef<boolean> = computed<boolean>(() => {
     return props.person.person.userLock.some(
-      (lock: UserLock) => lock.lock_occasion === PersonLockOccasion.MANUELL_GESPERRT,
+      (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.MANUELL_GESPERRT,
     );
   });
 
@@ -126,11 +126,11 @@
     // Find the "MANUELL_GESPERRT" lock if it exists
     const manualLock: UserLock | null =
       props.person.person.userLock.find(
-        (lock: UserLock) => lock.lock_occasion === PersonLockOccasion.MANUELL_GESPERRT,
+        (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.MANUELL_GESPERRT,
       ) ?? null;
 
     // Use the locked_by ID from "MANUELL_GESPERRT" if person is locked, otherwise use selectedOrganisationId
-    const lockingOrgId: string | null = manualLock ? manualLock.locked_by : selectedOrganisationId.value;
+    const lockingOrgId: string | null = manualLock ? manualLock.lockedBy : selectedOrganisationId.value;
 
     if (!lockingOrgId) {
       return;
@@ -181,12 +181,12 @@
 
     const manualLock: UserLock | null =
       props.person.person.userLock.find(
-        (lock: UserLock) => lock.lock_occasion === PersonLockOccasion.MANUELL_GESPERRT,
+        (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.MANUELL_GESPERRT,
       ) ?? null;
 
     if (manualLock) {
-      isUnbefristet.value = !manualLock.locked_until;
-      selectedBefristung.value = manualLock.locked_until;
+      isUnbefristet.value = !manualLock.lockedUntil;
+      selectedBefristung.value = manualLock.lockedUntil ? formatLockedUntil(manualLock.lockedUntil) : undefined;
     }
   });
 </script>
@@ -235,7 +235,7 @@
             v-bind="props"
           >
             {{
-              person.person.userLock?.some((lock) => lock.lock_occasion === PersonLockOccasion.MANUELL_GESPERRT)
+              person.person.userLock?.some((lock) => lock.lockOccasion === PersonLockOccasion.MANUELL_GESPERRT)
                 ? $t('admin.person.editLock')
                 : $t('person.lockUser')
             }}
@@ -385,7 +385,7 @@
                 class="primary button"
                 :disabled="
                   !props.person.person.userLock?.some(
-                    (lock) => lock.lock_occasion === PersonLockOccasion.MANUELL_GESPERRT,
+                    (lock) => lock.lockOccasion === PersonLockOccasion.MANUELL_GESPERRT,
                   ) && !selectedOrganisation
                 "
                 data-testid="edit-user-lock-button"

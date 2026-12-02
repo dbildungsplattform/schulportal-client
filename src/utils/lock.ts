@@ -1,3 +1,4 @@
+import type { UserLockParams } from '@/api-client/generated';
 import { formatDateDigitsToGermanDate } from './date';
 
 export enum PersonLockOccasion {
@@ -5,59 +6,45 @@ export enum PersonLockOccasion {
   KOPERS_GESPERRT = 'KOPERS_GESPERRT',
 }
 
-export enum LockKeys {
-  PersonId = 'personId',
-  LockedBy = 'locked_by',
-  CreatedAt = 'created_at',
-  LockedUntil = 'locked_until',
-  LockOccasion = 'lock_occasion',
+function isPersonLockOccasion(value: string | null): value is PersonLockOccasion {
+  return (Object.values(PersonLockOccasion) as Array<string | null>).includes(value);
 }
-export type UserLock = {
-  personId: string;
-  locked_by: string;
-  created_at: string;
-  locked_until: string;
-  lock_occasion: PersonLockOccasion;
-};
 
-export function parseUserLock(unparsedArray: object[]): UserLock[] {
-  const parsedLocks: UserLock[] = [];
+function parseDate(value: string | null): Date | undefined {
+  return value ? new Date(value) : undefined;
+}
 
-  for (const unparsed of unparsedArray) {
-    const result: Partial<UserLock> = {};
+export class UserLock {
+  public constructor(
+    public personId: string | null,
+    public lockedBy: string | null,
+    public createdAt: Date | undefined,
+    public lockedUntil: Date | undefined,
+    public lockOccasion: PersonLockOccasion,
+  ) {}
 
-    if (LockKeys.LockOccasion in unparsed && unparsed[LockKeys.LockOccasion] === PersonLockOccasion.MANUELL_GESPERRT) {
-      // Process "MANUELL_GESPERRT" entries
-      if (LockKeys.LockedBy in unparsed) {
-        result.locked_by = '' + (unparsed[LockKeys.LockedBy] as string);
-      }
-      if (LockKeys.CreatedAt in unparsed) {
-        result.created_at = '' + (unparsed[LockKeys.CreatedAt] as string);
-        result.created_at = formatDateDigitsToGermanDate(new Date(result.created_at));
-      }
-      if (LockKeys.LockedUntil in unparsed) {
-        result.locked_until = '' + (unparsed[LockKeys.LockedUntil] as string);
-        // Parse the UTC date
-        const utcDate: Date = new Date(result.locked_until);
-
-        // Adjust date for MESZ (German summer time) if necessary
-        if (utcDate.getTimezoneOffset() >= -120) {
-          utcDate.setDate(utcDate.getDate() - 1);
-        }
-        result.locked_until = formatDateDigitsToGermanDate(utcDate);
-      }
-      result.lock_occasion = unparsed[LockKeys.LockOccasion];
-    } else if (
-      LockKeys.LockOccasion in unparsed &&
-      unparsed[LockKeys.LockOccasion] === PersonLockOccasion.KOPERS_GESPERRT
-    ) {
-      result.lock_occasion = PersonLockOccasion.KOPERS_GESPERRT;
+  /**
+   * Returns null if the lock occasion is unknown to the client.
+   */
+  public static fromResponse(response: UserLockParams): UserLock | null {
+    if (!isPersonLockOccasion(response.lock_occasion)) {
+      return null;
     }
-
-    if (Object.keys(result).length > 0) {
-      parsedLocks.push(result as UserLock);
-    }
+    return new UserLock(
+      response.personId,
+      response.locked_by,
+      parseDate(response.created_at),
+      parseDate(response.locked_until),
+      response.lock_occasion,
+    );
   }
+}
 
-  return parsedLocks;
+export function formatLockedUntil(lockedUntil: Date): string {
+  const date: Date = new Date(lockedUntil);
+  // Adjust date for MESZ (German summer time) if necessary
+  if (date.getTimezoneOffset() >= -120) {
+    date.setDate(date.getDate() - 1);
+  }
+  return formatDateDigitsToGermanDate(date);
 }

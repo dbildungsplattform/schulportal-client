@@ -1,5 +1,5 @@
-import type { EmailAddressStatus, PersonResponse } from '@/api-client/generated';
-import { parseUserLock, type UserLock } from '@/utils/lock';
+import type { EmailAddressStatus, PersonResponse, UserLockParams } from '@/api-client/generated';
+import { UserLock } from '@/utils/lock';
 
 export class Person {
   public constructor(
@@ -25,7 +25,9 @@ export class Person {
       response.revision,
       response.personalnummer,
       response.isLocked,
-      parseUserLock(response.userLock ?? []),
+      (response.userLock ?? [])
+        .map((params: UserLockParams) => UserLock.fromResponse(params))
+        .filter((lock: UserLock | null): lock is UserLock => lock !== null),
       response.lastModified,
       response.email,
     );
