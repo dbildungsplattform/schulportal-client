@@ -432,7 +432,10 @@ describe('PersonDetailsView', () => {
       year: 'numeric',
     });
     const lockingOrganisationName: string = 'Lady Lock';
-    const userLock: UserLock = DoFactory.getUserLock({ createdAt: date, lockedUntil: date });
+    const userLock: UserLock = DoFactory.getUserLock({
+      createdAt: date,
+      lockedUntil: new Date(2030, 5, 16, 12),
+    });
 
     personStore.currentPerson!.person.isLocked = true;
     personStore.currentPerson!.person.userLock = [userLock];
@@ -446,6 +449,7 @@ describe('PersonDetailsView', () => {
     const lockInfoArray: Array<[string, string]> = [
       ['Gesperrt durch:', lockingOrganisationName],
       ['Gesperrt seit:', formattedDate],
+      ['Gesperrt bis:', '15.06.2030'],
     ];
 
     for (let index: number = 0; index < lockInfoArray.length; index++) {
@@ -459,6 +463,28 @@ describe('PersonDetailsView', () => {
       expect(attributeElement.text()).toContain(attributeValue);
     }
   });
+
+  test.each([
+    {
+      label: 'without end date',
+      createdAt: new Date(2024, 0, 1, 12),
+      expectedKeys: ['Gesperrt durch:', 'Gesperrt seit:'],
+    },
+    { label: 'without any dates', createdAt: undefined, expectedKeys: ['Gesperrt durch:'] },
+  ])(
+    'it omits lock info rows for absent dates ($label)',
+    async ({ createdAt, expectedKeys }: { createdAt: Date | undefined; expectedKeys: Array<string> }) => {
+      const { personStore, wrapper }: PersonDetailsSetup = await setup();
+      personStore.currentPerson!.person.isLocked = true;
+      personStore.currentPerson!.person.userLock = [DoFactory.getUserLock({ createdAt, lockedUntil: undefined })];
+      await nextTick();
+
+      expectedKeys.forEach((keyValue: string, index: number) => {
+        expect(wrapper.find(`[data-testid="lock-info-${index}-key"]`).text()).toContain(keyValue);
+      });
+      expect(wrapper.find(`[data-testid="lock-info-${expectedKeys.length}-key"]`).exists()).toBe(false);
+    },
+  );
 
   it('displays correct email status for Enabled', async () => {
     const { setCurrentPerson, wrapper }: PersonDetailsSetup = await setup();
