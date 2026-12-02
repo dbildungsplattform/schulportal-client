@@ -1,7 +1,7 @@
 import routes from '@/router/routes';
 import { DOMWrapper, VueWrapper, mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
-import { nextTick, type Component } from 'vue';
+import { type Component } from 'vue';
 import { createRouter, createWebHistory, type Router } from 'vue-router';
 import UnknownUserErrorView from './UnknownUserErrorView.vue';
 import { useAuthStore } from '@/stores/AuthStore';
@@ -11,6 +11,7 @@ let router: Router;
 
 beforeEach(async () => {
   useAuthStore().$reset();
+  vi.mocked(useAuthStore().logout).mockReset();
   router = createRouter({
     history: createWebHistory(),
     routes,
@@ -62,12 +63,8 @@ describe('UnknownUserErrorView', () => {
     expect(logoutButton?.isVisible()).toBe(true);
     expect(logoutButton?.text()).toEqual('Abmelden');
 
-    const origin: string = window.origin;
-    const clickEvent: MouseEvent = new MouseEvent('click', { bubbles: true });
-    vi.stubGlobal('window', { origin, location: { href: '' } });
-    logoutButton!.element.dispatchEvent(clickEvent);
-    await nextTick();
-    expect(useAuthStore().isLoggingOut).toBe(true);
-    expect(window.location.href).toBe(`${origin}/api/auth/logout`);
+    await logoutButton!.trigger('click');
+
+    expect(useAuthStore().logout).toHaveBeenCalledOnce();
   });
 });

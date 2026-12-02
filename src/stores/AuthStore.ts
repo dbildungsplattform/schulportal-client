@@ -79,6 +79,7 @@ type AuthState = {
 };
 
 type AuthActions = {
+  logout: () => void;
   initializeAuthStatus: () => Promise<void>;
   getCsrfToken: () => Promise<void>;
 };
@@ -122,6 +123,16 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
       hasVidisPermission: false,
     }),
     actions: {
+      logout(): void {
+        this.isLoggingOut = true;
+        const form: HTMLFormElement = document.createElement('form');
+        form.method = 'post';
+        form.action = '/api/auth/logout';
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+      },
+
       async initializeAuthStatus() {
         try {
           const { data, status: loginStatus }: { data: UserinfoResponse; status: number } =

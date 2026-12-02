@@ -1,9 +1,11 @@
-import type { UserinfoResponse } from '@/api-client/generated';
+import { AuthApiAxiosParamCreator, type UserinfoResponse } from '@/api-client/generated';
+import type { RequestArgs } from '@/api-client/generated/base';
 import MockAdapter from 'axios-mock-adapter';
 import { createPinia, setActivePinia } from 'pinia';
 import { DoFactory } from 'test/DoFactory';
 import { useAuthStore, type AuthStore } from './AuthStore';
 import axiosApiInstance from '@/services/ApiService';
+import type { MockInstance } from 'vitest';
 
 describe('AuthStore', () => {
   let authStore: AuthStore;
@@ -17,6 +19,27 @@ describe('AuthStore', () => {
 
   it('should initalize state correctly', () => {
     expect(authStore.isAuthenticated).toBe(false);
+  });
+
+  describe('logout', () => {
+    it('should submit a POST form matching the generated logout operation after marking the logout as in progress', async () => {
+      const logoutRequest: RequestArgs = await AuthApiAxiosParamCreator().authenticationControllerLogout();
+      const submit: MockInstance = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(function (
+        this: HTMLFormElement,
+      ): void {
+        expect(authStore.isLoggingOut).toBe(true);
+        expect(this.method).toBe('post');
+        expect(this.method.toUpperCase()).toBe(logoutRequest.options.method);
+        expect(this.getAttribute('action')).toBe(logoutRequest.url);
+        expect(this.isConnected).toBe(true);
+      });
+
+      authStore.logout();
+
+      expect(submit).toHaveBeenCalledOnce();
+      expect(document.querySelector(`form[action="${logoutRequest.url}"]`)).toBeNull();
+      submit.mockRestore();
+    });
   });
 
   describe('initializeAuthStatus', () => {

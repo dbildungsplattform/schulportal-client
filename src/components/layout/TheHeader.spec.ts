@@ -20,6 +20,10 @@ let unauthorizedError: AxiosError;
 beforeEach(async () => {
   authStore = useAuthStore();
   authStore.$reset();
+  vi.mocked(authStore.logout).mockReset();
+  vi.mocked(authStore.logout).mockImplementation((): void => {
+    authStore.isLoggingOut = true;
+  });
   mockAdapter = new MockAdapter(axiosApiInstance);
   unauthorizedError = new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', undefined, undefined, {
     status: 401,
@@ -88,10 +92,11 @@ describe('TheHeader', () => {
     ]);
     await flushPromises();
 
-    const logoutLink: Omit<DOMWrapper<Element>, 'exists'> = wrapper!.get('[data-testid="nav-logout-button"]');
-    logoutLink.element.addEventListener('click', (event: Event) => event.preventDefault(), { once: true });
-    await logoutLink.trigger('click');
-    expect(logoutLink.attributes('href')).toBe('/api/auth/logout');
+    const logoutButton: Omit<DOMWrapper<Element>, 'exists'> = wrapper!.get('[data-testid="nav-logout-button"]');
+    await logoutButton.trigger('click');
+    expect(logoutButton.element.tagName).toBe('BUTTON');
+    expect(logoutButton.attributes('href')).toBeUndefined();
+    expect(authStore.logout).toHaveBeenCalledOnce();
     expect(authStore.isLoggingOut).toBe(true);
     vi.stubGlobal('window', { location: { href: originalUrl } });
     respond();
@@ -119,12 +124,12 @@ describe('TheHeader', () => {
     async (modifier: string) => {
       authStore.isAuthenticated = true;
       await flushPromises();
-      const logoutLink: Omit<DOMWrapper<Element>, 'exists'> = wrapper!.get('[data-testid="nav-logout-button"]');
-      logoutLink.element.addEventListener('click', (event: Event) => event.preventDefault(), { once: true });
+      const logoutButton: Omit<DOMWrapper<Element>, 'exists'> = wrapper!.get('[data-testid="nav-logout-button"]');
 
-      await logoutLink.trigger('click', { [modifier]: true });
+      await logoutButton.trigger('click', { [modifier]: true });
 
       expect(authStore.isLoggingOut).toBe(false);
+      expect(authStore.logout).not.toHaveBeenCalled();
     },
   );
 });

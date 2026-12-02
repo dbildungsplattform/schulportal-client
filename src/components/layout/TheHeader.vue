@@ -9,7 +9,7 @@
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
       return;
     }
-    auth.isLoggingOut = true;
+    auth.logout();
   }
 </script>
 
@@ -120,10 +120,11 @@
         </a>
       </v-col>
       <v-col class="align-self-center d-flex">
-        <a
-          class="primary d-flex"
+        <button
+          class="logout-button d-flex"
           data-testid="nav-logout-button"
-          href="/api/auth/logout"
+          type="button"
+          :aria-label="$t('nav.logout')"
           @click="handleLogout"
         >
           <v-icon
@@ -132,14 +133,25 @@
             icon="mdi-logout"
           />
           <span class="hidden-sm-and-down">{{ $t('nav.logout') }}</span>
-        </a>
+        </button>
       </v-col>
     </v-toolbar-items>
   </v-app-bar>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+  @use '@/styles/variables';
+
   .nowrap {
     white-space: nowrap;
+  }
+
+  .logout-button {
+    color: variables.$primaryColor;
+
+    &:focus,
+    &:hover {
+      text-decoration: underline;
+    }
   }
 </style>
