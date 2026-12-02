@@ -1,13 +1,6 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": [
-    "src/**/*.spec.ts",
-    "test/**/*.ts",
-    "eslint.config.ts",
-    "vite.config.ts",
-    "vitest.config.ts",
-    "vitest.setup.ts"
-  ],
+  "include": ["eslint.config.ts", "vite.config.ts", "vitest.config.ts"],
   "compilerOptions": {
     "composite": true,
     "lib": [
