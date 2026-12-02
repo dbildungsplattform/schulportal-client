@@ -1,14 +1,5 @@
-import type { UserLockParams } from '@/api-client/generated';
+import type { PersonLockOccasion, UserLockParams } from '@/api-client/generated';
 import { formatDateDigitsToGermanDate } from './date';
-
-export enum PersonLockOccasion {
-  MANUELL_GESPERRT = 'MANUELL_GESPERRT',
-  KOPERS_GESPERRT = 'KOPERS_GESPERRT',
-}
-
-function isPersonLockOccasion(value: string | null): value is PersonLockOccasion {
-  return (Object.values(PersonLockOccasion) as Array<string | null>).includes(value);
-}
 
 function parseDate(value: string | null): Date | undefined {
   return value ? new Date(value) : undefined;
@@ -16,20 +7,14 @@ function parseDate(value: string | null): Date | undefined {
 
 export class UserLock {
   public constructor(
-    public personId: string | null,
-    public lockedBy: string | null,
+    public personId: string,
+    public lockedBy: string,
     public createdAt: Date | undefined,
     public lockedUntil: Date | undefined,
     public lockOccasion: PersonLockOccasion,
   ) {}
 
-  /**
-   * Returns null if the lock occasion is unknown to the client.
-   */
-  public static fromResponse(response: UserLockParams): UserLock | null {
-    if (!isPersonLockOccasion(response.lock_occasion)) {
-      return null;
-    }
+  public static fromResponse(response: UserLockParams): UserLock {
     return new UserLock(
       response.personId,
       response.locked_by,

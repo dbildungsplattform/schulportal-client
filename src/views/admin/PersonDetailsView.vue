@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { LockUserBodyParams, ServiceProviderSystem } from '@/api-client/generated';
+  import { LockUserBodyParams, PersonLockOccasion, ServiceProviderSystem } from '@/api-client/generated';
   import SpshTooltip from '@/components/admin/SpshTooltip.vue';
   import PasswordReset from '@/components/admin/personen/PasswordReset.vue';
   import PersonDelete from '@/components/admin/personen/PersonDelete.vue';
@@ -30,7 +30,7 @@
   import type { PersonenUebersicht } from '@/stores/types/PersonenUebersicht';
   import type { Zuordnung } from '@/stores/types/Zuordnung';
   import { formatDateDigitsToGermanDate } from '@/utils/date';
-  import { formatLockedUntil, PersonLockOccasion, type UserLock } from '@/utils/lock';
+  import { formatLockedUntil, type UserLock } from '@/utils/lock';
   import { DIN_91379A, NO_LEADING_TRAILING_SPACES } from '@/utils/validation';
   import { toTypedSchema } from '@vee-validate/yup';
   import { useForm, type BaseFieldProps, type TypedSchema } from 'vee-validate';
@@ -103,7 +103,7 @@
 
   const isManuallyLocked: ComputedRef<boolean> = computed<boolean>(() => {
     return personStore.currentPerson!.person.userLock.some(
-      (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.MANUELL_GESPERRT,
+      (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.ManuellGesperrt,
     );
   });
 
@@ -183,7 +183,7 @@
   }
 
   const getKopersUserLock: ComputedRef<{ text: string }[]> = computed(() => {
-    const kopersUserLock: UserLock | undefined = getSpecifiedUserLock(PersonLockOccasion.KOPERS_GESPERRT);
+    const kopersUserLock: UserLock | undefined = getSpecifiedUserLock(PersonLockOccasion.KopersGesperrt);
     if (!kopersUserLock) {
       return [];
     }
@@ -195,7 +195,7 @@
   });
 
   const getManualUserLock: ComputedRef<{ key: string; attribute: string }[]> = computed(() => {
-    const manualLock: UserLock | undefined = getSpecifiedUserLock(PersonLockOccasion.MANUELL_GESPERRT);
+    const manualLock: UserLock | undefined = getSpecifiedUserLock(PersonLockOccasion.ManuellGesperrt);
     if (!manualLock) {
       return [];
     }
@@ -229,7 +229,7 @@
         return;
       }
       const manualLock: UserLock | undefined = person.userLock.find(
-        (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.MANUELL_GESPERRT,
+        (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.ManuellGesperrt,
       );
       if (manualLock?.lockedBy) {
         await organisationStore.getLockingOrganisationById(manualLock.lockedBy);

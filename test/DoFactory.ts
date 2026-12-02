@@ -17,6 +17,7 @@ import {
   type PersonInfoResponse,
   type PersonLandesbediensteterSearchPersonenkontextResponse,
   type PersonLandesbediensteterSearchResponse,
+  PersonLockOccasion,
   type PersonResponse,
   type ProviderControllerFindRollenerweiterungenByServiceProviderId200Response,
   RollenArt,
@@ -53,7 +54,7 @@ import type { Person } from '@/stores/types/Person';
 import { PersonenUebersicht } from '@/stores/types/PersonenUebersicht';
 import { PersonWithZuordnungen } from '@/stores/types/PersonWithZuordnungen';
 import { Zuordnung } from '@/stores/types/Zuordnung';
-import { PersonLockOccasion, UserLock } from '@/utils/lock';
+import { UserLock } from '@/utils/lock';
 
 import { faker } from '@faker-js/faker';
 
@@ -451,7 +452,7 @@ export class DoFactory {
       locked_by: faker.string.uuid(),
       created_at: faker.date.recent().toISOString(),
       locked_until: faker.date.future().toISOString(),
-      lock_occasion: PersonLockOccasion.MANUELL_GESPERRT,
+      lock_occasion: PersonLockOccasion.ManuellGesperrt,
       ...props,
     };
   }
@@ -463,7 +464,7 @@ export class DoFactory {
         faker.string.uuid(),
         faker.date.recent(),
         faker.date.future(),
-        PersonLockOccasion.MANUELL_GESPERRT,
+        PersonLockOccasion.ManuellGesperrt,
       ),
       props,
     );

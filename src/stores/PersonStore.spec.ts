@@ -5,13 +5,13 @@ import {
   type LockUserBodyParams,
   type PersonControllerFindPersons200Response,
   type PersonLandesbediensteterSearchResponse,
+  PersonLockOccasion,
   type PersonLockResponse,
   type PersonMetadataBodyParams,
   type PersonendatensatzResponse,
   type UserLockParams,
 } from '@/api-client/generated';
 import axiosApiInstance from '@/services/ApiService';
-import { PersonLockOccasion } from '@/utils/lock';
 import MockAdapter from 'axios-mock-adapter';
 import { createPinia, setActivePinia } from 'pinia';
 import { DoFactory } from 'test/DoFactory';
@@ -210,7 +210,7 @@ describe('PersonStore', () => {
         limit: 30,
         organisationIDs: [DoFactory.getSchule().id],
         rolleIDs: [DoFactory.getRolleResponse().id],
-        sperrgruende: [PersonLockOccasion.MANUELL_GESPERRT, PersonLockOccasion.KOPERS_GESPERRT],
+        sperrgruende: [PersonLockOccasion.ManuellGesperrt, PersonLockOccasion.KopersGesperrt],
         searchFilter: 'search',
         sortOrder: SortOrder.Desc,
         sortField: SortField.Vorname,
@@ -243,14 +243,14 @@ describe('PersonStore', () => {
       } satisfies PersonControllerFindPersons200Response);
 
       await personStore.getAllPersons({
-        sperrgruende: [PersonLockOccasion.MANUELL_GESPERRT, PersonLockOccasion.KOPERS_GESPERRT],
+        sperrgruende: [PersonLockOccasion.ManuellGesperrt, PersonLockOccasion.KopersGesperrt],
       });
 
       const requestUrl: URL = new URL(mockadapter.history.get[0]!.url!, 'http://localhost');
       expect(requestUrl.searchParams.has('organisationIDs')).toBe(false);
       expect(requestUrl.searchParams.getAll('sperrgruende')).toEqual([
-        PersonLockOccasion.MANUELL_GESPERRT,
-        PersonLockOccasion.KOPERS_GESPERRT,
+        PersonLockOccasion.ManuellGesperrt,
+        PersonLockOccasion.KopersGesperrt,
       ]);
       expect(personStore.errorCode).toBe('');
       expect(personStore.loading).toBe(false);
@@ -330,10 +330,10 @@ describe('PersonStore', () => {
     it('should load Person and update state', async () => {
       const { personStore, mockadapter }: ReturnType<typeof setup> = setup();
       const manualLock: UserLockParams = DoFactory.getUserLockParams({
-        lock_occasion: PersonLockOccasion.MANUELL_GESPERRT,
+        lock_occasion: PersonLockOccasion.ManuellGesperrt,
       });
       const kopersLock: UserLockParams = DoFactory.getUserLockParams({
-        lock_occasion: PersonLockOccasion.KOPERS_GESPERRT,
+        lock_occasion: PersonLockOccasion.KopersGesperrt,
       });
       const mockResponse: PersonendatensatzResponse = DoFactory.getPersonendatensatzResponse({
         userLock: [manualLock, kopersLock],
@@ -345,13 +345,13 @@ describe('PersonStore', () => {
       await getPersonByIdPromise;
       expect(personStore.currentPerson?.person.userLock).toEqual([
         expect.objectContaining({
-          lockOccasion: PersonLockOccasion.MANUELL_GESPERRT,
+          lockOccasion: PersonLockOccasion.ManuellGesperrt,
           lockedBy: manualLock.locked_by,
           lockedUntil: new Date(manualLock.locked_until!),
           createdAt: new Date(manualLock.created_at!),
         }),
         expect.objectContaining({
-          lockOccasion: PersonLockOccasion.KOPERS_GESPERRT,
+          lockOccasion: PersonLockOccasion.KopersGesperrt,
         }),
       ]);
       expect(personStore.loading).toBe(false);

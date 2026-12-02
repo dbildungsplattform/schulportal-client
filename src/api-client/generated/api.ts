@@ -5139,13 +5139,13 @@ export interface UserLockParams {
      * @type {string}
      * @memberof UserLockParams
      */
-    'personId': string | null;
+    'personId': string;
     /**
      * 
      * @type {string}
      * @memberof UserLockParams
      */
-    'locked_by': string | null;
+    'locked_by': string;
     /**
      * 
      * @type {string}
@@ -5160,11 +5160,13 @@ export interface UserLockParams {
     'locked_until': string | null;
     /**
      * 
-     * @type {string}
+     * @type {PersonLockOccasion}
      * @memberof UserLockParams
      */
-    'lock_occasion': string | null;
+    'lock_occasion': PersonLockOccasion;
 }
+
+
 /**
  * 
  * @export

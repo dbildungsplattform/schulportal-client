@@ -25,9 +25,7 @@ export class Person {
       response.revision,
       response.personalnummer,
       response.isLocked,
-      (response.userLock ?? [])
-        .map((params: UserLockParams) => UserLock.fromResponse(params))
-        .filter((lock: UserLock | null): lock is UserLock => lock !== null),
+      (response.userLock ?? []).map((params: UserLockParams) => UserLock.fromResponse(params)),
       response.lastModified,
       response.email,
     );
