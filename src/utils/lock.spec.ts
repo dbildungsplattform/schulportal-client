@@ -32,10 +32,9 @@ describe('UserLock', () => {
     it('should leave dates undefined if they are null', () => {
       const params: UserLockParams = DoFactory.getUserLockParams({ created_at: null, locked_until: null });
 
-      const lock: UserLock | null = UserLock.fromResponse(params);
-
-      expect(lock?.createdAt).toBeUndefined();
-      expect(lock?.lockedUntil).toBeUndefined();
+      expect(UserLock.fromResponse(params)).toEqual(
+        new UserLock(params.personId, params.locked_by, undefined, undefined, PersonLockOccasion.MANUELL_GESPERRT),
+      );
     });
   });
 });
