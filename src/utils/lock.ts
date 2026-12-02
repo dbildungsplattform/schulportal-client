@@ -40,11 +40,15 @@ export class UserLock {
   }
 }
 
-export function formatLockedUntil(lockedUntil: Date): string {
-  const date: Date = new Date(lockedUntil);
-  // Adjust date for MESZ (German summer time) if necessary
-  if (date.getTimezoneOffset() >= -120) {
-    date.setDate(date.getDate() - 1);
+function adjustForGermanSummerTime(date: Date): Date {
+  const adjustedDate: Date = new Date(date);
+  if (adjustedDate.getTimezoneOffset() >= -120) {
+    adjustedDate.setDate(adjustedDate.getDate() - 1);
   }
-  return formatDateDigitsToGermanDate(date);
+  return adjustedDate;
+}
+
+export function formatLockedUntil(lockedUntil: Date): string {
+  const adjustedLockedUntil: Date = adjustForGermanSummerTime(lockedUntil);
+  return formatDateDigitsToGermanDate(adjustedLockedUntil);
 }
