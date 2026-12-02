@@ -1,6 +1,8 @@
 import { type Organisation } from '@/stores/OrganisationStore';
 import { type Personendatensatz } from '@/stores/PersonStore';
 import type { Person } from '@/stores/types/Person';
+import { formatDateToISO } from '@/utils/date';
+import { formatLockedUntil, type UserLock } from '@/utils/lock';
 import { enableAutoUnmount, mount, VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
 import { expect, test, type Mock } from 'vitest';
@@ -12,29 +14,32 @@ enableAutoUnmount(afterEach);
 const parentOrganisationen: Array<Organisation> = [DoFactory.getSchule(), DoFactory.getSchule()];
 
 type FormatOrganisationName = (organisation: Organisation) => string;
+type OnLockUser = (lockingOrgId: string, date: string | undefined, isExistingLockToBeEdited: boolean) => void;
 
 type SetupOptions = {
   locked: boolean;
   intersectingOrganisations: Array<Organisation>;
   errorCode?: string;
+  manualLock?: UserLock;
 };
 
 type SetupResult = {
   wrapper: VueWrapper<ComponentInstance<typeof PersonLock>>;
   formatOrganisationName: Mock<FormatOrganisationName>;
+  onLockUser: Mock<OnLockUser>;
 };
 
-function getPersonendatensatz(locked: boolean): Personendatensatz {
+function getPersonendatensatz(locked: boolean, manualLock?: UserLock): Personendatensatz {
   const person: Person = DoFactory.getPerson({
     isLocked: locked,
   });
   if (locked) {
-    person.userLock.push(DoFactory.getUserLock());
+    person.userLock.push(manualLock ?? DoFactory.getUserLock());
   }
   return { person };
 }
 
-function setup({ locked, intersectingOrganisations, errorCode = '' }: SetupOptions): SetupResult {
+function setup({ locked, intersectingOrganisations, errorCode = '', manualLock }: SetupOptions): SetupResult {
   document.body.innerHTML = `
     <div>
       <div id="app"></div>
@@ -43,15 +48,17 @@ function setup({ locked, intersectingOrganisations, errorCode = '' }: SetupOptio
   const formatOrganisationName: Mock<FormatOrganisationName> = vi.fn((organisation: Organisation) =>
     organisation.kennung ? `${organisation.kennung} (${organisation.name})` : organisation.name,
   );
+  const onLockUser: Mock<OnLockUser> = vi.fn();
   const wrapper: VueWrapper<ComponentInstance<typeof PersonLock>> = mount(PersonLock, {
     attachTo: document.getElementById('app') || '',
     props: {
       disabled: false,
       errorCode,
-      person: getPersonendatensatz(locked),
+      person: getPersonendatensatz(locked, manualLock),
       adminId: 'adminid',
       formatOrganisationName,
       intersectingOrganisations: new Set(intersectingOrganisations),
+      onOnLockUser: onLockUser,
     },
     global: {
       components: {
@@ -59,7 +66,7 @@ function setup({ locked, intersectingOrganisations, errorCode = '' }: SetupOptio
       },
     },
   });
-  return { wrapper, formatOrganisationName };
+  return { wrapper, formatOrganisationName, onLockUser };
 }
 
 async function openDialog(wrapper: VueWrapper<ComponentInstance<typeof PersonLock>>): Promise<void> {
@@ -76,7 +83,27 @@ function getSelectElement(): HTMLDivElement | null {
 }
 
 function getLockButton(): HTMLButtonElement | null {
-  return document.querySelector('[data-testid="lock-user-button"]');
+  return document.querySelector('[data-testid="person-lock-card"] [data-testid="lock-user-button"]');
+}
+
+function getEditLockButton(): HTMLButtonElement | null {
+  return document.querySelector('[data-testid="person-lock-card"] [data-testid="edit-user-lock-button"]');
+}
+
+function getExpiryInput(): HTMLInputElement | null {
+  return document.querySelector('[data-testid="person-lock-card"] [data-testid="befristung-input"] input');
+}
+
+function getBefristetRadioButton(): HTMLInputElement | null {
+  return document.querySelector(
+    '[data-testid="person-lock-card"] [data-testid="befristet-radio-button"] input[type="radio"]',
+  );
+}
+
+function getUnbefristetRadioButton(): HTMLInputElement | null {
+  return document.querySelector(
+    '[data-testid="person-lock-card"] [data-testid="unbefristet-radio-button"] input[type="radio"]',
+  );
 }
 
 function getErrorText(): HTMLSpanElement | null {
@@ -219,6 +246,67 @@ describe('Unlock user', () => {
     // expect(emitArgs).toBeDefined();
     // expect(emitArgs![0]).toStrictEqual([person.person.id, !person.person.isLocked, person.person.userLock?.locked_by]);
     await nextTick();
+  });
+});
+
+describe('Edit user lock expiry', () => {
+  const intersectingOrganisations: Array<Organisation> = parentOrganisationen.slice(0, 1);
+
+  test('it prefills and submits the existing expiry date', async () => {
+    const lockedUntil: Date = new Date('2030-06-16T00:00:00.000Z');
+    const manualLock: UserLock = DoFactory.getUserLock({ lockedUntil });
+    const expectedDate: string = formatLockedUntil(lockedUntil);
+    const { wrapper, onLockUser }: SetupResult = setup({
+      locked: true,
+      intersectingOrganisations,
+      manualLock,
+    });
+
+    await openDialog(wrapper);
+    const editButton: HTMLButtonElement | null = getEditLockButton();
+    expect(editButton).not.toBeNull();
+    editButton!.click();
+    await nextTick();
+
+    const expiryInput: HTMLInputElement | null = getExpiryInput();
+    const befristetRadioButton: HTMLInputElement | null = getBefristetRadioButton();
+    expect(expiryInput).not.toBeNull();
+    expect(expiryInput?.value).toBe(expectedDate);
+    expect(befristetRadioButton?.checked).toBe(true);
+
+    const submitButton: HTMLButtonElement | null = getLockButton();
+    expect(submitButton).not.toBeNull();
+    submitButton!.click();
+
+    // vee-validate debounces schema validation, so the submit handler runs after a timer
+    await vi.waitFor(() =>
+      expect(onLockUser).toHaveBeenCalledWith(manualLock.lockedBy, formatDateToISO(expectedDate), true),
+    );
+  });
+
+  test('it selects unlimited and submits without an expiry', async () => {
+    const manualLock: UserLock = DoFactory.getUserLock({ lockedUntil: undefined });
+    const { wrapper, onLockUser }: SetupResult = setup({
+      locked: true,
+      intersectingOrganisations,
+      manualLock,
+    });
+
+    await openDialog(wrapper);
+    const editButton: HTMLButtonElement | null = getEditLockButton();
+    expect(editButton).not.toBeNull();
+    editButton!.click();
+    await nextTick();
+
+    const unbefristetRadioButton: HTMLInputElement | null = getUnbefristetRadioButton();
+    expect(unbefristetRadioButton?.checked).toBe(true);
+    expect(getExpiryInput()).toBeNull();
+
+    const submitButton: HTMLButtonElement | null = getLockButton();
+    expect(submitButton).not.toBeNull();
+    submitButton!.click();
+
+    await vi.waitFor(() => expect(onLockUser).toHaveBeenCalledWith(manualLock.lockedBy, undefined, true));
   });
 });
 
