@@ -61,11 +61,11 @@
           density="compact"
           icon
           variant="text"
+          @click.stop="$emit('onCloseClicked')"
         >
           <v-icon
             icon="mdi-close"
             size="x-large"
-            @click.stop="$emit('onCloseClicked')"
           />
         </v-btn>
       </v-col>
