@@ -216,6 +216,7 @@
           @click="toggleCategorySelection(item.kategorie)"
         >
           <v-checkbox
+            :aria-label="item.title"
             :data-testid="`angebot-category-checkbox-${item.kategorie}`"
             :indeterminate="getCategorySelectionState(item.kategorie) === SelectionState.Some"
             :model-value="getCategorySelectionState(item.kategorie) === SelectionState.All"
@@ -229,6 +230,7 @@
       </template>
       <template v-else>
         <v-checkbox
+          :aria-label="item.title"
           :data-testid="`angebot-checkbox-${item.id}`"
           :model-value="selected.includes(item.id)"
           @click.stop="toggleServiceProvider(item.id)"
