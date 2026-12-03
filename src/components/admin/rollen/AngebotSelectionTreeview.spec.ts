@@ -1,5 +1,5 @@
 import { ServiceProviderKategorie, type ServiceProviderResponse } from '@/api-client/generated/api';
-import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
 import AngebotSelectionTreeview from './AngebotSelectionTreeview.vue';
 
@@ -82,6 +82,32 @@ describe('AngebotSelectionTreeview', (): void => {
         Object.values(ServiceProviderKategorie).map((kategorie: ServiceProviderKategorie) => `group-${kategorie}`),
       ),
     );
+  });
+
+  it('names category toggles and updates the action when a category is collapsed or expanded', async (): Promise<void> => {
+    const { wrapper }: ReturnType<typeof setup> = setup();
+    const toggle: Omit<DOMWrapper<Element>, 'exists'> = wrapper.get(
+      'button[data-testid="angebot-category-toggle-UNTERRICHT"]',
+    );
+    const emailToggle: Omit<DOMWrapper<Element>, 'exists'> = wrapper.get(
+      'button[data-testid="angebot-category-toggle-EMAIL"]',
+    );
+
+    expect(toggle.attributes('aria-label')).toBe('Kategorie Unterricht einklappen');
+    expect(toggle.attributes('aria-expanded')).toBe('true');
+    expect(emailToggle.attributes('aria-label')).toBe('Kategorie Dienstliche Email einklappen');
+
+    await toggle.trigger('click');
+
+    expect(toggle.attributes('aria-label')).toBe('Kategorie Unterricht ausklappen');
+    expect(toggle.attributes('aria-expanded')).toBe('false');
+    expect(emailToggle.attributes('aria-expanded')).toBe('true');
+
+    await toggle.trigger('click');
+
+    expect(toggle.attributes('aria-label')).toBe('Kategorie Unterricht einklappen');
+    expect(toggle.attributes('aria-expanded')).toBe('true');
+    expect(wrapper.emitted('update:selectedServiceProviderIds')).toBeUndefined();
   });
 
   it('emits only selectable offer ids', (): void => {

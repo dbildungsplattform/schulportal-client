@@ -202,6 +202,18 @@
     select-strategy="independent"
     @update:model-value="onSelectionUpdate"
   >
+    <template #toggle="{ item, props: toggleProps }">
+      <v-btn
+        v-bind="toggleProps"
+        :aria-expanded="opened.includes(item.id)"
+        :aria-label="
+          t(opened.includes(item.id) ? 'angebot.collapseCategory' : 'angebot.expandCategory', {
+            category: item.title,
+          })
+        "
+        :data-testid="`angebot-category-toggle-${item.kategorie}`"
+      />
+    </template>
     <!-- Suppress default title for group nodes (title is rendered in #prepend) -->
     <template #title="{ item }">
       <template v-if="!(item as TreeNode).isGroup">
