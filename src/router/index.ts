@@ -72,6 +72,11 @@ function handleGoToPreviousPage(): void {
 }
 
 router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormalized) => {
+  // Avoid starting authentication requests on the way to the logout form.
+  if (to.name === 'logout') {
+    return true;
+  }
+
   const meta: AppRouteMeta | undefined = to.meta as AppRouteMeta | undefined;
   const authStore: AuthStore = useAuthStore();
   const masterDataStore: MasterDataStore = useMasterDataStore();

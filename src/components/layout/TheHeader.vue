@@ -1,15 +1,16 @@
 <script setup lang="ts">
-  import { type RouteLocationNormalizedLoaded, useRoute } from 'vue-router';
+  import { type RouteLocationNormalizedLoaded, useRoute, useRouter, type Router } from 'vue-router';
   import { useAuthStore, type AuthStore } from '@/stores/AuthStore';
 
   const route: RouteLocationNormalizedLoaded = useRoute();
+  const router: Router = useRouter();
   const auth: AuthStore = useAuthStore();
 
   function handleLogout(event: MouseEvent): void {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
       return;
     }
-    auth.logout();
+    router.push({ name: 'logout' });
   }
 </script>
 

@@ -128,6 +128,13 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
         const form: HTMLFormElement = document.createElement('form');
         form.method = 'post';
         form.action = '/api/auth/logout';
+        if (this.csrfToken) {
+          const csrfInput: HTMLInputElement = document.createElement('input');
+          csrfInput.type = 'hidden';
+          csrfInput.name = 'csrfToken';
+          csrfInput.value = this.csrfToken;
+          form.appendChild(csrfInput);
+        }
         document.body.appendChild(form);
         form.submit();
         form.remove();
@@ -148,6 +155,7 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
             await this.getCsrfToken();
 
             /* extract all system permissions from current user's personenkontexte */
+            this.currentUserPermissions = [];
             const personenkontexte: Array<PersonenkontextRolleFields> | null = this.currentUser.personenkontexte;
             personenkontexte?.forEach((personenkontext: PersonenkontextRolleFields) => {
               personenkontext.rolle.systemrechte.forEach((systemrecht: string) => {
@@ -159,26 +167,44 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
             });
 
             /* set permission aliases for easier global access */
-            this.hasImportPermission = this.currentUserPermissions.includes('IMPORT_DURCHFUEHREN');
-            this.hasKlassenverwaltungPermission = this.currentUserPermissions.includes('KLASSEN_VERWALTEN');
-            this.hasPersonenAnlegenPermission = this.currentUserPermissions.includes('PERSONEN_ANLEGEN');
-            this.hasPersonenLoeschenPermission = this.currentUserPermissions.includes('PERSONEN_SOFORT_LOESCHEN');
-            this.hasPersonenSyncPermission = this.currentUserPermissions.includes('PERSON_SYNCHRONISIEREN');
-            this.hasPersonenverwaltungPermission = this.currentUserPermissions.includes('PERSONEN_VERWALTEN');
-            this.hasRollenverwaltungPermission = this.currentUserPermissions.includes('ROLLEN_VERWALTEN');
-            this.hasSchulverwaltungPermission = this.currentUserPermissions.includes('SCHULEN_VERWALTEN');
-            this.hasSchultraegerverwaltungPermission = this.currentUserPermissions.includes('SCHULTRAEGER_VERWALTEN');
+            this.hasImportPermission = this.currentUserPermissions.includes(RollenSystemRecht.ImportDurchfuehren);
+            this.hasKlassenverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.KlassenVerwalten,
+            );
+            this.hasPersonenAnlegenPermission = this.currentUserPermissions.includes(RollenSystemRecht.PersonenAnlegen);
+            this.hasPersonenLoeschenPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.PersonenSofortLoeschen,
+            );
+            this.hasPersonenSyncPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.PersonSynchronisieren,
+            );
+            this.hasPersonenverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.PersonenVerwalten,
+            );
+            this.hasRollenverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.RollenVerwalten,
+            );
+            this.hasSchulverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.SchulenVerwalten,
+            );
+            this.hasSchultraegerverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.SchultraegerVerwalten,
+            );
             this.hasBehoerdenverwaltungPermission = this.currentUserPermissions.includes(
               RollenSystemRecht.BehoerdenVerwalten,
             );
-            this.hasPersonenBulkPermission = this.currentUserPermissions.includes('BULK_VERWALTEN');
-            this.hasPortalVerwaltungPermission = this.currentUserPermissions.includes('SCHULPORTAL_VERWALTEN');
-            this.hasHinweiseBearbeitenPermission = this.currentUserPermissions.includes('HINWEISE_BEARBEITEN');
+            this.hasPersonenBulkPermission = this.currentUserPermissions.includes(RollenSystemRecht.BulkVerwalten);
+            this.hasPortalVerwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.SchulportalVerwalten,
+            );
+            this.hasHinweiseBearbeitenPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.HinweiseBearbeiten,
+            );
             this.hasLandesbediensteteSuchenUndHinzufügenPermission = this.currentUserPermissions.includes(
-              'LANDESBEDIENSTETE_SUCHEN_UND_HINZUFUEGEN',
+              RollenSystemRecht.LandesbediensteteSuchenUndHinzufuegen,
             );
             this.hasEingeschränktNeueBenutzerErstellenPermission = this.currentUserPermissions.includes(
-              'EINGESCHRAENKT_NEUE_BENUTZER_ERSTELLEN',
+              RollenSystemRecht.EingeschraenktNeueBenutzerErstellen,
             );
             this.hasAngeboteVerwaltenPermission = this.currentUserPermissions.includes(
               RollenSystemRecht.AngeboteVerwalten,
@@ -216,6 +242,7 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
           this.hasLandesbediensteteSuchenUndHinzufügenPermission = false;
           this.hasEingeschränktNeueBenutzerErstellenPermission = false;
           this.hasAngeboteVerwaltenPermission = false;
+          this.hasRollenerweiternPermission = false;
           this.grantedGatedRollenSystemrechte = [];
           this.hasEingeschränktAngeboteVerwaltenPermission = false;
           this.hasVidisPermission = false;
