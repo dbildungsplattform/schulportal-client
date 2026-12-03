@@ -28,7 +28,7 @@
       }
     },
     "/api/auth/logout": {
-      "get": {
+      "post": {
         "operationId": "AuthenticationController_logout",
         "parameters": [],
         "responses": {

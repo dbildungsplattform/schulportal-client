@@ -1,20 +1,28 @@
 import routes from '@/router/routes';
-import { DOMWrapper, VueWrapper, mount } from '@vue/test-utils';
+import { DOMWrapper, VueWrapper, flushPromises, mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
-import { nextTick, type Component } from 'vue';
-import { createRouter, createWebHistory, type Router } from 'vue-router';
-import UnknownUserErrorView from './UnknownUserErrorView.vue';
+import { h } from 'vue';
+import { createRouter, createWebHistory, RouterView, type Router } from 'vue-router';
+import { VApp } from 'vuetify/components';
+import { useAuthStore } from '@/stores/AuthStore';
 
 let wrapper: VueWrapper | null = null;
 let router: Router;
 
 beforeEach(async () => {
+  useAuthStore().$reset();
+  vi.mocked(useAuthStore().logout).mockReset();
   router = createRouter({
     history: createWebHistory(),
     routes,
   });
 
-  router.push('/');
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    wrapper?.unmount();
+  });
+
+  router.push({ name: 'login-error' });
   await router.isReady();
 
   document.body.innerHTML = `
@@ -23,13 +31,13 @@ beforeEach(async () => {
     </div>
   `;
 
-  wrapper = mount(UnknownUserErrorView, {
+  wrapper = mount(VApp, {
     attachTo: document.getElementById('app') || '',
     global: {
-      components: {
-        UnknownUserErrorView: UnknownUserErrorView as Component,
-      },
       plugins: [router],
+    },
+    slots: {
+      default: h(RouterView),
     },
   });
 });
@@ -55,7 +63,11 @@ describe('UnknownUserErrorView', () => {
     expect(logoutButton?.isVisible()).toBe(true);
     expect(logoutButton?.text()).toEqual('Abmelden');
 
-    await logoutButton?.trigger('click');
-    await nextTick();
+    await logoutButton!.trigger('click');
+    await vi.dynamicImportSettled();
+    await flushPromises();
+
+    expect(router.currentRoute.value.name).toBe('logout');
+    expect(useAuthStore().logout).toHaveBeenCalledOnce();
   });
 });

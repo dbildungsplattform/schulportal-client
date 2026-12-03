@@ -1,9 +1,11 @@
 <script setup lang="ts">
   import SpshAlert from '@/components/alert/SpshAlert.vue';
+  import { useRouter, type Router } from 'vue-router';
 
-  function logout(): void {
-    const url: URL = new URL(window.origin + '/api/auth/logout');
-    window.location.href = url.toString();
+  const router: Router = useRouter();
+
+  function navigateToLogout(): void {
+    router.push({ name: 'logout' });
   }
 </script>
 
@@ -15,7 +17,7 @@
     :closable="false"
     :show-button="true"
     :button-text="$t('nav.logout')"
-    :button-action="logout"
+    :button-action="navigateToLogout"
     :text="$t('errors.UNKNOWN_USER.text')"
   />
 </template>

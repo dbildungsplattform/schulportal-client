@@ -36,6 +36,11 @@ npm run format
 npm run coverage
 ```
 
+### Logout
+
+Logout asks for confirmation when there are unsaved changes.
+Pending API requests do not trigger login redirects while logout is in progress.
+
 ## AI Agents and MCP
 
 ### Copilot Instructions
