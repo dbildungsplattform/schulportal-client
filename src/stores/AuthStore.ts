@@ -1,4 +1,4 @@
-import axiosApiInstance from '@/services/ApiService';
+import axiosApiInstance, { setCsrfToken } from '@/services/ApiService';
 import type { AxiosResponse } from 'axios';
 import { defineStore, type Store, type StoreDefinition } from 'pinia';
 import {
@@ -74,7 +74,6 @@ type AuthState = {
   isAuthenticated: boolean;
   acr: StepUpLevel;
   timeLimitInfos: PersonTimeLimitInfoResponse[];
-  csrfToken: string | null;
 };
 
 type AuthActions = {
@@ -116,7 +115,6 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
       isAuthenticated: false,
       acr: StepUpLevel.NONE,
       timeLimitInfos: [],
-      csrfToken: null,
       hasVidisPermission: false,
     }),
     actions: {
@@ -209,17 +207,12 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
           this.isAuthenticated = false;
           this.acr = StepUpLevel.NONE;
           this.timeLimitInfos = [];
-          this.csrfToken = null;
         }
       },
 
       async getCsrfToken(): Promise<void> {
-        try {
-          const response: AxiosResponse<CsrfTokenResponse> = await authApi.authenticationControllerGetCsrfToken();
-          this.csrfToken = response.data.csrfToken;
-        } catch {
-          this.csrfToken = null;
-        }
+        const response: AxiosResponse<CsrfTokenResponse> = await authApi.authenticationControllerGetCsrfToken();
+        setCsrfToken(response.data.csrfToken);
       },
     },
   },

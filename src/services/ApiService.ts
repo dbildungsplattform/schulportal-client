@@ -1,5 +1,5 @@
 /* this is used as a base class for all API based services */
-import { useAuthStore, type AuthStore } from '@/stores/AuthStore';
+import { AuthApiFactory, AuthApiInterface, CsrfTokenResponse } from '@/api-client/generated/api';
 import axios, {
   AxiosError,
   HttpStatusCode,
@@ -28,12 +28,11 @@ axiosApiInstance.interceptors.response.use(
   },
 );
 
-axiosApiInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const authStore: AuthStore = useAuthStore();
-  if (authStore.csrfToken) {
-    config.headers['X-CSRF-Token'] = authStore.csrfToken;
-  }
-  return config;
-});
+export function setCsrfToken(token: string): void {
+  axiosApiInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+    config.headers['X-CSRF-Token'] = token;
+    return config;
+  });
+}
 
 export default axiosApiInstance;
