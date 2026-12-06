@@ -4,7 +4,12 @@
   import ScreenreaderOutput from '@/components/alert/ScreenreaderOutput.vue';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
-  import { useOrganisationStore, type Organisation, type OrganisationStore } from '@/stores/OrganisationStore';
+  import {
+    OrganisationsTyp,
+    useOrganisationStore,
+    type Organisation,
+    type OrganisationStore,
+  } from '@/stores/OrganisationStore';
   import type { BehoerdeFormValues } from '@/utils/validationBehoerde';
   import { computed, onMounted, onUnmounted, ref, type ComputedRef, type Ref } from 'vue';
   import { useI18n, type Composer } from 'vue-i18n';
@@ -20,6 +25,10 @@
   const { t }: Composer = i18n;
   const router: Router = useRouter();
   const organisationStore: OrganisationStore = useOrganisationStore();
+  const props: { id?: string } = defineProps<{ id?: string }>();
+  const savedBehoerde: ComputedRef<Organisation | null> = computed(() =>
+    props.id ? organisationStore.updatedOrganisation : organisationStore.createdBehoerde,
+  );
 
   const isDirty: Ref<boolean> = ref(false);
   const isZustaendigkeitsbereichLoaded: Ref<boolean> = ref(false);
@@ -43,17 +52,26 @@
     }
 
     const key: string = `admin.behoerde.errors.${organisationStore.errorCode}`;
+    if (
+      props.id &&
+      (!i18n.te(key) ||
+        ['ORGANISATION_SPECIFICATION_ERROR', 'REQUIRED_STEP_UP_LEVEL_NOT_MET'].includes(organisationStore.errorCode))
+    ) {
+      return t('admin.behoerde.updateErrorText');
+    }
     return t(i18n.te(key) ? key : 'admin.behoerde.errors.ORGANISATION_SPECIFICATION_ERROR');
   });
   const creationStatusMessage: ComputedRef<string> = computed((): string => {
-    if (!organisationStore.createdBehoerde || organisationStore.errorCode) {
+    if (!savedBehoerde.value || organisationStore.errorCode) {
       return '';
     }
 
-    return t('admin.behoerde.behoerdeAddedSuccessfully');
+    return t(props.id ? 'admin.behoerde.updatedSuccessfully' : 'admin.behoerde.behoerdeAddedSuccessfully');
   });
   const createdDataRows: ComputedRef<Array<{ label: string; value: string; testId: string }>> = computed(() => {
-    const administriertVon: string | undefined | null = organisationStore.createdBehoerde?.administriertVon;
+    const administriertVon: string | undefined | null = props.id
+      ? initialFormValues.value.selectedZustaendigkeitsbereich
+      : savedBehoerde.value?.administriertVon;
     const zustaendigkeitsbereich: Organisation | undefined = zustaendigkeitsbereichList.value.find(
       (zustaendigkeitsbereich: Organisation) => zustaendigkeitsbereich.id === administriertVon,
     );
@@ -66,7 +84,7 @@
       },
       {
         label: t('admin.behoerde.behoerdenname'),
-        value: organisationStore.createdBehoerde?.name ?? '',
+        value: savedBehoerde.value?.name ?? '',
         testId: 'created-behoerde-name',
       },
     ];
@@ -74,11 +92,19 @@
 
   async function onSubmit(values: BehoerdeFormValues): Promise<void> {
     cachedValues.value = { ...values };
-    await organisationStore.createBehoerde(
-      values.selectedZustaendigkeitsbereich,
-      values.selectedZustaendigkeitsbereich,
-      values.selectedBehoerdenname,
-    );
+    if (props.id) {
+      await organisationStore.updateOrganisationNameById(
+        props.id,
+        values.selectedBehoerdenname,
+        OrganisationsTyp.Behoerde,
+      );
+    } else {
+      await organisationStore.createBehoerde(
+        values.selectedZustaendigkeitsbereich,
+        values.selectedZustaendigkeitsbereich,
+        values.selectedBehoerdenname,
+      );
+    }
     if (!organisationStore.errorCode) {
       isDirty.value = false;
       cachedValues.value = undefined;
@@ -104,7 +130,9 @@
 
   async function discardBehoerde(): Promise<void> {
     organisationStore.createdBehoerde = null;
-    await router.push({ name: 'behoerde-management' });
+    await router.push(
+      props.id ? { name: 'behoerde-details', params: { id: props.id } } : { name: 'behoerde-management' },
+    );
   }
 
   async function loadZustaendigkeitsbereiche(): Promise<void> {
@@ -114,15 +142,35 @@
     if (organisationStore.errorCode) {
       return;
     }
-    initialFormValues.value.selectedZustaendigkeitsbereich = zustaendigkeitsbereichList.value[0]?.id ?? '';
+    if (props.id) {
+      await organisationStore.getOrganisationById(props.id);
+      if (organisationStore.errorCode) {return;}
+      const behoerde: Organisation | null = organisationStore.currentOrganisation;
+      if (behoerde?.typ !== OrganisationsTyp.Behoerde) {
+        await router.replace({ name: 'not-found' });
+        return;
+      }
+      await organisationStore.getParentOrganisationsByIds([props.id]);
+      if (organisationStore.errorCode) {return;}
+      initialFormValues.value = {
+        selectedZustaendigkeitsbereich:
+          organisationStore.parentOrganisationen.find((org: Organisation) => org.typ === OrganisationsTyp.Land)?.id ??
+          '',
+        selectedBehoerdenname: behoerde.name,
+      };
+    } else {
+      initialFormValues.value.selectedZustaendigkeitsbereich = zustaendigkeitsbereichList.value[0]?.id ?? '';
+    }
     isZustaendigkeitsbereichLoaded.value = true;
   }
 
   async function navigateBackToBehoerdeForm(): Promise<void> {
     if (organisationStore.errorCode === 'REQUIRED_STEP_UP_LEVEL_NOT_MET') {
-      await router.push({ name: 'create-behoerde' }).then(() => {
-        router.go(0);
-      });
+      await router
+        .push(props.id ? { name: 'behoerde-edit', params: { id: props.id } } : { name: 'create-behoerde' })
+        .then(() => {
+          router.go(0);
+        });
     } else if (!isZustaendigkeitsbereichLoaded.value) {
       await loadZustaendigkeitsbereiche();
     } else {
@@ -140,6 +188,7 @@
   }
 
   onMounted(async () => {
+    organisationStore.updatedOrganisation = null;
     organisationStore.createdBehoerde = null;
     window.addEventListener('beforeunload', preventNavigation);
     await loadZustaendigkeitsbereiche();
@@ -155,6 +204,10 @@
   });
 
   onUnmounted(() => {
+    if (props.id) {
+      organisationStore.updatedOrganisation = null;
+      organisationStore.errorCode = '';
+    }
     window.removeEventListener('beforeunload', preventNavigation);
   });
 </script>
@@ -172,26 +225,27 @@
     </h1>
     <LayoutCard
       :closable="!organisationStore.errorCode"
-      :header="$t('admin.behoerde.addNew')"
+      :header="$t(props.id ? 'admin.behoerde.edit' : 'admin.behoerde.addNew')"
       headlineTestId="behoerde-creation-headline"
       :padded="true"
       :show-close-text="true"
-      @on-close-clicked="handleNavigateBackToBehoerdeList"
+      @on-close-clicked="discardBehoerde"
     >
-      <template v-if="!organisationStore.createdBehoerde">
+      <template v-if="!savedBehoerde">
         <SpshAlert
           :model-value="!!organisationStore.errorCode"
-          :title="$t('admin.behoerde.behoerdeCreateErrorTitle')"
+          :title="$t(props.id ? 'admin.behoerde.updateErrorTitle' : 'admin.behoerde.behoerdeCreateErrorTitle')"
           type="error"
           :closable="false"
           :text="creationErrorMessage"
           :show-button="true"
-          :button-text="$t('admin.behoerde.backToCreateBehoerde')"
+          :button-text="$t(props.id ? 'admin.behoerde.edit' : 'admin.behoerde.backToCreateBehoerde')"
           :button-action="navigateBackToBehoerdeForm"
           button-class="primary"
         />
         <BehoerdeForm
-          v-if="isZustaendigkeitsbereichLoaded && !organisationStore.errorCode"
+          v-if="isZustaendigkeitsbereichLoaded && (props.id || !organisationStore.errorCode)"
+          :is-edit-mode="!!props.id"
           :initial-values="initialFormValues"
           :cached-values="cachedValues"
           :error-code="organisationStore.errorCode"
@@ -205,8 +259,10 @@
           @update:showUnsavedChangesDialog="(value: boolean) => (showUnsavedChangesDialog = value)"
         />
       </template>
-      <template v-if="organisationStore.createdBehoerde && !organisationStore.errorCode">
+      <template v-if="savedBehoerde && !organisationStore.errorCode">
         <BehoerdeSuccessTemplate
+          :is-edit-mode="!!props.id"
+          @on-navigate-back-to-details="discardBehoerde"
           :changed-data="createdDataRows"
           @on-navigate-back-to-behoerde-list="handleNavigateBackToBehoerdeList"
           @on-create-another-behoerde="handleCreateAnotherBehoerde"

@@ -805,7 +805,7 @@
       }
     },
     "/api/organisationen/{organisationId}": {
-      "put": {
+      "patch": {
         "operationId": "OrganisationController_updateOrganisation",
         "parameters": [
           {
@@ -1058,51 +1058,6 @@
         },
         "responses": {
           "201": { "description": "The organisation was successfully updated." },
-          "400": {
-            "description": "The organisation could not be modified.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DbiamOrganisationError" } } }
-          },
-          "401": { "description": "Not authorized to modify the organisation." },
-          "403": { "description": "Not permitted to modify the organisation." },
-          "500": { "description": "Internal server error while modifying the organisation." }
-        },
-        "security": [{ "oauth2": ["openid"] }, { "bearer": [] }],
-        "tags": ["organisationen"]
-      }
-    },
-    "/api/organisationen/{organisationId}/name": {
-      "patch": {
-        "operationId": "OrganisationController_updateOrganisationName",
-        "parameters": [
-          {
-            "name": "organisationId",
-            "required": true,
-            "in": "path",
-            "description": "The id of an organization",
-            "schema": { "nullable": false, "type": "string" }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/OrganisationByNameBodyParams" } }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The organizations were successfully updated.",
-            "headers": {
-              "X-Paging-Offset": {
-                "description": "The offset of the first item from the list. List starts with index 0."
-              },
-              "X-Paging-Limit": { "description": "The maximum amount of items returned in one request." },
-              "X-Paging-Total": { "description": "The total amount of items in the list." },
-              "X-Paging-pageTotal": { "description": "The total amount of items in the paginated list." }
-            },
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/OrganisationResponseLegacy" } }
-            }
-          },
           "400": {
             "description": "The organisation could not be modified.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DbiamOrganisationError" } } }
@@ -3884,17 +3839,10 @@
       "UpdateOrganisationBodyParams": {
         "type": "object",
         "properties": {
-          "administriertVon": { "type": "string" },
-          "zugehoerigZu": { "type": "string" },
-          "kennung": { "type": "string", "description": "Required, if `typ` is equal to `SCHULE`" },
           "name": { "type": "string" },
-          "namensergaenzung": { "type": "string" },
-          "kuerzel": { "type": "string" },
-          "typ": { "allOf": [{ "$ref": "#/components/schemas/OrganisationsTyp" }] },
-          "traegerschaft": { "allOf": [{ "$ref": "#/components/schemas/TraegerschaftTyp" }] },
-          "emailAdress": { "type": "string" }
-        },
-        "required": ["administriertVon", "zugehoerigZu", "name", "typ"]
+          "emailAdress": { "type": "string", "description": "School email address; send an empty string to clear it." },
+          "version": { "type": "number", "description": "The expected version of the organisation." }
+        }
       },
       "OrganisationRootChildrenResponse": {
         "type": "object",
@@ -3960,14 +3908,6 @@
           "organisationId": { "type": "string", "description": "The id of an organization", "nullable": false }
         },
         "required": ["organisationId"]
-      },
-      "OrganisationByNameBodyParams": {
-        "type": "object",
-        "properties": {
-          "name": { "type": "string" },
-          "version": { "type": "number", "description": "The version for the organisation." }
-        },
-        "required": ["name", "version"]
       },
       "OrganisationResponseLegacy": {
         "type": "object",

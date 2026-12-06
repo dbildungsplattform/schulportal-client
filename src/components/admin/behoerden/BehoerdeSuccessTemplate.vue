@@ -4,12 +4,14 @@
   import SuccessTemplate from '@/components/layout/success/SuccessTemplate.vue';
 
   defineProps<{
+    isEditMode?: boolean;
     changedData: Array<{ label: string; value: string; testId: string }>;
   }>();
 
   type Emits = {
     (event: 'onNavigateBackToBehoerdeList'): void;
     (event: 'onCreateAnotherBehoerde'): void;
+    (event: 'onNavigateBackToDetails'): void;
   };
 
   const emit: Emits = defineEmits<Emits>();
@@ -21,7 +23,9 @@
 <template>
   <SuccessTemplate>
     <template #message>
-      <span data-testid="behoerde-success-text">{{ $t('admin.behoerde.behoerdeAddedSuccessfully') }}</span>
+      <span data-testid="behoerde-success-text">{{
+        $t(isEditMode ? 'admin.behoerde.updatedSuccessfully' : 'admin.behoerde.behoerdeAddedSuccessfully')
+      }}</span>
     </template>
     <template #description>
       {{ $t('admin.followingDataCreated') }}
@@ -46,11 +50,14 @@
       </v-row>
     </template>
     <template #actions>
-      <SuccessTemplateSecondaryButton @click="navigateBack">
+      <SuccessTemplateSecondaryButton
+        v-if="!isEditMode"
+        @click="navigateBack"
+      >
         {{ $t('nav.backToList') }}
       </SuccessTemplateSecondaryButton>
-      <SuccessTemplatePrimaryButton @click="createAnother">
-        {{ $t('admin.behoerde.createAnother') }}
+      <SuccessTemplatePrimaryButton @click="isEditMode ? emit('onNavigateBackToDetails') : createAnother()">
+        {{ $t(isEditMode ? 'nav.backToDetails' : 'admin.behoerde.createAnother') }}
       </SuccessTemplatePrimaryButton>
     </template>
   </SuccessTemplate>

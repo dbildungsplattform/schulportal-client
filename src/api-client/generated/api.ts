@@ -1957,25 +1957,6 @@ export interface OrganisationByIdBodyParams {
 /**
  * 
  * @export
- * @interface OrganisationByNameBodyParams
- */
-export interface OrganisationByNameBodyParams {
-    /**
-     * 
-     * @type {string}
-     * @memberof OrganisationByNameBodyParams
-     */
-    'name': string;
-    /**
-     * The version for the organisation.
-     * @type {number}
-     * @memberof OrganisationByNameBodyParams
-     */
-    'version': number;
-}
-/**
- * 
- * @export
  * @interface OrganisationControllerFindOrganizations200Response
  */
 export interface OrganisationControllerFindOrganizations200Response {
@@ -4813,58 +4794,20 @@ export interface UpdateOrganisationBodyParams {
      * @type {string}
      * @memberof UpdateOrganisationBodyParams
      */
-    'administriertVon': string;
+    'name'?: string;
     /**
-     * 
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'zugehoerigZu': string;
-    /**
-     * Only allowed for SCHULE. Required when creating a SCHULE.
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'kennung'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'namensergaenzung'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'kuerzel'?: string;
-    /**
-     * 
-     * @type {OrganisationsTyp}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'typ': OrganisationsTyp;
-    /**
-     * 
-     * @type {TraegerschaftTyp}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'traegerschaft'?: TraegerschaftTyp;
-    /**
-     * 
+     * School email address; send an empty string to clear it.
      * @type {string}
      * @memberof UpdateOrganisationBodyParams
      */
     'emailAdress'?: string;
+    /**
+     * The expected version of the organisation.
+     * @type {number}
+     * @memberof UpdateOrganisationBodyParams
+     */
+    'version'?: number;
 }
-
-
 /**
  * 
  * @export
@@ -9256,53 +9199,6 @@ export const OrganisationenApiAxiosParamCreator = function (configuration?: Conf
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            // authentication oauth2 required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(updateOrganisationBodyParams, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @param {string} organisationId The id of an organization
-         * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        organisationControllerUpdateOrganisationName: async (organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'organisationId' is not null or undefined
-            assertParamExists('organisationControllerUpdateOrganisationName', 'organisationId', organisationId)
-            // verify required parameter 'organisationByNameBodyParams' is not null or undefined
-            assertParamExists('organisationControllerUpdateOrganisationName', 'organisationByNameBodyParams', organisationByNameBodyParams)
-            const localVarPath = `/api/organisationen/{organisationId}/name`
-                .replace(`{${"organisationId"}}`, encodeURIComponent(String(organisationId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
             const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
@@ -9322,7 +9218,7 @@ export const OrganisationenApiAxiosParamCreator = function (configuration?: Conf
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(organisationByNameBodyParams, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(updateOrganisationBodyParams, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -9537,17 +9433,6 @@ export const OrganisationenApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.organisationControllerUpdateOrganisation(organisationId, updateOrganisationBodyParams, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
-        /**
-         * 
-         * @param {string} organisationId The id of an organization
-         * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async organisationControllerUpdateOrganisationName(organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganisationResponseLegacy>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.organisationControllerUpdateOrganisationName(organisationId, organisationByNameBodyParams, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
-        },
     }
 };
 
@@ -9739,16 +9624,6 @@ export const OrganisationenApiFactory = function (configuration?: Configuration,
         organisationControllerUpdateOrganisation(organisationId: string, updateOrganisationBodyParams: UpdateOrganisationBodyParams, options?: any): AxiosPromise<OrganisationResponse> {
             return localVarFp.organisationControllerUpdateOrganisation(organisationId, updateOrganisationBodyParams, options).then((request) => request(axios, basePath));
         },
-        /**
-         * 
-         * @param {string} organisationId The id of an organization
-         * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        organisationControllerUpdateOrganisationName(organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options?: any): AxiosPromise<OrganisationResponseLegacy> {
-            return localVarFp.organisationControllerUpdateOrganisationName(organisationId, organisationByNameBodyParams, options).then((request) => request(axios, basePath));
-        },
     };
 };
 
@@ -9938,16 +9813,6 @@ export interface OrganisationenApiInterface {
      * @memberof OrganisationenApiInterface
      */
     organisationControllerUpdateOrganisation(organisationId: string, updateOrganisationBodyParams: UpdateOrganisationBodyParams, options?: AxiosRequestConfig): AxiosPromise<OrganisationResponse>;
-
-    /**
-     * 
-     * @param {string} organisationId The id of an organization
-     * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof OrganisationenApiInterface
-     */
-    organisationControllerUpdateOrganisationName(organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options?: AxiosRequestConfig): AxiosPromise<OrganisationResponseLegacy>;
 
 }
 
@@ -10171,18 +10036,6 @@ export class OrganisationenApi extends BaseAPI implements OrganisationenApiInter
      */
     public organisationControllerUpdateOrganisation(organisationId: string, updateOrganisationBodyParams: UpdateOrganisationBodyParams, options?: AxiosRequestConfig) {
         return OrganisationenApiFp(this.configuration).organisationControllerUpdateOrganisation(organisationId, updateOrganisationBodyParams, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {string} organisationId The id of an organization
-     * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof OrganisationenApi
-     */
-    public organisationControllerUpdateOrganisationName(organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options?: AxiosRequestConfig) {
-        return OrganisationenApiFp(this.configuration).organisationControllerUpdateOrganisationName(organisationId, organisationByNameBodyParams, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

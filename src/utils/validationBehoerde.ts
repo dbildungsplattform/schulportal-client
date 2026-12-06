@@ -8,10 +8,13 @@ export type BehoerdeFormValues = {
   selectedBehoerdenname: string;
 };
 
-export const getValidationSchema = (t: (key: string) => string): TypedSchema<BehoerdeFormValues> => {
+export const getValidationSchema = (
+  t: (key: string) => string,
+  isEditMode: boolean = false,
+): TypedSchema<BehoerdeFormValues> => {
   return toTypedSchema(
     object({
-      selectedZustaendigkeitsbereich: string().required(),
+      selectedZustaendigkeitsbereich: isEditMode ? string().defined() : string().required(),
       selectedBehoerdenname: string()
         .matches(DIN_91379A_EXT, t('admin.behoerde.rules.behoerdenname.matches'))
         .matches(NO_LEADING_TRAILING_SPACES, t('admin.behoerde.rules.behoerdenname.noLeadingTrailingSpaces'))

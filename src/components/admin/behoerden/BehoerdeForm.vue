@@ -13,6 +13,7 @@
     cachedValues?: BehoerdeFormValues;
     errorCode?: string;
     isLoading: boolean;
+    isEditMode?: boolean;
     zustaendigkeitsbereichList: Organisation[];
     showUnsavedChangesDialog?: boolean;
   };
@@ -29,7 +30,7 @@
   type FieldDefinition = [Ref<string>, Ref<BaseFieldProps & { error: boolean; 'error-messages': string[] }>];
   const emit: Emits = defineEmits<Emits>();
   const { t }: Composer = useI18n();
-  const validationSchema: TypedSchema<BehoerdeFormValues> = getValidationSchema(t);
+  const validationSchema: TypedSchema<BehoerdeFormValues> = getValidationSchema(t, props.isEditMode);
   const formContext: FormContext<BehoerdeFormValues> = useForm<BehoerdeFormValues>({
     validationSchema,
     initialValues: { ...props.initialValues },
@@ -65,8 +66,8 @@
     ref="behoerde-form"
     :can-commit="canCommit"
     :confirm-unsaved-changes-action="() => emit('click:confirmUnsaved')"
-    :create-button-label="$t('admin.behoerde.create')"
-    :discard-button-label="$t('admin.behoerde.discard')"
+    :create-button-label="$t(isEditMode ? 'save' : 'admin.behoerde.create')"
+    :discard-button-label="$t(isEditMode ? 'cancel' : 'admin.behoerde.discard')"
     :hide-actions="!!props.errorCode"
     :is-loading="isLoading"
     :on-discard="() => emit('click:discard')"
@@ -94,6 +95,8 @@
         <v-radio-group
           v-bind="selectedZustaendigkeitsbereichProps"
           v-model="selectedZustaendigkeitsbereich"
+          :disabled="isEditMode"
+          :aria-readonly="!!isEditMode"
           aria-labelledby="behoerde-zustaendigkeitsbereich-heading"
           inline
           data-testid="zustaendigkeitsbereich-radio-group"
