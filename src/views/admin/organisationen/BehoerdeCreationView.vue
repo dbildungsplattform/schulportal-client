@@ -144,14 +144,18 @@
     }
     if (props.id) {
       await organisationStore.getOrganisationById(props.id);
-      if (organisationStore.errorCode) {return;}
+      if (organisationStore.errorCode) {
+        return;
+      }
       const behoerde: Organisation | null = organisationStore.currentOrganisation;
       if (behoerde?.typ !== OrganisationsTyp.Behoerde) {
         await router.replace({ name: 'not-found' });
         return;
       }
       await organisationStore.getParentOrganisationsByIds([props.id]);
-      if (organisationStore.errorCode) {return;}
+      if (organisationStore.errorCode) {
+        return;
+      }
       initialFormValues.value = {
         selectedZustaendigkeitsbereich:
           organisationStore.parentOrganisationen.find((org: Organisation) => org.typ === OrganisationsTyp.Land)?.id ??
