@@ -13,6 +13,7 @@ import {
 } from '@/stores/RolleStore';
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
+import type { MockInstance } from 'vitest';
 import { h, type VNode } from 'vue';
 import { createMemoryHistory, createRouter, RouterView, type RouteRecordRaw, type Router } from 'vue-router';
 
@@ -94,6 +95,27 @@ async function enterNames(view: VueWrapper): Promise<void> {
   await flushPromises();
 }
 
+type SuccessfulCreation = Scenario & { result: DBiamPersonResponse };
+
+async function createPerson(): Promise<SuccessfulCreation> {
+  const scenario: Scenario = await mountRoute();
+  const organisation: Organisation = DoFactory.getSchule();
+  const result: DBiamPersonResponse = DoFactory.getDBiamPersonResponse({
+    dBiamPersonenkontextResponses: [
+      DoFactory.getDBiamPersonenkontextResponse({ organisationId: organisation.id, rolleId: scenario.rolle.value }),
+    ],
+  });
+  vi.mocked(scenario.kontextStore.createPersonWithKontexte).mockImplementationOnce((): Promise<void> => {
+    scenario.kontextStore.createdPersonWithKontext = result;
+    return Promise.resolve();
+  });
+  await selectZuordnung(scenario, organisation);
+  await enterNames(scenario.view);
+  await scenario.view.get(FORM).trigger('submit');
+  await vi.waitFor((): void => expect(scenario.view.find('[data-testid="person-success-text"]').exists()).toBe(true));
+  return { ...scenario, result };
+}
+
 describe('LimitedPersonCreationView', () => {
   describe('labels and search permissions', () => {
     async function setup(): Promise<Scenario> {
@@ -162,25 +184,8 @@ describe('LimitedPersonCreationView', () => {
   });
 
   describe('successful creation', () => {
-    async function setup(): Promise<Scenario & { result: DBiamPersonResponse }> {
-      const scenario: Scenario = await mountRoute();
-      const organisation: Organisation = DoFactory.getSchule();
-      const result: DBiamPersonResponse = DoFactory.getDBiamPersonResponse({
-        dBiamPersonenkontextResponses: [
-          DoFactory.getDBiamPersonenkontextResponse({ organisationId: organisation.id, rolleId: scenario.rolle.value }),
-        ],
-      });
-      vi.mocked(scenario.kontextStore.createPersonWithKontexte).mockImplementationOnce((): Promise<void> => {
-        scenario.kontextStore.createdPersonWithKontext = result;
-        return Promise.resolve();
-      });
-      await selectZuordnung(scenario, organisation);
-      await enterNames(scenario.view);
-      await scenario.view.get(FORM).trigger('submit');
-      await vi.waitFor((): void =>
-        expect(scenario.view.find('[data-testid="person-success-text"]').exists()).toBe(true),
-      );
-      return { ...scenario, result };
+    async function setup(): Promise<SuccessfulCreation> {
+      return createPerson();
     }
 
     test('shows the new person and takes the user to the details page', async (): Promise<void> => {
@@ -190,6 +195,53 @@ describe('LimitedPersonCreationView', () => {
       await view.get('[data-testid="go-to-details-button"]').trigger('click');
       await flushPromises();
       expect(router.currentRoute.value).toMatchObject({ name: 'person-details', params: { id: result.person.id } });
+    });
+  });
+
+  describe('creating another person', () => {
+    async function setup(): Promise<SuccessfulCreation> {
+      return createPerson();
+    }
+
+    test('opens a clean form on the limited creation route', async (): Promise<void> => {
+      const { view, router }: SuccessfulCreation = await setup();
+      const push: MockInstance<Router['push']> = vi.spyOn(router, 'push');
+
+      await view.get('[data-testid="create-another-person-button"]').trigger('click');
+      await flushPromises();
+
+      expect(push).toHaveBeenCalledExactlyOnceWith({ name: 'create-person-limited' });
+      expect(router.currentRoute.value.name).toBe('create-person-limited');
+      expect(view.find('[data-testid="person-success-text"]').exists()).toBe(false);
+      expect(view.getComponent(PersonenkontextCreate).props('selectedOrganisation')).toBeUndefined();
+      expect(view.get<HTMLButtonElement>(SUBMIT).element.disabled).toBe(true);
+    });
+  });
+
+  describe('returning to the form after a step-up error', () => {
+    type StepUpScenario = Scenario & {
+      push: MockInstance<Router['push']>;
+      go: MockInstance<Router['go']>;
+    };
+
+    async function setup(): Promise<StepUpScenario> {
+      const scenario: Scenario = await mountRoute();
+      const push: StepUpScenario['push'] = vi.spyOn(scenario.router, 'push');
+      const go: StepUpScenario['go'] = vi.spyOn(scenario.router, 'go').mockImplementation((): void => undefined);
+      scenario.kontextStore.errorCode = 'REQUIRED_STEP_UP_LEVEL_NOT_MET';
+      await flushPromises();
+      return { ...scenario, push, go };
+    }
+
+    test('returns to the limited creation route and reloads it', async (): Promise<void> => {
+      const { view, push, go }: StepUpScenario = await setup();
+      expect(view.find(SUBMIT).exists()).toBe(false);
+
+      await view.get('[data-testid$="alert-button"]').trigger('click');
+      await flushPromises();
+
+      expect(push).toHaveBeenCalledExactlyOnceWith({ name: 'create-person-limited' });
+      expect(go).toHaveBeenCalledExactlyOnceWith(0);
     });
   });
 

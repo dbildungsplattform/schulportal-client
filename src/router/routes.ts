@@ -38,7 +38,7 @@ const routes: readonly RouteRecordRaw[] = [
   {
     path: '/admin/personen/new',
     name: 'create-person',
-    component: () => import('../views/admin/PersonCreationView.vue'),
+    component: () => import('../views/admin/FullPersonCreationView.vue'),
     meta: {
       layout: 'AdminLayout',
       requiresAuth: true,
