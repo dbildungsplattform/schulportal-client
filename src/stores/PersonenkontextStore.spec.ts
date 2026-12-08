@@ -287,9 +287,7 @@ describe('PersonenkontextStore', () => {
             DoFactory.getDBiamPersonenkontextResponse({ personId: mockPersonId, ...updates[0] }),
           ],
         });
-        mockadapter
-          .onPost(`/api/personen/${mockPersonId}/landesbedienstetenzuordnungen`)
-          .replyOnce(200, mockResponse);
+        mockadapter.onPost(`/api/personen/${mockPersonId}/landesbedienstetenzuordnungen`).replyOnce(200, mockResponse);
         personenkontextStore.errorCode = 'PREVIOUS_ERROR';
 
         const promise: Promise<void> = personenkontextStore.zuordnenLandesbedienstete(updates, mockPersonId);
@@ -345,9 +343,7 @@ describe('PersonenkontextStore', () => {
         const mockResponse: PersonenkontexteUpdateResponse = DoFactory.getPersonenkontextUpdateResponse({
           dBiamPersonenkontextResponses: [],
         });
-        mockadapter
-          .onPost(`/api/personen/${mockPersonId}/landesbedienstetenzuordnungen`)
-          .replyOnce(200, mockResponse);
+        mockadapter.onPost(`/api/personen/${mockPersonId}/landesbedienstetenzuordnungen`).replyOnce(200, mockResponse);
 
         const promise: Promise<void> = personenkontextStore.zuordnenLandesbedienstete([], mockPersonId);
         expect(personenkontextStore.loading).toBe(true);
@@ -374,9 +370,7 @@ describe('PersonenkontextStore', () => {
         const mockResponse: PersonenkontexteUpdateResponse = DoFactory.getPersonenkontextUpdateResponse({
           dBiamPersonenkontextResponses: [],
         });
-        mockadapter
-          .onPost(`/api/personen/${mockPersonId}/landesbedienstetenzuordnungen`)
-          .replyOnce(200, mockResponse);
+        mockadapter.onPost(`/api/personen/${mockPersonId}/landesbedienstetenzuordnungen`).replyOnce(200, mockResponse);
 
         const promise: Promise<void> = personenkontextStore.zuordnenLandesbedienstete([], mockPersonId);
         expect(personenkontextStore.loading).toBe(true);
@@ -394,9 +388,7 @@ describe('PersonenkontextStore', () => {
 
     describe('when the server returns a string error', () => {
       it('should replace the previous error with the fallback code', async () => {
-        mockadapter
-          .onPost(`/api/personen/${mockPersonId}/landesbedienstetenzuordnungen`)
-          .replyOnce(500, 'some error');
+        mockadapter.onPost(`/api/personen/${mockPersonId}/landesbedienstetenzuordnungen`).replyOnce(500, 'some error');
         personenkontextStore.errorCode = 'PREVIOUS_ERROR';
 
         const promise: Promise<void> = personenkontextStore.zuordnenLandesbedienstete([], mockPersonId);
