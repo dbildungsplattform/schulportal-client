@@ -45,6 +45,8 @@
   type Props = {
     rollen: TranslatedRolleWithAttrs[];
     createType?: CreationType;
+    organisationSearchPermission?: RollenSystemRecht;
+    rollenSearchPermission?: RollenSystemRecht;
     showHeadline: boolean;
     personId?: string;
     operationContext: OperationContext;
@@ -70,9 +72,10 @@
 
   const props: Props = defineProps<Props>();
   const requestedWithSystemrecht: ComputedRef<RollenSystemRecht> = computed((): RollenSystemRecht => {
+    if (props.organisationSearchPermission) {
+      return props.organisationSearchPermission;
+    }
     switch (props.createType) {
-      case CreationType.Limited:
-        return RollenSystemRecht.EingeschraenktNeueBenutzerErstellen;
       case CreationType.AddPersonToOwnSchule:
         return props.operationContext === OperationContext.PERSON_BEARBEITEN
           ? RollenSystemRecht.PersonenVerwalten
@@ -144,8 +147,8 @@
       rollenartForPerson: props.rollenartForPerson ?? selectedRollenart.value,
     };
 
-    if (props.createType === CreationType.Limited) {
-      filter.systemrecht = RollenSystemRecht.EingeschraenktNeueBenutzerErstellen;
+    if (props.rollenSearchPermission) {
+      filter.systemrecht = props.rollenSearchPermission;
     }
 
     if (props.allowMultipleRollen) {

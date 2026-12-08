@@ -24,11 +24,10 @@
   import type { Zuordnung } from '@/stores/types/Zuordnung';
   import { type TranslatedObject } from '@/types.d';
   import { type BefristungUtilsType, isBefristungspflichtRolle, useBefristungUtils } from '@/utils/befristung';
-  import { formatDateToISO, getNextSchuljahresende, isValidDate, notInPast } from '@/utils/date';
+  import { formatDateToISO, getNextSchuljahresende } from '@/utils/date';
   import { getDisplayNameForOrg } from '@/utils/formatting';
-  import { DDMMYYYY, DIN_91379A, NO_LEADING_TRAILING_SPACES } from '@/utils/validation';
+  import { personCreationValidation } from '@/utils/personCreationValidation';
   import { isKopersRolle, isLernRolle } from '@/utils/validationPersonenkontext';
-  import { toTypedSchema } from '@vee-validate/yup';
   import { type BaseFieldProps, type FormContext, type TypedSchema, useForm } from 'vee-validate';
   import {
     computed,
@@ -52,7 +51,6 @@
     useRouter,
   } from 'vue-router';
   import { useDisplay } from 'vuetify';
-  import { type AnyObject, array, ArraySchema, mixed, object, string, StringSchema } from 'yup';
 
   const { mdAndDown, mdAndUp }: { mdAndDown: Ref<boolean>; mdAndUp: Ref<boolean> } = useDisplay();
 
@@ -94,7 +92,6 @@
   const hasPreFilled: Ref<boolean> = ref(false);
 
   enum CreationType {
-    Limited = 'limited',
     Full = 'full',
     AddPersonToOwnSchule = 'add-person-to-own-schule',
   }
@@ -109,14 +106,6 @@
   };
 
   const labelConfig: Record<CreationType, LabelConfig> = {
-    [CreationType.Limited]: {
-      createAnotherButtonLabel: t('admin.person.stateEmployeeSearch.createAnotherPerson'),
-      createButtonLabel: t('admin.person.stateEmployeeSearch.createPerson'),
-      discardButtonLabel: t('cancel'),
-      headerLabel: t('admin.person.stateEmployeeSearch.anotherPerson'),
-      layoutCardLabel: t('admin.person.stateEmployeeSearch.anotherPerson'),
-      layoutCardHeadlineTestId: 'add-another-state-employee-headline',
-    },
     [CreationType.AddPersonToOwnSchule]: {
       createAnotherButtonLabel: t('admin.person.stateEmployeeSearch.searchAnotherStateEmployee'),
       createButtonLabel: t('admin.person.stateEmployeeSearch.addStateEmployee'),
@@ -179,80 +168,7 @@
   const discardButtonLabel: Ref<string> = ref(t('admin.person.discard'));
   const createAnotherButtonLabel: Ref<string> = ref(t('admin.person.createAnother'));
 
-  // Extract the befristung validation into a reusable function
-  const createBefristungValidation = (): StringSchema => {
-    return string()
-      .test('notInPast', t('admin.befristung.rules.pastDateNotAllowed'), notInPast)
-      .test('isValidDate', t('admin.befristung.rules.invalidDateNotAllowed'), isValidDate)
-      .matches(DDMMYYYY, t('admin.befristung.rules.format'))
-      .test('conditionalRequired', t('admin.befristung.rules.required'), async function (value: string | undefined) {
-        const {
-          selectedRollen,
-          selectedBefristungOption,
-        }: {
-          selectedRollen: TranslatedRolleWithAttrs[];
-          selectedBefristungOption: string | undefined;
-        } = this.parent as {
-          selectedRollen: TranslatedRolleWithAttrs[];
-          selectedBefristungOption: string | undefined;
-        };
-
-        // If befristungOption is defined, befristung is not required
-        if (selectedBefristungOption !== undefined) {
-          return true;
-        }
-
-        // If no roles selected, not required
-        if (Array.isArray(selectedRollen) && selectedRollen.length === 0) {
-          return true;
-        }
-
-        const isBefristungspflichtig: boolean = await isBefristungspflichtRolle(selectedRollen);
-
-        return !(isBefristungspflichtig && !value);
-      });
-  };
-
-  const validationSchema: TypedSchema = toTypedSchema(
-    object({
-      selectedOrganisation: mixed<Organisation>().required(t('admin.organisation.rules.organisation.required')),
-      selectedRollen: array(mixed<TranslatedRolleWithAttrs>().required(t('admin.rolle.rules.rolle.required'))).when(
-        'selectedOrganisation',
-        {
-          is: (selectedOrganisation: string) => !!selectedOrganisation,
-          then: (schema: ArraySchema<TranslatedRolleWithAttrs[] | undefined, AnyObject, undefined, ''>) =>
-            schema.min(1, t('admin.rolle.rules.rolle.required')).required(t('admin.rolle.rules.rolle.required')),
-        },
-      ),
-      selectedVorname: string()
-        .matches(DIN_91379A, t('admin.person.rules.vorname.matches'))
-        .matches(NO_LEADING_TRAILING_SPACES, t('admin.person.rules.vorname.noLeadingTrailingSpaces'))
-        .min(2, t('admin.person.rules.vorname.min'))
-        .required(t('admin.person.rules.vorname.required')),
-      selectedFamilienname: string()
-        .matches(DIN_91379A, t('admin.person.rules.familienname.matches'))
-        .matches(NO_LEADING_TRAILING_SPACES, t('admin.person.rules.familienname.noLeadingTrailingSpaces'))
-        .min(2, t('admin.person.rules.familienname.min'))
-        .required(t('admin.person.rules.familienname.required')),
-      selectedKlasse: string().when('selectedRollen', {
-        is: (rollen: TranslatedRolleWithAttrs[] | undefined) =>
-          rollen?.some((rolle: TranslatedRolleWithAttrs) => rolle.rollenart === RollenArt.Lern),
-        then: (schema: StringSchema<string | undefined, AnyObject, undefined, ''>) =>
-          schema.required(t('admin.klasse.rules.klasse.required')),
-      }),
-      selectedKopersNr: string()
-        .matches(NO_LEADING_TRAILING_SPACES, t('admin.person.rules.kopersNr.noLeadingTrailingSpaces'))
-        .when('selectedRollen', {
-          is: (rollen: TranslatedRolleWithAttrs[] | undefined) =>
-            rollen?.some((rolle: TranslatedRolleWithAttrs) => rolle.merkmale?.includes(RollenMerkmal.KopersPflicht)) &&
-            !hasNoKopersNr.value,
-          then: (schema: StringSchema<string | undefined, AnyObject, undefined, ''>) =>
-            schema.required(t('admin.person.rules.kopersNr.required')),
-        }),
-      // Use the extracted befristung validation
-      selectedBefristung: createBefristungValidation(),
-    }),
-  );
+  const validationSchema: TypedSchema = personCreationValidation(t, (): boolean | undefined => hasNoKopersNr.value);
 
   const vuetifyConfig = (state: {
     errors: Array<string>;
@@ -610,7 +526,7 @@
     if (createType.value === CreationType.AddPersonToOwnSchule) {
       routeName = 'search-person-limited';
     } else {
-      routeName = createType.value === CreationType.Limited ? 'create-person-limited' : 'create-person';
+      routeName = 'create-person';
     }
 
     if (reload) {
@@ -720,12 +636,6 @@
 
   watchEffect(async () => {
     isUnbefristetButtonDisabled.value = await isBefristungspflichtRolle(selectedRollen.value);
-  });
-
-  const successMessageKey: ComputedRef<string> = computed(() => {
-    return createType.value === CreationType.Limited
-      ? 'admin.person.createdSuccessfully'
-      : 'admin.person.addedSuccessfully';
   });
 
   function handleConfirmUnsavedChanges(): void {
@@ -1040,7 +950,7 @@
             >
               <span data-testid="person-success-text">
                 {{
-                  t(successMessageKey, {
+                  t('admin.person.addedSuccessfully', {
                     firstname: personenkontextStore.createdPersonWithKontext.person.name.vorname,
                     lastname: personenkontextStore.createdPersonWithKontext.person.name.familienname,
                   })

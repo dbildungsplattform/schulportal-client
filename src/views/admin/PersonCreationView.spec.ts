@@ -347,38 +347,6 @@ describe('PersonCreationView', () => {
         await vi.waitFor((): void => expect(submitButton.disabled).toBe(false));
       });
     });
-
-    describe('limited person creation', () => {
-      async function setupLimitedPersonCreation(): Promise<FormSetup> {
-        wrapper?.unmount();
-        await router.push({ name: 'create-person-limited' });
-        return setupCreationForm();
-      }
-
-      it('enables saving only for valid input and retains it after a rejected save', async () => {
-        const setup: FormSetup = await setupLimitedPersonCreation();
-        const { view, submitButton, organisation, rolle, zuordnung }: FormSetup = setup;
-        wrapper = view;
-        expect(submitButton.disabled).toBe(true);
-
-        await selectZuordnung(setup);
-        await vi.waitFor((): void => expect(submitButton.disabled).toBe(true));
-
-        const { vorname, familienname, createPerson }: SaveSetup = await setupRejectedSave(view);
-        await vi.waitFor((): void => expect(submitButton.disabled).toBe(false));
-
-        await wrapper.get('[data-testid="person-creation-form"]').trigger('submit');
-        await vi.waitFor((): void => expect(createPerson).toHaveBeenCalledOnce());
-        expect(wrapper.get('[data-testid="person-creation-save-error-alert-text"]').text()).toBe(
-          'Die eingegebene KoPers.-Nr. ist bereits vergeben. Bitte korrigieren Sie Ihre Eingabe.',
-        );
-        expect(vorname.props()).toHaveProperty('modelValue', 'Randy');
-        expect(familienname.props()).toHaveProperty('modelValue', 'Cena');
-        expect(zuordnung.props()).toHaveProperty('selectedOrganisation', organisation);
-        expect(zuordnung.props()).toHaveProperty('selectedRollen', [rolle]);
-        await vi.waitFor((): void => expect(submitButton.disabled).toBe(false));
-      });
-    });
   });
 
   describe('organisation selection and navigation', () => {
@@ -412,20 +380,6 @@ describe('PersonCreationView', () => {
     describe('create-person with an autoselected Schule', () => {
       const setup = (): Promise<AutoselectedSchuleSetup> =>
         setupAutoselectedSchule('create-person', RollenSystemRechtEnum.PersonenVerwalten);
-
-      test('should allow leaving when only the Schule was autoselected', async (): Promise<void> => {
-        const { view, schule }: AutoselectedSchuleSetup = await setup();
-        expect(view.getComponent({ ref: 'personenkontext-create' }).props('selectedOrganisation')).toEqual(schule);
-
-        const next: Mock = vi.fn();
-        storedBeforeRouteLeaveCallback({} as RouteLocationNormalized, {} as RouteLocationNormalized, next);
-        expect(next).toHaveBeenCalledOnce();
-      });
-    });
-
-    describe('create-person-limited with an autoselected Schule', () => {
-      const setup = (): Promise<AutoselectedSchuleSetup> =>
-        setupAutoselectedSchule('create-person-limited', RollenSystemRechtEnum.EingeschraenktNeueBenutzerErstellen);
 
       test('should allow leaving when only the Schule was autoselected', async (): Promise<void> => {
         const { view, schule }: AutoselectedSchuleSetup = await setup();
@@ -1127,34 +1081,6 @@ describe('PersonCreationView', () => {
 
         personenkontextStore.errorCode = '';
       });
-    });
-  });
-
-  describe(`${CreationType.Limited}`, () => {
-    test('onBeforeMount sets labels and systemrecht for createType limited', async () => {
-      await router.push({ name: 'create-person-limited' });
-      await router.isReady();
-
-      wrapper = mount(PersonCreationView, {
-        attachTo: document.getElementById('app') || '',
-        global: {
-          components: {
-            PersonCreationView: PersonCreationView as Component,
-          },
-          plugins: [router],
-        },
-      });
-
-      await nextTick();
-
-      expect(wrapper.find('[data-testid="admin-headline"]').text()).toBe('Andere Person (neu anlegen)');
-      expect(wrapper.find('[data-testid="add-another-state-employee-headline"]').text()).toBe(
-        'Andere Person (neu anlegen)',
-      );
-      expect(wrapper.find('[data-testid="person-creation-form-discard-button"]').text()).toBe('Abbrechen');
-      expect(wrapper.find('[data-testid="person-creation-form-submit-button"]').text()).toBe('Person anlegen');
-
-      expect(wrapper.findComponent({ name: 'PersonenkontextCreate' }).props()).toHaveProperty('createType', 'limited');
     });
   });
 
