@@ -211,8 +211,13 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
       },
 
       async getCsrfToken(): Promise<void> {
-        const response: AxiosResponse<CsrfTokenResponse> = await authApi.authenticationControllerGetCsrfToken();
-        setCsrfToken(response.data.csrfToken);
+        try {
+          const response: AxiosResponse<CsrfTokenResponse> = await authApi.authenticationControllerGetCsrfToken();
+          setCsrfToken(response.data.csrfToken);
+        } catch {
+          // eslint-disable-next-line no-console
+          console.error('Failed to retrieve CSRF token.');
+        }
       },
     },
   },

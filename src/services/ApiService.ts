@@ -1,5 +1,4 @@
 /* this is used as a base class for all API based services */
-import { AuthApiFactory, AuthApiInterface, CsrfTokenResponse } from '@/api-client/generated/api';
 import axios, {
   AxiosError,
   HttpStatusCode,
