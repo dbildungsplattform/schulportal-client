@@ -43,12 +43,6 @@ export enum OperationContext {
   LANDESBEDIENSTETEN_KONTEXT_ERWEITERN = 'LANDESBEDIENSTETEN_KONTEXT_ERWEITERN',
 }
 
-export enum CreationType {
-  Limited = 'limited',
-  Full = 'full',
-  AddPersonToOwnSchule = 'add-person-to-own-schule',
-}
-
 export enum RolleDialogMode {
   MODIFY = 'modify',
   UNASSIGN = 'unassign',

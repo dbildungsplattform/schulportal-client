@@ -63,6 +63,19 @@ describe('PersonStore', () => {
     expect(personStore.loading).toBe(false);
   });
 
+  describe('selected Landesbediensteter for assignment', () => {
+    test('keeps the selected person separate from the search results and allows clearing it', () => {
+      const { personStore }: ReturnType<typeof setup> = setup();
+      const person: PersonLandesbediensteterSearchResponse = DoFactory.getPersonLandesbediensteterSearchResponse();
+      personStore.setLandesbediensteterToAssign(person);
+      expect(personStore.landesbediensteterToAssign).toEqual(person);
+      expect(personStore.allLandesbedienstetePersonen).toEqual([]);
+
+      personStore.setLandesbediensteterToAssign(null);
+      expect(personStore.landesbediensteterToAssign).toBeNull();
+    });
+  });
+
   describe('getAllPersons', () => {
     it('should load persons and their overviews, and update state', async () => {
       const { personStore, mockadapter }: ReturnType<typeof setup> = setup();

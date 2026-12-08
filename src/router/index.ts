@@ -47,7 +47,6 @@ export type AppRouteMeta = {
   requiresPermission?: Permission | Permission[];
   permissionMode?: 'any' | 'all';
   requiresFeatureFlag?: keyof FeatureFlagResponse;
-  createType?: 'add-person-to-own-schule';
 };
 
 const router: Router = createRouter({

@@ -1,6 +1,6 @@
-import { RollenArt, RollenMerkmal } from '@/api-client/generated';
+import { RollenArt, RollenMerkmal, RollenSystemRechtEnum } from '@/api-client/generated';
 import { useOrganisationStore, type Organisation, type OrganisationStore } from '@/stores/OrganisationStore';
-import { CreationType, OperationContext, RolleDialogMode } from '@/stores/PersonenkontextStore';
+import { OperationContext, RolleDialogMode } from '@/stores/PersonenkontextStore';
 import { usePersonStore, type PersonStore } from '@/stores/PersonStore';
 import { useRolleStore, type RolleStore, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
 import { PersonenUebersicht } from '@/stores/types/PersonenUebersicht';
@@ -14,7 +14,7 @@ import { BaseFieldProps } from 'vee-validate';
 
 interface MountComponentProps {
   rollen: TranslatedRolleWithAttrs[];
-  createType?: CreationType;
+  organisationSearchPermission?: RollenSystemRechtEnum;
   showHeadline: boolean;
   personId?: string;
   operationContext: OperationContext;
@@ -56,6 +56,8 @@ const mountComponent = (
     attachTo: document.getElementById('app') || '',
     props: {
       operationContext: OperationContext.PERSON_ANLEGEN,
+      organisationSearchPermission: RollenSystemRechtEnum.PersonenVerwalten,
+      existingZuordnungen: personStore.personenuebersicht?.zuordnungen,
       errorCode: '',
       disabled: false,
       rollen: [
@@ -153,7 +155,7 @@ describe('PersonenkontextCreate', () => {
     wrapper = mountComponent({
       operationContext: OperationContext.PERSON_ANLEGEN,
       allowMultipleRollen: true,
-      createType: CreationType.AddPersonToOwnSchule,
+      organisationSearchPermission: RollenSystemRechtEnum.LandesbediensteteSuchenUndHinzufuegen,
       personId: '1',
       rollenartForPerson: RollenArt.Lehr,
       selectedOrganisation: DoFactory.getOrganisation({ id: '1133' }),
@@ -556,44 +558,32 @@ describe('PersonenkontextCreate', () => {
           );
         });
 
-        test.each([
-          [undefined, undefined, RollenArt.Lehr],
-          [CreationType.Limited, undefined, RollenArt.Lehr],
-          [CreationType.AddPersonToOwnSchule, undefined, RollenArt.Lehr],
-          [undefined, '1', RollenArt.Lehr],
-          [undefined, undefined, undefined],
-          [CreationType.AddPersonToOwnSchule, '1', undefined],
-        ])(
-          'it passes rollenartForPerson to the Rollen query whenever it is set (%s, personId: %s, rollenartForPerson: %s)',
-          async (
-            createType: CreationType | undefined,
-            personId: string | undefined,
-            rollenartForPerson: RollenArt | undefined,
-          ) => {
+        describe('Rollenart supplied for a person', () => {
+          async function setup(rollenartForPerson?: RollenArt): Promise<void> {
             wrapper = mountComponent({
               operationContext,
               allowMultipleRollen,
-              createType,
-              personId,
+              personId: '1',
               rollenartForPerson,
               selectedOrganisation: DoFactory.getOrganisation({ id: '1133' }),
             });
             await flushPromises();
+          }
 
-            const getRollenForPersonenkontextCreationSpy: MockInstance = vi.mocked(
-              rolleStore.getRollenForPersonenkontextCreation,
+          test('passes the provided Rollenart to the Rollen query', async (): Promise<void> => {
+            await setup(RollenArt.Lehr);
+            expect(rolleStore.getRollenForPersonenkontextCreation).toHaveBeenLastCalledWith(
+              expect.objectContaining({ rollenartForPerson: RollenArt.Lehr }),
             );
-            if (rollenartForPerson) {
-              expect(getRollenForPersonenkontextCreationSpy).toHaveBeenLastCalledWith(
-                expect.objectContaining({ rollenartForPerson }),
-              );
-            } else {
-              expect(getRollenForPersonenkontextCreationSpy).toHaveBeenLastCalledWith(
-                expect.not.objectContaining({ rollenartForPerson: expect.anything() as unknown }),
-              );
-            }
-          },
-        );
+          });
+
+          test('does not infer a Rollenart from the person id', async (): Promise<void> => {
+            await setup();
+            expect(rolleStore.getRollenForPersonenkontextCreation).toHaveBeenLastCalledWith(
+              expect.objectContaining({ rollenartForPerson: undefined }),
+            );
+          });
+        });
 
         test('it refetches Rollen when rollenartForPerson becomes available', async () => {
           wrapper = mountComponent({
@@ -622,7 +612,7 @@ describe('PersonenkontextCreate', () => {
           wrapper = mountComponent({
             operationContext,
             allowMultipleRollen,
-            createType: CreationType.AddPersonToOwnSchule,
+            organisationSearchPermission: RollenSystemRechtEnum.LandesbediensteteSuchenUndHinzufuegen,
             rollenartForPerson: RollenArt.Lehr,
             selectedOrganisation: DoFactory.getOrganisation({ id: '1133' }),
           });
