@@ -141,6 +141,8 @@
     "loadingErrorTitle": "Fehler beim Laden des Angebots",
     "chooseSchuleFirst": "Bitte wählen Sie zunächst im Filter eine Schule aus.",
     "noServiceProvidersAvailable": "Keine passenden Angebote gefunden.",
+    "expandCategory": "Kategorie {category} ausklappen",
+    "collapseCategory": "Kategorie {category} einklappen",
     "providedBy": "Bereitgestellt von",
     "noRolesFound": "Es konnten keine Rollen gefunden werden.",
     "saveRollenerweiterungenSuccess": "Die Rollenerweiterungen wurden erfolgreich gespeichert.",
