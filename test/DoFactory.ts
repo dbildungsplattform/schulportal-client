@@ -17,6 +17,7 @@ import {
   type PersonInfoResponse,
   type PersonLandesbediensteterSearchPersonenkontextResponse,
   type PersonLandesbediensteterSearchResponse,
+  PersonLockOccasion,
   type PersonResponse,
   type ProviderControllerFindRollenerweiterungenByServiceProviderId200Response,
   RollenArt,
@@ -28,6 +29,7 @@ import {
   ServiceProviderTarget,
   TraegerschaftTyp,
   type UserinfoResponse,
+  type UserLockParams,
 } from '@/api-client/generated';
 import {
   PersonenkontextWorkflowResponse,
@@ -52,7 +54,7 @@ import type { Person } from '@/stores/types/Person';
 import { PersonenUebersicht } from '@/stores/types/PersonenUebersicht';
 import { PersonWithZuordnungen } from '@/stores/types/PersonWithZuordnungen';
 import { Zuordnung } from '@/stores/types/Zuordnung';
-import { PersonLockOccasion, type UserLock } from '@/utils/lock';
+import { UserLock } from '@/utils/lock';
 
 import { faker } from '@faker-js/faker';
 
@@ -126,6 +128,7 @@ export class DoFactory {
     const person: Person = DoFactory.getPerson();
     return {
       ...person,
+      userLock: [],
       mandant: faker.string.uuid(),
       stammorganisation: faker.string.uuid(),
       startpasswort: faker.string.alpha(10),
@@ -443,15 +446,28 @@ export class DoFactory {
     };
   }
 
-  public static getUserLockEntry(props?: Partial<UserLock>): UserLock {
+  public static getUserLockParams(props?: Partial<UserLockParams>): UserLockParams {
     return {
       personId: faker.string.uuid(),
       locked_by: faker.string.uuid(),
       created_at: faker.date.recent().toISOString(),
       locked_until: faker.date.future().toISOString(),
-      lock_occasion: PersonLockOccasion.MANUELL_GESPERRT,
+      lock_occasion: PersonLockOccasion.ManuellGesperrt,
       ...props,
     };
+  }
+
+  public static getUserLock(props?: Partial<UserLock>): UserLock {
+    return Object.assign(
+      new UserLock(
+        faker.string.uuid(),
+        faker.string.uuid(),
+        faker.date.recent(),
+        faker.date.future(),
+        PersonLockOccasion.ManuellGesperrt,
+      ),
+      props,
+    );
   }
 
   public static getPersonendatensatz(props?: Partial<Personendatensatz>): Personendatensatz {
