@@ -918,7 +918,9 @@ describe('OrganisationStore', () => {
         version: 1,
       };
 
-      mockadapter.onPatch('/api/organisationen/1/name').replyOnce(200, mockResponse);
+      mockadapter
+        .onPatch('/api/organisationen/1', { name: 'Updated Organisation 1', version: 1 })
+        .replyOnce(200, mockResponse);
       const updateOrganisationPromise: Promise<void> = organisationStore.updateOrganisationNameById(
         '1',
         'Updated Organisation 1',
@@ -954,7 +956,9 @@ describe('OrganisationStore', () => {
         version: 1,
       };
 
-      mockadapter.onPatch('/api/organisationen/2/name').replyOnce(200, mockResponse);
+      mockadapter
+        .onPatch('/api/organisationen/2', { name: 'Updated Träger 1', version: 1 })
+        .replyOnce(200, mockResponse);
       const updateOrganisationPromise: Promise<void> = organisationStore.updateOrganisationNameById(
         '2',
         'Updated Träger 1',
@@ -966,15 +970,19 @@ describe('OrganisationStore', () => {
       expect(organisationStore.loading).toBe(false);
     });
 
-    it('should update an organisation without a version-specific type', async (): Promise<void> => {
+    it('should patch a Behoerde using its loaded version and new name', async (): Promise<void> => {
       const { organisationStore, mockadapter }: ReturnType<typeof setup> = setup();
       const mockResponse: Organisation = DoFactory.getOrganisation({
-        typ: OrganisationsTyp.Schule,
-        name: 'Updated Schule',
+        typ: OrganisationsTyp.Behoerde,
+        name: 'Schulamt Nord',
+        version: 4,
       });
-      mockadapter.onPatch('/api/organisationen/schule-id/name').replyOnce(200, mockResponse);
+      organisationStore.currentOrganisation = { ...mockResponse, name: 'Schulamt', version: 3 };
+      mockadapter
+        .onPatch(`/api/organisationen/${mockResponse.id}`, { name: mockResponse.name, version: 3 })
+        .replyOnce(200, mockResponse);
 
-      await organisationStore.updateOrganisationNameById('schule-id', 'Updated Schule', OrganisationsTyp.Schule);
+      await organisationStore.updateOrganisationNameById(mockResponse.id, mockResponse.name, OrganisationsTyp.Behoerde);
 
       expect(organisationStore.updatedOrganisation).toEqual(mockResponse);
       expect(organisationStore.loading).toBe(false);
@@ -993,7 +1001,7 @@ describe('OrganisationStore', () => {
         version: 1,
       };
 
-      mockadapter.onPatch('/api/organisationen/2/name').replyOnce(500, 'some mock server error');
+      mockadapter.onPatch('/api/organisationen/2').replyOnce(500, 'some mock server error');
       const updateOrganisationPromise: Promise<void> = organisationStore.updateOrganisationNameById(
         '2',
         'Updated Träger 1',
@@ -1019,7 +1027,7 @@ describe('OrganisationStore', () => {
         version: 1,
       };
 
-      mockadapter.onPatch('/api/organisationen/2/name').replyOnce(500, { i18nKey: 'UPDATE_ERROR' });
+      mockadapter.onPatch('/api/organisationen/2').replyOnce(500, { i18nKey: 'UPDATE_ERROR' });
       const updateOrganisationPromise: Promise<void> = organisationStore.updateOrganisationNameById(
         '2',
         'Updated Träger 1',
@@ -1170,7 +1178,7 @@ describe('OrganisationStore', () => {
   });
 
   describe('updateSchuleById', () => {
-    it('should update school details and set the updated organisation', async () => {
+    it('should patch the school email without sending unchanged fields and set the updated organisation', async () => {
       const { organisationStore, mockadapter }: ReturnType<typeof setup> = setup();
       const mockUpdatedSchool: Organisation = {
         id: 'schule-1',
@@ -1183,11 +1191,16 @@ describe('OrganisationStore', () => {
         version: 2,
       };
 
-      mockadapter.onPut('/api/organisationen/schule-1').replyOnce(200, mockUpdatedSchool);
+      organisationStore.currentSchule = { ...mockUpdatedSchool, emailAdress: 'previous@schule.de', version: 1 };
+      mockadapter
+        .onPatch('/api/organisationen/schule-1', {
+          emailAdress: 'updated@schule.de',
+          version: 1,
+        })
+        .replyOnce(200, mockUpdatedSchool);
 
       await organisationStore.updateSchuleById({
         organisationId: 'schule-1',
-        schultraegerform: 'schultraeger-1',
         name: 'Updated Testschule',
         emailAdress: 'updated@schule.de',
       });
@@ -1199,11 +1212,11 @@ describe('OrganisationStore', () => {
 
     it('should set an error code when the school update request fails', async () => {
       const { organisationStore, mockadapter }: ReturnType<typeof setup> = setup();
-      mockadapter.onPut('/api/organisationen/schule-1').replyOnce(500, { i18nKey: 'SCHULE_UPDATE_FAILED' });
+      organisationStore.currentSchule = DoFactory.getSchule({ id: 'schule-1', version: 1 });
+      mockadapter.onPatch('/api/organisationen/schule-1').replyOnce(500, { i18nKey: 'SCHULE_UPDATE_FAILED' });
 
       await organisationStore.updateSchuleById({
         organisationId: 'schule-1',
-        schultraegerform: 'schultraeger-1',
         name: 'Updated Testschule',
         emailAdress: 'updated@schule.de',
       });
@@ -1211,6 +1224,17 @@ describe('OrganisationStore', () => {
       expect(organisationStore.updatedOrganisation).toBeNull();
       expect(organisationStore.errorCode).toBe('SCHULE_UPDATE_FAILED');
       expect(organisationStore.loading).toBe(false);
+    });
+
+    it('should not issue a PATCH without the loaded school version', async () => {
+      const { organisationStore, mockadapter }: ReturnType<typeof setup> = setup();
+      await organisationStore.updateSchuleById({
+        organisationId: 'schule-1',
+        name: 'Schule Nord',
+        emailAdress: 'nord@schule.de',
+      });
+      expect(mockadapter.history.patch).toHaveLength(0);
+      expect(organisationStore.errorCode).toBe('UNSPECIFIED_ERROR');
     });
   });
 

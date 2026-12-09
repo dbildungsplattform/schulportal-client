@@ -353,6 +353,18 @@ const routes: readonly RouteRecordRaw[] = [
     },
   },
   {
+    path: '/admin/behoerden/:id/edit',
+    name: 'behoerde-edit',
+    component: () => import('../views/admin/organisationen/BehoerdeCreationView.vue'),
+    props: true,
+    meta: {
+      layout: 'AdminLayout',
+      requiresAuth: true,
+      requiredStepUpLevel: StepUpLevel.GOLD,
+      requiresPermission: 'behoerdenverwaltung',
+    },
+  },
+  {
     path: '/admin/behoerden/:id',
     name: 'behoerde-details',
     component: () => import('../views/admin/organisationen/BehoerdeDetailsView.vue'),
