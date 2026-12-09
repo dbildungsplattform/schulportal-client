@@ -204,10 +204,6 @@
     }
     saving.value = true;
     try {
-      await personStore.getPersonenuebersichtById(person.id);
-      if (personStore.errorCode) {
-        return;
-      }
       submitted.value = selection;
       const updates: PersonenkontextUpdate[] = selection.rollen.map(
         (rolle: TranslatedRolleWithAttrs): PersonenkontextUpdate => ({

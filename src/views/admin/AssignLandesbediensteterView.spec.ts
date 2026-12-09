@@ -180,7 +180,8 @@ describe('AssignLandesbediensteterView', () => {
     }
 
     test('writes only after confirmation and retains the selection after a rejected write', async (): Promise<void> => {
-      const { view, router, kontextStore, person, schule, rolle }: Awaited<ReturnType<typeof setup>> = await setup();
+      const { view, router, personStore, kontextStore, person, schule, rolle }: Awaited<ReturnType<typeof setup>> =
+        await setup();
       const confirm: HTMLButtonElement = await submitConfirmation(view);
       expect(kontextStore.zuordnenLandesbedienstete).not.toHaveBeenCalled();
       expect(document.querySelector('[data-testid="add-person-confirmation-text"]')?.textContent).toContain(
@@ -201,6 +202,7 @@ describe('AssignLandesbediensteterView', () => {
       (await submitConfirmation(view)).click();
       await flushPromises();
       expect(kontextStore.zuordnenLandesbedienstete).toHaveBeenCalledTimes(2);
+      expect(personStore.getPersonenuebersichtById).toHaveBeenCalledExactlyOnceWith(person.id);
       expect(view.get('[data-testid="added-state-employee-organisation"]').text()).toBe(schule.name);
       await view.get('[data-testid="search-another-state-employee-button"]').trigger('click');
       await vi.waitFor((): void => expect(router.currentRoute.value.name).toBe('search-person-limited'));
