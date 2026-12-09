@@ -60,6 +60,7 @@
     <v-toolbar-items>
       <v-col class="align-self-center mr-5">
         <a
+          :aria-label="$t('nav.help')"
           class="secondary"
           data-testid="help-button"
           href="https://medienberatung.iqsh.de/paedagogischer-helpdesk.html"
@@ -107,6 +108,7 @@
     >
       <v-col class="d-flex align-self-center">
         <a
+          :aria-label="$t('nav.profile')"
           class="primary d-flex"
           data-testid="nav-profile-button"
           href="/profile"
@@ -121,6 +123,7 @@
       </v-col>
       <v-col class="align-self-center d-flex">
         <a
+          :aria-label="$t('nav.logout')"
           class="primary d-flex"
           data-testid="nav-logout-button"
           href="/api/auth/logout"
