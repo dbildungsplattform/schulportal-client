@@ -6,7 +6,16 @@ import { DDMMYYYY, DIN_91379A, NO_LEADING_TRAILING_SPACES } from '@/utils/valida
 import { toTypedSchema } from '@vee-validate/yup';
 import type { TypedSchema } from 'vee-validate';
 import type { Composer } from 'vue-i18n';
-import { type AnyObject, array, type ArraySchema, mixed, object, type ObjectSchema, string, type StringSchema } from 'yup';
+import {
+  type AnyObject,
+  array,
+  type ArraySchema,
+  mixed,
+  object,
+  type ObjectSchema,
+  string,
+  type StringSchema,
+} from 'yup';
 
 export type PersonCreationValues = {
   organisation: Organisation;
@@ -56,7 +65,9 @@ function zuordnungSchema(t: Composer['t']): ObjectSchema<{
             selectedRollen?: TranslatedRolleWithAttrs[];
             selectedBefristungOption?: string;
           } = this.parent as { selectedRollen?: TranslatedRolleWithAttrs[]; selectedBefristungOption?: string };
-          return selectedBefristungOption !== undefined || !!value || !(await isBefristungspflichtRolle(selectedRollen));
+          return (
+            selectedBefristungOption !== undefined || !!value || !(await isBefristungspflichtRolle(selectedRollen))
+          );
         },
       ),
   });

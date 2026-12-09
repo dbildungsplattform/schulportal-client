@@ -20,7 +20,10 @@ function assignmentValues(rollenart: RollenArt, merkmale: RollenMerkmal[] = []):
 
 describe('ValidationPerson', (): void => {
   describe('when assigning an existing person with short names and no KoPers number', (): void => {
-    function setup(): { schema: TypedSchema; values: AssignmentValues & { selectedVorname: string; selectedFamilienname: string } } {
+    function setup(): {
+      schema: TypedSchema;
+      values: AssignmentValues & { selectedVorname: string; selectedFamilienname: string };
+    } {
       return {
         schema: zuordnungValidation(i18n.global.t),
         values: {
