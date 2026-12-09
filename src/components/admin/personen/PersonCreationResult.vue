@@ -3,7 +3,7 @@
   import PasswordOutput from '@/components/form/PasswordOutput.vue';
   import { RollenArt, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
   import { getDisplayNameForOrg } from '@/utils/formatting';
-  import type { PersonCreationValues } from '@/utils/personCreationValidation';
+  import type { PersonCreationValues } from '@/utils/validationPerson';
   import { isKopersRolle } from '@/utils/validationPersonenkontext';
   import { computed, type ComputedRef, type Ref } from 'vue';
   import { useI18n, type Composer } from 'vue-i18n';

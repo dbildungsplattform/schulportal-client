@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import type { DBiamPersonenkontextResponse } from '@/api-client/generated';
-  import KopersInput from '@/components/admin/personen/KopersInput.vue';
   import PersonenkontextCreate from '@/components/admin/personen/PersonenkontextCreate.vue';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
@@ -25,7 +24,7 @@
   import { isBefristungspflichtRolle, useBefristungUtils, type BefristungUtilsType } from '@/utils/befristung';
   import { formatDateToISO, getNextSchuljahresende } from '@/utils/date';
   import { getDisplayNameForOrg } from '@/utils/formatting';
-  import { personCreationValidation } from '@/utils/personCreationValidation';
+  import { zuordnungValidation } from '@/utils/validationPerson';
   import { useForm, type BaseFieldProps, type FormContext } from 'vee-validate';
   import {
     computed,
@@ -33,7 +32,6 @@
     onUnmounted,
     ref,
     useTemplateRef,
-    watch,
     watchEffect,
     type ComputedRef,
     type Ref,
@@ -59,17 +57,12 @@
     selectedOrganisation?: Organisation;
     selectedRollen?: TranslatedRolleWithAttrs[];
     selectedKlasse?: string;
-    selectedVorname?: string;
-    selectedFamilienname?: string;
-    selectedKopersNr?: string;
     selectedBefristung?: string;
     selectedBefristungOption?: string;
   };
   type Selection = { organisation: Organisation; rollen: TranslatedRolleWithAttrs[]; befristung?: string };
   const pending: Ref<Selection | undefined> = ref();
   const submitted: Ref<Selection | undefined> = ref();
-  const hasNoKopersNr: Ref<boolean | undefined> = ref(false);
-  const showNoKopersNrConfirmationDialog: Ref<boolean> = ref(false);
   const showUnsavedChangesDialog: Ref<boolean> = ref(false);
   const isUnbefristetDisabled: Ref<boolean> = ref(false);
   const saving: Ref<boolean> = ref(false);
@@ -77,12 +70,7 @@
   let finishNavigation: ((allow: boolean) => void) | undefined;
 
   const form: FormContext<FormValues> = useForm<FormValues>({
-    validationSchema: personCreationValidation(t, (): boolean | undefined => hasNoKopersNr.value),
-    initialValues: {
-      selectedVorname: person?.vorname,
-      selectedFamilienname: person?.familienname,
-      selectedKopersNr: person?.personalnummer,
-    },
+    validationSchema: zuordnungValidation(t),
   });
   type ErrorProps = { error: boolean; 'error-messages': string[] };
   type FieldProps = BaseFieldProps & ErrorProps;
@@ -98,15 +86,6 @@
     fieldConfig,
   );
   const [, klasseProps]: [Ref<string | undefined>, Ref<FieldProps>] = form.defineField('selectedKlasse', fieldConfig);
-  const [, vornameProps]: [Ref<string | undefined>, Ref<FieldProps>] = form.defineField('selectedVorname', fieldConfig);
-  const [, familiennameProps]: [Ref<string | undefined>, Ref<FieldProps>] = form.defineField(
-    'selectedFamilienname',
-    fieldConfig,
-  );
-  const [, kopersNrProps]: [Ref<string | undefined>, Ref<FieldProps>] = form.defineField(
-    'selectedKopersNr',
-    fieldConfig,
-  );
   const [selectedBefristung, befristungProps]: [Ref<string | undefined>, Ref<FieldProps>] = form.defineField(
     'selectedBefristung',
     fieldConfig,
@@ -298,12 +277,6 @@
     });
   });
 
-  watch(hasNoKopersNr, (value: boolean | undefined): void => {
-    if (value) {
-      showNoKopersNrConfirmationDialog.value = true;
-    }
-    void form.validate({ mode: 'validated-only' });
-  });
   watchEffect(async (): Promise<void> => {
     isUnbefristetDisabled.value = await isBefristungspflichtRolle(rollen.value);
   });
@@ -453,50 +426,44 @@
             </h3>
           </v-row>
           <FormRow
-            :error-label="vornameProps.error"
             label-for-id="add-person-vorname-input"
-            :is-required="true"
             :label="t('person.firstName')"
           >
             <v-text-field
               id="add-person-vorname-input"
-              v-bind="vornameProps"
               :model-value="person?.vorname"
-              clearable
               data-testid="add-person-vorname-input"
               density="compact"
               disabled
-              :placeholder="t('person.enterFirstName')"
-              required
               variant="outlined"
             />
           </FormRow>
           <FormRow
-            :error-label="familiennameProps.error"
             label-for-id="add-person-familienname-input"
-            :is-required="true"
             :label="t('person.lastName')"
           >
             <v-text-field
               id="add-person-familienname-input"
-              v-bind="familiennameProps"
               :model-value="person?.familienname"
-              clearable
               data-testid="add-person-familienname-input"
               density="compact"
               disabled
-              :placeholder="t('person.enterLastName')"
-              required
               variant="outlined"
             />
           </FormRow>
-          <KopersInput
-            :selected-kopers-nr="person?.personalnummer"
-            :is-disabled="true"
-            :has-no-kopers-nr="hasNoKopersNr"
-            :selected-kopers-nr-props="kopersNrProps"
-            @update:has-no-kopers-nr="hasNoKopersNr = $event"
-          />
+          <FormRow
+            label-for-id="kopersnr-input"
+            :label="t('person.kopersNr')"
+          >
+            <v-text-field
+              id="kopersnr-input"
+              :model-value="person?.personalnummer"
+              data-testid="kopersnr-input"
+              density="compact"
+              disabled
+              variant="outlined"
+            />
+          </FormRow>
           <PersonenkontextCreate
             ref="personenkontext-create"
             v-model:selected-organisation="organisation"
@@ -674,63 +641,6 @@
                 data-testid="confirm-add-person-button"
                 @click.stop="confirmAssignment"
                 >{{ t('admin.person.stateEmployeeSearch.addStateEmployee') }}</v-btn
-              >
-            </v-col>
-          </v-row>
-        </v-card-actions>
-      </LayoutCard>
-    </v-dialog>
-    <v-dialog
-      v-model="showNoKopersNrConfirmationDialog"
-      persistent
-    >
-      <LayoutCard
-        v-if="showNoKopersNrConfirmationDialog"
-        :closable="false"
-        :header="t('admin.person.noKopersNr')"
-      >
-        <v-card-text>
-          <v-container>
-            <v-row class="text-body bold px-md-16">
-              <v-col
-                offset="1"
-                cols="10"
-                ><span data-testid="no-kopersnr-confirmation-text">{{
-                  t('admin.person.noKopersNrConfirmationDialogMessage')
-                }}</span></v-col
-              >
-            </v-row>
-          </v-container>
-        </v-card-text>
-        <v-card-actions class="justify-center">
-          <v-row class="justify-center">
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="secondary"
-                data-testid="cancel-no-kopersnr-button"
-                @click.stop="
-                  showNoKopersNrConfirmationDialog = false;
-                  hasNoKopersNr = false;
-                "
-                >{{ t('cancel') }}</v-btn
-              >
-            </v-col>
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="primary"
-                data-testid="confirm-no-kopersnr-button"
-                @click.stop="showNoKopersNrConfirmationDialog = false"
-                >{{ t('proceed') }}</v-btn
               >
             </v-col>
           </v-row>

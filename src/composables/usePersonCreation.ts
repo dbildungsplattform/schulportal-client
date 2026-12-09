@@ -3,7 +3,7 @@ import { usePersonenkontextStore, type PersonenkontextStore } from '@/stores/Per
 import type { CreatePersonBodyParams } from '@/stores/PersonStore';
 import { RollenArt, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
 import { formatDateToISO } from '@/utils/date';
-import type { PersonCreationValues } from '@/utils/personCreationValidation';
+import type { PersonCreationValues } from '@/utils/validationPerson';
 import { useRouter, type Router } from 'vue-router';
 
 export type PersonCreationActions = {

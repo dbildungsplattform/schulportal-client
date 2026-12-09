@@ -9,7 +9,7 @@
   import { RollenMerkmal, type RollenSystemRecht, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
   import { type BefristungUtilsType, isBefristungspflichtRolle, useBefristungUtils } from '@/utils/befristung';
   import { getNextSchuljahresende } from '@/utils/date';
-  import { personCreationValidation, type PersonCreationValues } from '@/utils/personCreationValidation';
+  import { personCreationValidation, type PersonCreationValues } from '@/utils/validationPerson';
   import { type BaseFieldProps, type FormContext, useForm } from 'vee-validate';
   import { computed, type ComputedRef, ref, type Ref, type ShallowRef, useTemplateRef, watch, watchEffect } from 'vue';
   import { type Composer, useI18n } from 'vue-i18n';

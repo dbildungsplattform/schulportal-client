@@ -6,7 +6,7 @@
   import { usePersonenkontextStore, type PersonenkontextStore } from '@/stores/PersonenkontextStore';
   import { usePersonStore, type PersonStore } from '@/stores/PersonStore';
   import { useRolleStore, type RolleStore, type RollenSystemRecht } from '@/stores/RolleStore';
-  import type { PersonCreationValues } from '@/utils/personCreationValidation';
+  import type { PersonCreationValues } from '@/utils/validationPerson';
   import {
     computed,
     onMounted,

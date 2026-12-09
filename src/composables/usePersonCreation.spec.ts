@@ -1,7 +1,7 @@
 import { usePersonenkontextStore, type PersonenkontextStore } from '@/stores/PersonenkontextStore';
 import type { CreatePersonBodyParams } from '@/stores/PersonStore';
 import { RollenArt, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
-import type { PersonCreationValues } from '@/utils/personCreationValidation';
+import type { PersonCreationValues } from '@/utils/validationPerson';
 import { createTestingPinia, type TestingPinia } from '@pinia/testing';
 import { DoFactory } from 'test/DoFactory';
 import type { MockInstance } from 'vitest';
