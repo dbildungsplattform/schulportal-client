@@ -202,6 +202,18 @@
     select-strategy="independent"
     @update:model-value="onSelectionUpdate"
   >
+    <template #toggle="{ item, props: toggleProps }">
+      <v-btn
+        v-bind="toggleProps"
+        :aria-expanded="opened.includes(item.id)"
+        :aria-label="
+          t(opened.includes(item.id) ? 'angebot.collapseCategory' : 'angebot.expandCategory', {
+            category: item.title,
+          })
+        "
+        :data-testid="`angebot-category-toggle-${item.kategorie}`"
+      />
+    </template>
     <!-- Suppress default title for group nodes (title is rendered in #prepend) -->
     <template #title="{ item }">
       <template v-if="!(item as TreeNode).isGroup">
@@ -216,6 +228,7 @@
           @click="toggleCategorySelection(item.kategorie)"
         >
           <v-checkbox
+            :aria-label="item.title"
             :data-testid="`angebot-category-checkbox-${item.kategorie}`"
             :indeterminate="getCategorySelectionState(item.kategorie) === SelectionState.Some"
             :model-value="getCategorySelectionState(item.kategorie) === SelectionState.All"
@@ -229,6 +242,7 @@
       </template>
       <template v-else>
         <v-checkbox
+          :aria-label="item.title"
           :data-testid="`angebot-checkbox-${item.id}`"
           :model-value="selected.includes(item.id)"
           @click.stop="toggleServiceProvider(item.id)"
