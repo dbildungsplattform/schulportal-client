@@ -1,4 +1,4 @@
-import { expect, test, type Mock } from 'vitest';
+import { expect, onTestFinished, test, type Mock } from 'vitest';
 import { DOMWrapper, VueWrapper, flushPromises, mount } from '@vue/test-utils';
 import { VApp } from 'vuetify/components';
 import { h, type Component } from 'vue';
@@ -19,6 +19,14 @@ let authStore: AuthStore;
 let mockAdapter: MockAdapter;
 
 beforeEach(async () => {
+  // Register shared cleanup first so test-specific cleanup runs before it.
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+    wrapper?.unmount();
+    mockAdapter.restore();
+    vi.restoreAllMocks();
+  });
+
   vi.spyOn(window, 'scrollTo').mockImplementation((): void => undefined);
   authStore = useAuthStore();
   authStore.$reset();
@@ -47,13 +55,6 @@ beforeEach(async () => {
   await flushPromises();
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-  wrapper?.unmount();
-  mockAdapter.restore();
-  vi.restoreAllMocks();
-});
-
 type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void };
 
 function createDeferred<T>(): Deferred<T> {
@@ -80,7 +81,8 @@ function respondUnauthorized(): Promise<never> {
 
 type PendingLogoutView = {
   waitUntilLoading: () => Promise<void>;
-  finishLoadingAndRestore: () => Promise<void>;
+  finishLoading: () => Promise<void>;
+  restoreRoute: () => void;
 };
 
 function holdLogoutView(): PendingLogoutView {
@@ -97,9 +99,11 @@ function holdLogoutView(): PendingLogoutView {
 
   return {
     waitUntilLoading: (): Promise<void> => vi.waitFor((): void => expect(loadLogoutView).toHaveBeenCalledOnce()),
-    finishLoadingAndRestore: async (): Promise<void> => {
+    finishLoading: async (): Promise<void> => {
       logoutView.resolve({ template: '<div />' });
       await flushPromises();
+    },
+    restoreRoute: (): void => {
       router.addRoute(logoutRoute);
     },
   };
@@ -166,27 +170,30 @@ describe('TheHeader', () => {
       axiosApiInstance.get('/api/organisationen'),
     ]);
 
-    try {
-      await vi.waitFor((): void => expect(respondWhenReleased).toHaveBeenCalledTimes(2));
-      await clickLogout();
-      await logoutView.waitUntilLoading();
-      expect(authStore.logout).not.toHaveBeenCalled();
-      expect(authStore.isLoggingOut).toBe(true);
-
-      const redirect: LoginRedirect = trackLoginRedirect();
-      releaseResponses.resolve();
-
-      for (const result of await requests) {
-        expect(result).toMatchObject({ status: 'rejected', reason: { response: { status: 401 } } });
-      }
-      expect(redirect.location.href).toBe(redirect.originalUrl);
-    } finally {
+    onTestFinished(async () => {
       releaseResponses.resolve();
       await requests;
       vi.unstubAllGlobals();
-      await logoutView.finishLoadingAndRestore();
-    }
+      await logoutView.finishLoading();
+      logoutView.restoreRoute();
+    });
 
+    await vi.waitFor((): void => expect(respondWhenReleased).toHaveBeenCalledTimes(2));
+    await clickLogout();
+    await logoutView.waitUntilLoading();
+    expect(authStore.logout).not.toHaveBeenCalled();
+    expect(authStore.isLoggingOut).toBe(true);
+
+    const redirect: LoginRedirect = trackLoginRedirect();
+    releaseResponses.resolve();
+
+    for (const result of await requests) {
+      expect(result).toMatchObject({ status: 'rejected', reason: { response: { status: 401 } } });
+    }
+    expect(redirect.location.href).toBe(redirect.originalUrl);
+
+    vi.unstubAllGlobals();
+    await logoutView.finishLoading();
     expect(router.currentRoute.value.name).toBe('logout');
   });
 
