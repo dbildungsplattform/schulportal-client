@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import type { DBiamPersonenkontextResponse } from '@/api-client/generated';
+  import LandesbediensteterAssignmentSuccessTemplate from '@/components/admin/personen/LandesbediensteterAssignmentSuccessTemplate.vue';
   import PersonenkontextCreate from '@/components/admin/personen/PersonenkontextCreate.vue';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
@@ -44,7 +45,7 @@
   const router: Router = useRouter();
   const i18n: Composer = useI18n({ useScope: 'global' });
   const { t }: Composer = i18n;
-  const { mdAndDown, mdAndUp }: { mdAndDown: Ref<boolean>; mdAndUp: Ref<boolean> } = useDisplay();
+  const { mdAndDown }: { mdAndDown: Ref<boolean> } = useDisplay();
   const personStore: PersonStore = usePersonStore();
   const kontextStore: PersonenkontextStore = usePersonenkontextStore();
   const rolleStore: RolleStore = useRolleStore();
@@ -501,98 +502,16 @@
           />
         </template>
       </FormWrapper>
-      <v-container v-else-if="!blockingError">
-        <v-row class="justify-center">
-          <v-col
-            class="subtitle-1"
-            cols="auto"
-          >
-            <span data-testid="state-employee-success-text">
-              {{ t('admin.person.addedSuccessfully', { firstname: person?.vorname, lastname: person?.familienname }) }}
-            </span>
-          </v-col>
-        </v-row>
-        <v-row class="justify-center">
-          <v-col cols="auto">
-            <v-icon
-              aria-hidden="true"
-              color="#1EAE9C"
-              data-testid="state-employee-success-icon"
-              icon="mdi-check-circle"
-              small
-            />
-          </v-col>
-        </v-row>
-        <v-row class="justify-center">
-          <v-col
-            class="subtitle-2"
-            cols="auto"
-            data-testid="following-data-added-text"
-            >{{ t('admin.followingDataCreated') }}</v-col
-          >
-        </v-row>
-        <v-row
-          v-for="row in resultRows"
-          :key="row.id"
-        >
-          <v-col
-            class="text-body bold text-right"
-            :data-testid="`added-state-employee-${row.id}-label`"
-            >{{ row.label }}:</v-col
-          >
-          <v-col class="text-body"
-            ><span :data-testid="`added-state-employee-${row.id}`">{{ row.value }}</span></v-col
-          >
-        </v-row>
-        <v-divider
-          class="border-opacity-100 rounded my-6"
-          color="#E5EAF0"
-          thickness="6"
-        />
-        <v-row class="justify-end">
-          <v-col
-            cols="12"
-            sm="6"
-            md="auto"
-          >
-            <v-btn
-              class="secondary"
-              data-testid="go-to-details-button"
-              :block="mdAndDown"
-              @click.stop="openDetails"
-              >{{ t('nav.toDetails') }}</v-btn
-            >
-          </v-col>
-          <v-col
-            cols="12"
-            sm="6"
-            md="auto"
-          >
-            <v-btn
-              class="secondary"
-              data-testid="back-to-list-button"
-              :block="mdAndDown"
-              @click.stop="goToList"
-              >{{ t('nav.backToList') }}</v-btn
-            >
-          </v-col>
-          <v-col
-            cols="12"
-            sm="6"
-            md="auto"
-          >
-            <v-btn
-              class="primary button"
-              :class="{ big: mdAndUp }"
-              data-testid="search-another-state-employee-button"
-              :block="mdAndDown"
-              @click.stop="goToSearch"
-            >
-              {{ t('admin.person.stateEmployeeSearch.searchAnotherStateEmployee') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-container>
+      <LandesbediensteterAssignmentSuccessTemplate
+        v-else-if="!blockingError"
+        :success-message="
+          t('admin.person.addedSuccessfully', { firstname: person?.vorname, lastname: person?.familienname })
+        "
+        :rows="resultRows"
+        @details="openDetails"
+        @back="goToList"
+        @search-another="goToSearch"
+      />
     </LayoutCard>
 
     <v-dialog
