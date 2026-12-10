@@ -214,10 +214,11 @@ describe('AssignLandesbediensteterView', () => {
 
     test('does not save when refreshing the selected person fails', async (): Promise<void> => {
       const { view, personStore, kontextStore }: Awaited<ReturnType<typeof setup>> = await setup();
-      vi.mocked(personStore.getPersonenuebersichtById).mockImplementationOnce((): Promise<void> =>
-        Promise.resolve().then((): void => {
-          personStore.errorCode = 'UNSPECIFIED_ERROR';
-        }),
+      vi.mocked(personStore.getPersonenuebersichtById).mockImplementationOnce(
+        (): Promise<void> =>
+          Promise.resolve().then((): void => {
+            personStore.errorCode = 'UNSPECIFIED_ERROR';
+          }),
       );
 
       (await submitConfirmation(view)).click();
