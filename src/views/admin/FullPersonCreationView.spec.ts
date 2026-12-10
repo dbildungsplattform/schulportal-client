@@ -150,7 +150,7 @@ describe('FullPersonCreationView', () => {
       });
       expect(view.get('[data-testid="person-success-text"]').text()).toContain(result.person.name.vorname);
       expect(view.get('[data-testid="created-person-klasse"]').text()).toBe(klasse.name);
-      await view.get('[data-testid="success-template-primary-button"]').trigger('click');
+      await view.get('[data-testid="create-another-person-button"]').trigger('click');
       await flushPromises();
       expect(router.currentRoute.value.name).toBe('create-person');
       expect(view.find('[data-testid="person-success-text"]').exists()).toBe(false);

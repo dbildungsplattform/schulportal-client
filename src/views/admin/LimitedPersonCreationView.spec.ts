@@ -11,9 +11,9 @@ import {
   type RolleStore,
   type TranslatedRolleWithAttrs,
 } from '@/stores/RolleStore';
-import { enableAutoUnmount, flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
-import { assert, type MockInstance } from 'vitest';
+import type { MockInstance } from 'vitest';
 import { h, type VNode } from 'vue';
 import { createMemoryHistory, createRouter, RouterView, type RouteRecordRaw, type Router } from 'vue-router';
 
@@ -192,11 +192,8 @@ describe('LimitedPersonCreationView', () => {
       const { view, router, result, rolle }: Awaited<ReturnType<typeof setup>> = await setup();
       expect(view.get('[data-testid="person-success-text"]').text()).toContain(result.person.name.vorname);
       expect(view.get('[data-testid="created-person-rolle"]').text()).toBe(rolle.title);
-      const detailsButton: DOMWrapper<HTMLButtonElement> | undefined = view
-        .findAll<HTMLButtonElement>('[data-testid="success-template-secondary-button"]')
-        .find((button: DOMWrapper<HTMLButtonElement>): boolean => button.text() === 'Zur Gesamtübersicht');
-      assert.isDefined(detailsButton);
-      await detailsButton.trigger('click');
+      expect(view.find('[data-testid="back-to-list-button"]').exists()).toBe(true);
+      await view.get('[data-testid="go-to-details-button"]').trigger('click');
       await flushPromises();
       expect(router.currentRoute.value).toMatchObject({ name: 'person-details', params: { id: result.person.id } });
     });
@@ -211,7 +208,7 @@ describe('LimitedPersonCreationView', () => {
       const { view, router }: SuccessfulCreation = await setup();
       const push: MockInstance<Router['push']> = vi.spyOn(router, 'push');
 
-      await view.get('[data-testid="success-template-primary-button"]').trigger('click');
+      await view.get('[data-testid="create-another-person-button"]').trigger('click');
       await flushPromises();
 
       expect(push).toHaveBeenCalledExactlyOnceWith({ name: 'create-person-limited' });

@@ -177,13 +177,22 @@
       </v-row>
     </template>
     <template #actions>
-      <SuccessTemplateSecondaryButton @click="emit('details')">
+      <SuccessTemplateSecondaryButton
+        test-id="go-to-details-button"
+        @click="emit('details')"
+      >
         {{ t('nav.toDetails') }}
       </SuccessTemplateSecondaryButton>
-      <SuccessTemplateSecondaryButton @click="emit('back')">
+      <SuccessTemplateSecondaryButton
+        test-id="back-to-list-button"
+        @click="emit('back')"
+      >
         {{ t('nav.backToList') }}
       </SuccessTemplateSecondaryButton>
-      <SuccessTemplatePrimaryButton @click="emit('createAnother')">
+      <SuccessTemplatePrimaryButton
+        test-id="create-another-person-button"
+        @click="emit('createAnother')"
+      >
         {{ props.createAnotherLabel }}
       </SuccessTemplatePrimaryButton>
     </template>
