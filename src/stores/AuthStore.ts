@@ -106,6 +106,7 @@ async function requestLogoutCsrfToken(signal?: AbortSignal): Promise<string | nu
   if (typeof csrfToken !== 'string' || !csrfToken.trim()) {
     throw new Error('Logout CSRF token was missing from the response');
   }
+
   return csrfToken;
 }
 
@@ -121,6 +122,7 @@ function submitLogoutForm(csrfToken: string | null): void {
     form.appendChild(csrfInput);
   }
   document.body.appendChild(form);
+
   try {
     form.submit();
   } finally {
