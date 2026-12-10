@@ -113,7 +113,7 @@ describe('AuthStore', () => {
 
       const initializeAuthStatus: Promise<void> = authStore.initializeAuthStatus();
       expect(authStore.isAuthenticated).toBe(false);
-      expect(authStore.currentUser).toBe(null);
+      expect(authStore.currentUser).toBeNull();
       expect(authStore.hasKlassenverwaltungPermission).toBe(false);
       expect(authStore.hasPersonenverwaltungPermission).toBe(false);
       expect(authStore.hasRollenverwaltungPermission).toBe(false);
