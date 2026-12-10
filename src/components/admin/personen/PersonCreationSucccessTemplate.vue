@@ -1,13 +1,16 @@
 <script setup lang="ts">
   import type { DBiamPersonenkontextResponse, DBiamPersonResponse } from '@/api-client/generated';
   import PasswordOutput from '@/components/form/PasswordOutput.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
+  import SuccessTemplatePrimaryButton from '@/components/layout/success/button/SuccessTemplatePrimaryButton.vue';
+  import SuccessTemplateSecondaryButton from '@/components/layout/success/button/SuccessTemplateSecondaryButton.vue';
+  import SuccessTemplate from '@/components/layout/success/SuccessTemplate.vue';
   import { RollenArt, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
   import { getDisplayNameForOrg } from '@/utils/formatting';
   import type { PersonCreationValues } from '@/utils/validationPerson';
   import { isKopersRolle } from '@/utils/validationPersonenkontext';
-  import { computed, type ComputedRef, type Ref } from 'vue';
+  import { computed, type ComputedRef } from 'vue';
   import { useI18n, type Composer } from 'vue-i18n';
-  import { useDisplay } from 'vuetify';
 
   type Props = {
     result: DBiamPersonResponse;
@@ -23,7 +26,6 @@
   };
   const emit: Emits = defineEmits<Emits>();
   const { t }: Composer = useI18n({ useScope: 'global' });
-  const { mdAndDown }: { mdAndDown: Ref<boolean> } = useDisplay();
   const selectedRollen: ComputedRef<TranslatedRolleWithAttrs[]> = computed(
     (): TranslatedRolleWithAttrs[] => props.selection?.rollen ?? [],
   );
@@ -112,130 +114,78 @@
 </script>
 
 <template>
-  <v-container>
-    <v-row class="justify-center">
-      <v-col
-        class="subtitle-1"
-        cols="auto"
+  <SuccessTemplate>
+    <template #message>
+      <span data-testid="person-success-text">{{ props.successMessage }}</span>
+    </template>
+    <template #icon>
+      <SuccessIcon
+        aria-hidden="true"
+        data-testid="person-success-icon"
+      />
+    </template>
+    <template #description>
+      <span data-testid="following-data-created-text">{{ t('admin.followingDataCreated') }}</span>
+    </template>
+    <template #default>
+      <v-row
+        v-for="row in identityRows"
+        :key="row.id"
       >
-        <span data-testid="person-success-text">{{ props.successMessage }}</span>
-      </v-col>
-    </v-row>
-    <v-row class="justify-center">
-      <v-col cols="auto">
-        <v-icon
-          aria-hidden="true"
-          color="#1EAE9C"
-          data-testid="person-success-icon"
-          icon="mdi-check-circle"
-          small
-        />
-      </v-col>
-    </v-row>
-    <v-row class="justify-center">
-      <v-col
-        class="subtitle-2"
-        cols="auto"
-        data-testid="following-data-created-text"
-      >
-        {{ t('admin.followingDataCreated') }}
-      </v-col>
-    </v-row>
-    <v-row
-      v-for="row in identityRows"
-      :key="row.id"
-    >
-      <v-col
-        class="text-body bold text-right"
-        :class="{ 'text-red': row.highlight }"
-        :data-testid="`created-person-${row.id}-label`"
-      >
-        {{ row.label }}:
-      </v-col>
-      <v-col
-        class="text-body"
-        :class="{ 'text-red': row.highlight }"
-      >
-        <span :data-testid="`created-person-${row.id}`">{{ row.value }}</span>
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col
-        class="text-body bold text-right pb-8"
-        data-testid="created-person-start-password-label"
-      >
-        {{ t('admin.person.startPassword') }}:
-      </v-col>
-      <v-col class="text-body bold">
-        <p class="mb-4">{{ t('admin.person.startPasswordInfo') }}</p>
-        <PasswordOutput
-          :show-print-icon="true"
-          :password="props.result.person.startpasswort"
-        />
-      </v-col>
-    </v-row>
-    <v-row
-      v-for="row in assignmentRows"
-      :key="row.id"
-    >
-      <v-col
-        class="text-body bold text-right"
-        :data-testid="`created-person-${row.id}-label`"
-      >
-        {{ row.label }}:
-      </v-col>
-      <v-col class="text-body">
-        <span :data-testid="`created-person-${row.id}`">{{ row.value }}</span>
-      </v-col>
-    </v-row>
-    <v-divider
-      class="border-opacity-100 rounded my-6"
-      color="#E5EAEF"
-      thickness="6"
-    />
-    <v-row class="justify-end">
-      <v-col
-        cols="12"
-        sm="6"
-        md="auto"
-      >
-        <v-btn
-          class="secondary"
-          data-testid="go-to-details-button"
-          :block="mdAndDown"
-          @click.stop="emit('details')"
+        <v-col
+          class="text-body bold text-right"
+          :class="{ 'text-red': row.highlight }"
+          :data-testid="`created-person-${row.id}-label`"
         >
-          {{ t('nav.toDetails') }}
-        </v-btn>
-      </v-col>
-      <v-col
-        cols="12"
-        sm="6"
-        md="auto"
-      >
-        <v-btn
-          class="secondary"
-          data-testid="back-to-list-button"
-          :block="mdAndDown"
-          @click.stop="emit('back')"
+          {{ row.label }}:
+        </v-col>
+        <v-col
+          class="text-body"
+          :class="{ 'text-red': row.highlight }"
         >
-          {{ t('nav.backToList') }}
-        </v-btn>
-      </v-col>
-      <v-col
-        cols="12"
-        sm="6"
-        md="auto"
-      >
-        <v-btn
-          class="primary button"
-          data-testid="create-another-person-button"
-          :block="mdAndDown"
-          @click="emit('createAnother')"
+          <span :data-testid="`created-person-${row.id}`">{{ row.value }}</span>
+        </v-col>
+      </v-row>
+      <v-row>
+        <v-col
+          class="text-body bold text-right pb-8"
+          data-testid="created-person-start-password-label"
         >
-          {{ props.createAnotherLabel }}
-        </v-btn>
-      </v-col>
-    </v-row>
-  </v-container>
+          {{ t('admin.person.startPassword') }}:
+        </v-col>
+        <v-col class="text-body bold">
+          <p class="mb-4">{{ t('admin.person.startPasswordInfo') }}</p>
+          <PasswordOutput
+            :show-print-icon="true"
+            :password="props.result.person.startpasswort"
+          />
+        </v-col>
+      </v-row>
+      <v-row
+        v-for="row in assignmentRows"
+        :key="row.id"
+      >
+        <v-col
+          class="text-body bold text-right"
+          :data-testid="`created-person-${row.id}-label`"
+        >
+          {{ row.label }}:
+        </v-col>
+        <v-col class="text-body">
+          <span :data-testid="`created-person-${row.id}`">{{ row.value }}</span>
+        </v-col>
+      </v-row>
+    </template>
+    <template #actions>
+      <SuccessTemplateSecondaryButton @click="emit('details')">
+        {{ t('nav.toDetails') }}
+      </SuccessTemplateSecondaryButton>
+      <SuccessTemplateSecondaryButton @click="emit('back')">
+        {{ t('nav.backToList') }}
+      </SuccessTemplateSecondaryButton>
+      <SuccessTemplatePrimaryButton @click="emit('createAnother')">
+        {{ props.createAnotherLabel }}
+      </SuccessTemplatePrimaryButton>
+    </template>
+  </SuccessTemplate>
 </template>

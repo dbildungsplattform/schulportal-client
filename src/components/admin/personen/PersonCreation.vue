@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import PersonCreationForm from '@/components/admin/personen/PersonCreationForm.vue';
-  import PersonCreationResult from '@/components/admin/personen/PersonCreationResult.vue';
+  import PersonCreationSucccessTemplate from '@/components/admin/personen/PersonCreationSucccessTemplate.vue';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
   import { usePersonenkontextStore, type PersonenkontextStore } from '@/stores/PersonenkontextStore';
@@ -204,7 +204,7 @@
           :title="saveErrorTitle"
         />
       </PersonCreationForm>
-      <PersonCreationResult
+      <PersonCreationSucccessTemplate
         v-else-if="!hasError"
         :result="kontextStore.createdPersonWithKontext"
         :selection="submittedValues"
