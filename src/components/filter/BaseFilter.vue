@@ -3,16 +3,18 @@
   import { computed, type ComputedRef, type Ref } from 'vue';
 
   type Props = {
-    id: string;
     allowMultipleSelect: boolean;
+    disabled?: boolean;
+    filterStyle?: boolean;
+    hideDetails?: boolean;
+    id: string;
+    items: Array<Item>;
+    itemTitle: string;
+    itemValue: string;
+    placeholder: string;
+    required?: boolean;
     selectedItemsProps?: BaseFieldProps & { error: boolean; 'error-messages': Array<string> };
     testId: string;
-    items: Array<Item>;
-    itemValue: string;
-    itemTitle: string;
-    placeholder: string;
-    hideDetails?: boolean;
-    filterStyle?: boolean;
   };
   type Emits = {
     (e: 'clearSelectedItems'): void;
@@ -22,7 +24,7 @@
 
   const emits: Emits = defineEmits<Emits>();
 
-  const props: Props = withDefaults(defineProps<Props>(), { filterStyle: true });
+  const props: Props = withDefaults(defineProps<Props>(), { filterStyle: true, required: false });
   const selectedItems: Ref<Item[]> = defineModel<Item[]>({ required: true });
   const search: Ref<string> = defineModel<string>('search', { required: true });
   type VuetifySelection = Item | Item[] | null;
@@ -52,13 +54,16 @@
     v-model:search="search"
     :class="{
       'filter-dropdown': props.filterStyle,
-      selected: props.filterStyle &&
-        autocompleteSelection && (Array.isArray(autocompleteSelection) ? autocompleteSelection.length > 0 : true),
+      selected:
+        props.filterStyle &&
+        autocompleteSelection &&
+        (Array.isArray(autocompleteSelection) ? autocompleteSelection.length > 0 : true),
     }"
     autocomplete="off"
     clearable
     :data-testid="props.testId"
     density="compact"
+    :disabled="props.disabled"
     :items="props.items"
     :return-object="true"
     :item-value="props.itemValue"
@@ -66,7 +71,7 @@
     :multiple="props.allowMultipleSelect"
     :no-data-text="$t('noDataFound')"
     :placeholder="props.placeholder"
-    required="true"
+    :required="props.required"
     variant="outlined"
     :hide-details="props.hideDetails"
     @clear="emits('clearSelectedItems')"
