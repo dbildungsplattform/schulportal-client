@@ -12,8 +12,9 @@ export type PersonCreationActions = {
   openDetails: (id: string) => Promise<void>;
   openForm: (reload?: boolean) => Promise<void>;
 };
+type PersonCreationFormRoute = 'create-person' | 'create-person-limited';
 
-export function usePersonCreation(formRoute: string): PersonCreationActions {
+export function usePersonCreation(formRoute: PersonCreationFormRoute): PersonCreationActions {
   const router: Router = useRouter();
   const kontextStore: PersonenkontextStore = usePersonenkontextStore();
 
