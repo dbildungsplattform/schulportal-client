@@ -34,7 +34,7 @@ async function mountPage(): Promise<Scenario> {
     routes: [
       {
         path: '/form',
-        component: () => import('./PersonCreationPage.vue'),
+        component: () => import('./PersonCreation.vue'),
         props: {
           heading: 'Person anlegen',
           headingTestId: 'test-heading',
@@ -61,7 +61,7 @@ async function mountPage(): Promise<Scenario> {
   return { view, router, kontextStore, personStore, rolleStore };
 }
 
-describe('PersonCreationPage', () => {
+describe('PersonCreation', () => {
   describe('overlapping blocking errors', () => {
     async function setup(): Promise<Scenario> {
       const scenario: Scenario = await mountPage();

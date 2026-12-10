@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import PersonCreationPage from '@/components/admin/personen/PersonCreationPage.vue';
+  import PersonCreation from '@/components/admin/personen/PersonCreation.vue';
   import { usePersonCreation, type PersonCreationActions } from '@/composables/usePersonCreation';
   import { RollenSystemRecht } from '@/stores/RolleStore';
   import { useI18n, type Composer } from 'vue-i18n';
@@ -10,7 +10,7 @@
 </script>
 
 <template>
-  <PersonCreationPage
+  <PersonCreation
     v-bind="actions"
     :heading="t('admin.person.stateEmployeeSearch.anotherPerson')"
     heading-test-id="add-another-state-employee-headline"
