@@ -93,13 +93,10 @@ export type AuthStore = Store<'authStore', AuthState, AuthGetters, AuthActions>;
 const authApi: AuthApiInterface = AuthApiFactory(undefined, '', axiosApiInstance);
 
 async function requestLogoutCsrfToken(signal?: AbortSignal): Promise<string | null> {
-  const response: AxiosResponse<CsrfTokenResponse> = await axiosApiInstance.get<CsrfTokenResponse>(
-    '/api/auth/logout/csrf-token',
-    {
-      signal,
-      validateStatus: (status: number): boolean => status === 200 || status === 204,
-    },
-  );
+  const response: AxiosResponse<CsrfTokenResponse> = await authApi.authenticationControllerGetLogoutCsrfToken({
+    signal,
+    validateStatus: (status: number): boolean => status === 200 || status === 204,
+  });
   if (response.status === 204) {
     return null;
   }
