@@ -386,7 +386,7 @@
             :model-value="true"
             type="warning"
             :title="t('admin.person.stateEmployeeSearch.searchStateEmployee')"
-            :text="t('admin.person.stateEmployeeSearch.noPersonSelected')"
+            :text="t('admin.person.stateEmployeeSearch.noStateEmployeeSelected')"
             data-test-id-prefix="missing-state-employee"
           >
             <template #button>
