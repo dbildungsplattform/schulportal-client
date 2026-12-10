@@ -25,16 +25,15 @@ beforeEach(async () => {
   vi.mocked(authStore.logout).mockReset();
   vi.mocked(useMasterDataStore().isInitialized).mockReturnValue(true);
   mockAdapter = new MockAdapter(axiosApiInstance);
-  document.body.innerHTML = `
-    <div>
-      <div id="app"></div>
-    </div>
-  `;
+
+  const app: HTMLDivElement = document.createElement('div');
+  app.id = 'app';
+  document.body.replaceChildren(app);
 
   await router.replace('/');
 
   wrapper = mount(VApp, {
-    attachTo: document.getElementById('app') || '',
+    attachTo: app,
     global: {
       components: {
         TheHeader: TheHeader as Component,
