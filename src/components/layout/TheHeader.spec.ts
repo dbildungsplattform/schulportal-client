@@ -78,8 +78,7 @@ describe('TheHeader', () => {
     authStore.isAuthenticated = true;
     await router.push({ name: 'schule-edit', params: { id: organisationStore.currentSchule.id } });
     await flushPromises();
-    const form: VueWrapper = wrapper!.findComponent({ name: 'SchuleForm' });
-    form.vm.$emit('update:dirty', true);
+    await wrapper!.get('[data-testid="schulname-input"] input').setValue('Neue Testschule');
     await flushPromises();
   }
 
@@ -151,6 +150,10 @@ describe('TheHeader', () => {
 
   test('should start logout only after confirming unsaved changes and removing the unload handler', async () => {
     await openDirtySchoolForm();
+
+    const beforeUnload: Event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(beforeUnload);
+    expect(beforeUnload.defaultPrevented).toBe(true);
 
     await wrapper!.get('[data-testid="nav-logout-button"]').trigger('click');
     await flushPromises();
