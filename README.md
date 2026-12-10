@@ -39,7 +39,7 @@ npm run coverage
 ### Logout
 
 Logout asks for confirmation when there are unsaved changes.
-Opening `/logout` directly also requires confirmation. Once the user confirms, logout retrieves a missing CSRF token from the backend before submitting the form.
+Opening `/logout` directly also requires confirmation. After confirmation, the client fetches the current session's CSRF token from `GET /api/auth/logout/csrf-token` instead of reusing a cached token. It submits without a token only if the endpoint explicitly responds with `204 No Content`.
 Pending API requests do not trigger login redirects while confirmed logout is in progress. If logout cannot start, the user can retry.
 
 ## AI Agents and MCP

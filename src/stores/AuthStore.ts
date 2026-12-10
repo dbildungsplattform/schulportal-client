@@ -93,12 +93,14 @@ export type AuthStore = Store<'authStore', AuthState, AuthGetters, AuthActions>;
 const authApi: AuthApiInterface = AuthApiFactory(undefined, '', axiosApiInstance);
 
 async function requestLogoutCsrfToken(signal?: AbortSignal): Promise<string | null> {
-  const response: AxiosResponse<CsrfTokenResponse> = await authApi.authenticationControllerGetCsrfToken({
-    signal,
-    validateStatus: (status: number): boolean => status === 200 || status === 401,
-  });
-  if (response.status === 401) {
-    // The backend still decides whether this session can log out without a token.
+  const response: AxiosResponse<CsrfTokenResponse> = await axiosApiInstance.get<CsrfTokenResponse>(
+    '/api/auth/logout/csrf-token',
+    {
+      signal,
+      validateStatus: (status: number): boolean => status === 200 || status === 204,
+    },
+  );
+  if (response.status === 204) {
     return null;
   }
 
@@ -168,14 +170,9 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
         this.isLoggingOut = true;
         this.logoutErrorCode = '';
         try {
-          let csrfToken: string | null = this.csrfToken;
-          if (!csrfToken) {
-            csrfToken = await requestLogoutCsrfToken(signal);
-            if (csrfToken !== null) {
-              this.csrfToken = csrfToken;
-            }
-          }
+          const csrfToken: string | null = await requestLogoutCsrfToken(signal);
           signal?.throwIfAborted();
+          this.csrfToken = csrfToken;
           submitLogoutForm(csrfToken);
         } catch (error: unknown) {
           if (!signal?.aborted) {

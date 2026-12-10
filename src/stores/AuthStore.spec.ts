@@ -27,15 +27,22 @@ describe('AuthStore', () => {
   });
 
   describe('logout', () => {
+    const logoutTokenUrl: string = '/api/auth/logout/csrf-token';
+
     afterEach(() => {
       vi.restoreAllMocks();
       document.querySelectorAll('form[action="/api/auth/logout"]').forEach((form: Element) => form.remove());
     });
 
     it.each([
-      { name: 'the cached token', cachedToken: 'cached-csrf-token', status: 200, expectedToken: 'cached-csrf-token' },
+      {
+        name: 'the new session token instead of the cached token',
+        cachedToken: 'old-token',
+        status: 200,
+        expectedToken: 'current-token',
+      },
       { name: 'a recovered token', cachedToken: null, status: 200, expectedToken: 'recovered-csrf-token' },
-      { name: 'no token after a 401', cachedToken: null, status: 401, expectedToken: null },
+      { name: 'no token after explicit authorization', cachedToken: 'old-token', status: 204, expectedToken: null },
     ])(
       'should submit a POST logout form with $name',
       async ({
@@ -48,9 +55,7 @@ describe('AuthStore', () => {
         expectedToken: string | null;
       }): Promise<void> => {
         authStore.csrfToken = cachedToken;
-        if (!cachedToken) {
-          mockadapter.onGet('/api/auth/csrf-token').replyOnce(status, { csrfToken: expectedToken });
-        }
+        mockadapter.onGet(logoutTokenUrl).replyOnce(status, expectedToken ? { csrfToken: expectedToken } : undefined);
         const logoutRequest: RequestArgs = await AuthApiAxiosParamCreator().authenticationControllerLogout();
         const submit: MockInstance = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(function (
           this: HTMLFormElement,
@@ -66,15 +71,15 @@ describe('AuthStore', () => {
         await authStore.logout();
 
         expect(submit).toHaveBeenCalledOnce();
-        expect(mockadapter.history.get).toHaveLength(cachedToken ? 0 : 1);
+        expect(authStore.csrfToken).toBe(expectedToken);
         expect(document.querySelector(`form[action="${logoutRequest.url}"]`)).toBeNull();
       },
     );
 
-    it.each([500, 200])(
+    it.each([401, 500, 200])(
       'should not submit logout when token retrieval returns %s without a token',
       async (status: number): Promise<void> => {
-        mockadapter.onGet('/api/auth/csrf-token').replyOnce(status, {});
+        mockadapter.onGet(logoutTokenUrl).replyOnce(status, {});
         const submit: MockInstance = vi
           .spyOn(HTMLFormElement.prototype, 'submit')
           .mockImplementation((): void => undefined);
@@ -89,7 +94,7 @@ describe('AuthStore', () => {
 
     it('should not submit logout after leaving the view while the token request is pending', async () => {
       const request: AbortController = new AbortController();
-      mockadapter.onGet('/api/auth/csrf-token').replyOnce(() => {
+      mockadapter.onGet(logoutTokenUrl).replyOnce(() => {
         request.abort();
         return [200, { csrfToken: 'recovered-csrf-token' }];
       });

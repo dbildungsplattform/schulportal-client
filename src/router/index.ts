@@ -125,6 +125,7 @@ async function checkNoSecondFactorRoute(authStore: AuthStore): Promise<boolean |
   if (twoFactorAuthentificationStore.errorCode === PrivacyIdeaErrorEnum.PiUnavailableError) {
     return { path: SERVICE_NOT_AVAILABLE_2FA };
   }
+
   if (twoFactorAuthentificationStore.hasToken) {
     handleGoToPreviousPage();
     return false;
