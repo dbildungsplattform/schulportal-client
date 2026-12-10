@@ -121,7 +121,7 @@ npm run dev
 | `npm test` | Run Vitest in watch mode |
 | `npm run test:ci` | Run all tests once + generate coverage |
 | `npm run coverage` | Alias for `test:ci` |
-| `npm run generate-client` | Regenerate `src/api-client/generated/` from the OpenAPI spec |
+| `npm run generate-client` | Regenerate `src/api-client/generated/` from the running backend (`http://localhost:9090/docs-json`) |
 
 ### `dbildungs-iam-server`
 

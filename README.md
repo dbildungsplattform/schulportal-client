@@ -95,11 +95,14 @@ JIRA_PAT=your_personal_access_token_here
 
 ## Start backend locally
 
+Das Backend (`dbildungs-iam-server`) lokal starten, siehe dessen README. Es muss auf Port 9090 laufen, damit `http://localhost:9090/docs-json` erreichbar ist.
+
 ## Locally generate API
 
 1. Java Runtime Environment lokal installieren
-2. `npm run generate-client` ausführen
-3. api.ts wird generiert und beinhaltet alle Controller für die spezifizierten Endpunkte
+2. Backend lokal starten (siehe oben), der Generator liest die Spec live von `http://localhost:9090/docs-json`
+3. `npm run generate-client` ausführen
+4. api.ts wird generiert und beinhaltet alle Controller für die spezifizierten Endpunkte
 
 After regeneration, update consumers and HTTP mocks to match the generated response types.
 Paginated organisation and role lists expose `items` and `total` in the response body,
