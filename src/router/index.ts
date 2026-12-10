@@ -156,26 +156,25 @@ function checkRouteAccess(
   return true;
 }
 
-async function redirectForGoldStepUp(to: RouteLocationNormalized, authStore: AuthStore): Promise<false> {
+async function redirectForGoldStepUp(to: RouteLocationNormalized, authStore: AuthStore): Promise<void> {
   const personId: string | null | undefined = authStore.currentUser?.personId;
   if (!personId) {
-    return false;
+    return;
   }
 
   const twoFactorAuthentificationStore: TwoFactorAuthentificationStore = useTwoFactorAuthentificationStore();
   await twoFactorAuthentificationStore.get2FAState(personId);
   if (twoFactorAuthentificationStore.errorCode === PrivacyIdeaErrorEnum.PiUnavailableError) {
     router.push(SERVICE_NOT_AVAILABLE_2FA);
-    return false;
+    return;
   }
 
   if (!twoFactorAuthentificationStore.hasToken) {
     router.push(`/no-second-factor`);
-    return false;
+    return;
   }
 
   window.location.href = `/api/auth/login?redirectUrl=${to.fullPath}&requiredStepUpLevel=${StepUpLevel.GOLD}`;
-  return false;
 }
 
 function checkRoutePermissions(meta: AppRouteMeta, authStore: AuthStore): true | RouteLocationRaw {
@@ -284,7 +283,9 @@ router.beforeEach(
       return access;
     }
     if (meta.requiredStepUpLevel === StepUpLevel.GOLD && authStore.acr !== StepUpLevel.GOLD) {
-      return redirectForGoldStepUp(to, authStore);
+      await redirectForGoldStepUp(to, authStore);
+
+      return false;
     }
 
     return checkRoutePermissions(meta, authStore);
