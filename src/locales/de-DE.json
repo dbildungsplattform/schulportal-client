@@ -444,6 +444,7 @@
         "createPerson": "Person anlegen",
         "createAnotherPerson": "Weitere Person anlegen",
         "noPersonFoundMessage": "Es wurde leider kein Treffer gefunden. Bitte prüfen Sie Ihre Eingabe. Sollten Sie Hilfe benötigen, eröffnen Sie ein Störungsticket über den IQSH-Helpdesk.",
+        "noStateEmployeeSelected": "Es wurde kein Landesbediensteter ausgewählt. Bitte wählen Sie eine Person über die Suche aus.",
         "multiplePersonsFoundMessage": "Es wurde mehr als ein Treffer gefunden. Bitte verwenden Sie zur Suche die KoPers.-Nr., die Landes-Mailadresse oder den Benutzernamen. Sollten Sie Hilfe benötigen, eröffnen Sie ein Störungsticket über den IQSH-Helpdesk.",
         "searchResult": "Suchergebnis",
         "searchMethodNotice": "Bitte wählen Sie, wie Sie nach dem Landesbediensteten suchen möchten.",

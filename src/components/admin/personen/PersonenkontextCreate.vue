@@ -6,8 +6,7 @@
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
   import { OrganisationsTyp, type Organisation } from '@/stores/OrganisationStore';
-  import { CreationType, KlassenOption, OperationContext, RolleDialogMode } from '@/stores/PersonenkontextStore';
-  import { usePersonStore, type PersonStore } from '@/stores/PersonStore';
+  import { KlassenOption, type OperationContext, RolleDialogMode } from '@/stores/PersonenkontextStore';
   import {
     RollenArt,
     RollenForPersonenkontextCreationQuery,
@@ -26,7 +25,6 @@
 
   useI18n({ useScope: 'global' });
 
-  const personStore: PersonStore = usePersonStore();
   const rolleStore: RolleStore = useRolleStore();
 
   const debouncedSearchInputRolle: Ref<string> = ref('');
@@ -44,7 +42,9 @@
 
   type Props = {
     rollen: TranslatedRolleWithAttrs[];
-    createType?: CreationType;
+    organisationSearchPermission: RollenSystemRecht;
+    rollenSearchPermission?: RollenSystemRecht;
+    existingZuordnungen?: Zuordnung[];
     showHeadline: boolean;
     personId?: string;
     operationContext: OperationContext;
@@ -69,22 +69,10 @@
   };
 
   const props: Props = defineProps<Props>();
-  const requestedWithSystemrecht: ComputedRef<RollenSystemRecht> = computed((): RollenSystemRecht => {
-    switch (props.createType) {
-      case CreationType.Limited:
-        return RollenSystemRecht.EingeschraenktNeueBenutzerErstellen;
-      case CreationType.AddPersonToOwnSchule:
-        return props.operationContext === OperationContext.PERSON_BEARBEITEN
-          ? RollenSystemRecht.PersonenVerwalten
-          : RollenSystemRecht.LandesbediensteteSuchenUndHinzufuegen;
-      default:
-        return RollenSystemRecht.PersonenVerwalten;
-    }
-  });
   const {
     autoselectedSchule,
   }: { hasAutoselectedSchule: ComputedRef<boolean>; autoselectedSchule: ComputedRef<Organisation | null> } =
-    useAutoselectedSchule([requestedWithSystemrecht.value]);
+    useAutoselectedSchule([props.organisationSearchPermission]);
 
   type Emits = {
     (e: 'update:befristung', value: string | undefined): void;
@@ -144,8 +132,8 @@
       rollenartForPerson: props.rollenartForPerson ?? selectedRollenart.value,
     };
 
-    if (props.createType === CreationType.Limited) {
-      filter.systemrecht = RollenSystemRecht.EingeschraenktNeueBenutzerErstellen;
+    if (props.rollenSearchPermission) {
+      filter.systemrecht = props.rollenSearchPermission;
     }
 
     if (props.allowMultipleRollen) {
@@ -251,7 +239,7 @@
         administriertVon.value?.push(newSelectedOrganisation.id);
 
         // Check if all Klassen for this orga are the same
-        const klassenZuordnungen: Zuordnung[] | undefined = personStore.personenuebersicht?.zuordnungen.filter(
+        const klassenZuordnungen: Zuordnung[] | undefined = props.existingZuordnungen?.filter(
           (zuordnung: Zuordnung) =>
             zuordnung.typ === OrganisationsTyp.Klasse && zuordnung.administriertVon === newSelectedOrganisation.id,
         );
@@ -348,7 +336,7 @@
         storeKey="personenkontext-create"
         :selectedSchulen="selectedOrganisation ?? undefined"
         :multiple="false"
-        :systemrechteForSearch="[requestedWithSystemrecht].filter((v): v is RollenSystemRecht => v !== undefined)"
+        :systemrechteForSearch="[props.organisationSearchPermission]"
         :selectedSchuleProps="selectedOrganisationProps"
         :readonly="rolleDialogMode === RolleDialogMode.UNASSIGN"
         :includeAll="true"

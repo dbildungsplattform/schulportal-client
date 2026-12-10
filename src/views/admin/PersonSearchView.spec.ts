@@ -445,7 +445,7 @@ describe('PersonSearchView', () => {
     expect(push).toHaveBeenCalledTimes(1);
   });
 
-  test('it navigates to PersonCreationView when the button for adding the landesbediensteter is clicked', async () => {
+  test('passes the selected Landesbediensteter to the assignment flow', async () => {
     const mockLandesbedienstetePersonen: PersonLandesbediensteterSearchResponse[] = [
       DoFactory.getPersonLandesbediensteterSearchResponse(),
     ];
@@ -455,7 +455,8 @@ describe('PersonSearchView', () => {
 
     await wrapper?.find('[data-testid="add-state-employee-button"]').trigger('click');
 
-    expect(push).toHaveBeenCalledTimes(1);
+    expect(personStore.setLandesbediensteterToAssign).toHaveBeenCalledExactlyOnceWith(mockLandesbedienstetePersonen[0]);
+    expect(push).toHaveBeenCalledExactlyOnceWith({ name: 'add-person-to-own-schule' });
   });
 
   describe('navigation interception', () => {
