@@ -184,12 +184,15 @@ describe('AssignLandesbediensteterView', () => {
         await setup();
       const confirm: HTMLButtonElement = await submitConfirmation(view);
       expect(kontextStore.zuordnenLandesbedienstete).not.toHaveBeenCalled();
+      expect(personStore.getPersonenuebersichtById).toHaveBeenCalledExactlyOnceWith(person.id);
       expect(document.querySelector('[data-testid="add-person-confirmation-text"]')?.textContent).toContain(
         person.username,
       );
       confirm.click();
       await flushPromises();
 
+      expect(personStore.getPersonenuebersichtById).toHaveBeenCalledTimes(2);
+      expect(personStore.getPersonenuebersichtById).toHaveBeenNthCalledWith(2, person.id);
       expect(kontextStore.zuordnenLandesbedienstete).toHaveBeenCalledExactlyOnceWith(
         [{ organisationId: schule.id, rolleId: rolle.value, befristung: undefined }],
         person.id,
@@ -202,10 +205,26 @@ describe('AssignLandesbediensteterView', () => {
       (await submitConfirmation(view)).click();
       await flushPromises();
       expect(kontextStore.zuordnenLandesbedienstete).toHaveBeenCalledTimes(2);
-      expect(personStore.getPersonenuebersichtById).toHaveBeenCalledExactlyOnceWith(person.id);
+      expect(personStore.getPersonenuebersichtById).toHaveBeenCalledTimes(3);
+      expect(personStore.getPersonenuebersichtById).toHaveBeenNthCalledWith(3, person.id);
       expect(view.get('[data-testid="added-state-employee-organisation"]').text()).toBe(schule.name);
       await view.get('[data-testid="search-another-state-employee-button"]').trigger('click');
       await vi.waitFor((): void => expect(router.currentRoute.value.name).toBe('search-person-limited'));
+    });
+
+    test('does not save when refreshing the selected person fails', async (): Promise<void> => {
+      const { view, personStore, kontextStore }: Awaited<ReturnType<typeof setup>> = await setup();
+      vi.mocked(personStore.getPersonenuebersichtById).mockImplementationOnce((): Promise<void> =>
+        Promise.resolve().then((): void => {
+          personStore.errorCode = 'UNSPECIFIED_ERROR';
+        }),
+      );
+
+      (await submitConfirmation(view)).click();
+      await flushPromises();
+
+      expect(kontextStore.zuordnenLandesbedienstete).not.toHaveBeenCalled();
+      expect(view.find('[data-testid="spsh-alert-button"]').exists()).toBe(true);
     });
   });
 
