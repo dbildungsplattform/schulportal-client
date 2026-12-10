@@ -39,7 +39,8 @@ npm run coverage
 ### Logout
 
 Logout asks for confirmation when there are unsaved changes.
-Pending API requests do not trigger login redirects while logout is in progress.
+Opening `/logout` directly also requires confirmation. Once the user confirms, logout retrieves a missing CSRF token from the backend before submitting the form.
+Pending API requests do not trigger login redirects while confirmed logout is in progress. If logout cannot start, the user can retry.
 
 ## AI Agents and MCP
 

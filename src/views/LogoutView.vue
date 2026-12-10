@@ -1,14 +1,43 @@
 <script setup lang="ts">
-  import { onMounted } from 'vue';
+  import { onMounted, onUnmounted } from 'vue';
+  import SpshAlert from '@/components/alert/SpshAlert.vue';
   import { useAuthStore, type AuthStore } from '@/stores/AuthStore';
 
   const auth: AuthStore = useAuthStore();
+  const logoutRequest: AbortController = new AbortController();
 
-  onMounted((): void => {
-    auth.logout();
+  async function submitLogout(): Promise<void> {
+    await auth.logout(logoutRequest.signal);
+  }
+
+  onMounted(async (): Promise<void> => {
+    if (auth.isLoggingOut) {
+      await submitLogout();
+    }
+  });
+
+  onUnmounted((): void => {
+    logoutRequest.abort();
   });
 </script>
 
 <template>
-  <div data-testid="logout-view" />
+  <div data-testid="logout-view">
+    <SpshAlert
+      v-if="auth.logoutErrorCode"
+      :model-value="true"
+      :title="$t('nav.logout')"
+      :text="$t('errors.LOGOUT_FAILED')"
+      type="error"
+      data-test-id-prefix="logout-error"
+    />
+    <v-btn
+      v-if="!auth.isLoggingOut"
+      class="primary"
+      data-testid="confirm-logout-button"
+      @click="submitLogout"
+    >
+      {{ $t('nav.logout') }}
+    </v-btn>
+  </div>
 </template>

@@ -1055,6 +1055,7 @@
     "UNSPECIFIED_ERROR": "Es ist ein Fehler aufgetreten.",
     "USER_AUTHENTICATION_FAILED_ERROR": "Ihr Benutzername oder Ihr Passwort war falsch. Versuchen Sie es erneut oder wenden Sie sich an Ihre schulischen Administratorinnen und Administratoren.",
     "NOT_FOUND": "Die aufgerufene Seite wurde nicht gefunden.",
+    "LOGOUT_FAILED": "Sie konnten nicht abgemeldet werden. Bitte versuchen Sie es erneut.",
     "UNKNOWN_USER": {
       "title": "Unbekannter Benutzer",
       "text": "Der Benutzer ist im Schulportal SH nicht bekannt"

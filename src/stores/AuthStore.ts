@@ -1,5 +1,6 @@
 import axiosApiInstance from '@/services/ApiService';
 import type { AxiosResponse } from 'axios';
+import { getResponseErrorCode } from '@/utils/errorHandlers';
 import { defineStore, type Store, type StoreDefinition } from 'pinia';
 import {
   AuthApiFactory,
@@ -73,13 +74,14 @@ type AuthState = {
   hasVidisPermission: boolean;
   isAuthenticated: boolean;
   isLoggingOut: boolean;
+  logoutErrorCode: string;
   acr: StepUpLevel;
   timeLimitInfos: PersonTimeLimitInfoResponse[];
   csrfToken: string | null;
 };
 
 type AuthActions = {
-  logout: () => void;
+  logout: (signal?: AbortSignal) => Promise<void>;
   initializeAuthStatus: () => Promise<void>;
   getCsrfToken: () => Promise<void>;
 };
@@ -89,6 +91,42 @@ type AuthGetters = object;
 export type AuthStore = Store<'authStore', AuthState, AuthGetters, AuthActions>;
 
 const authApi: AuthApiInterface = AuthApiFactory(undefined, '', axiosApiInstance);
+
+async function requestLogoutCsrfToken(signal?: AbortSignal): Promise<string | null> {
+  const response: AxiosResponse<CsrfTokenResponse> = await authApi.authenticationControllerGetCsrfToken({
+    signal,
+    validateStatus: (status: number): boolean => status === 200 || status === 401,
+  });
+  if (response.status === 401) {
+    // The backend still decides whether this session can log out without a token.
+    return null;
+  }
+
+  const csrfToken: string | undefined = response.data?.csrfToken;
+  if (typeof csrfToken !== 'string' || !csrfToken.trim()) {
+    throw new Error('Logout CSRF token was missing from the response');
+  }
+  return csrfToken;
+}
+
+function submitLogoutForm(csrfToken: string | null): void {
+  const form: HTMLFormElement = document.createElement('form');
+  form.method = 'post';
+  form.action = '/api/auth/logout';
+  if (csrfToken) {
+    const csrfInput: HTMLInputElement = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = 'csrfToken';
+    csrfInput.value = csrfToken;
+    form.appendChild(csrfInput);
+  }
+  document.body.appendChild(form);
+  try {
+    form.submit();
+  } finally {
+    form.remove();
+  }
+}
 
 export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, AuthActions> = defineStore(
   'authStore',
@@ -117,27 +155,32 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
       hasEingeschränktAngeboteVerwaltenPermission: false,
       isAuthenticated: false,
       isLoggingOut: false,
+      logoutErrorCode: '',
       acr: StepUpLevel.NONE,
       timeLimitInfos: [],
       csrfToken: null,
       hasVidisPermission: false,
     }),
     actions: {
-      logout(): void {
+      async logout(signal?: AbortSignal): Promise<void> {
         this.isLoggingOut = true;
-        const form: HTMLFormElement = document.createElement('form');
-        form.method = 'post';
-        form.action = '/api/auth/logout';
-        if (this.csrfToken) {
-          const csrfInput: HTMLInputElement = document.createElement('input');
-          csrfInput.type = 'hidden';
-          csrfInput.name = 'csrfToken';
-          csrfInput.value = this.csrfToken;
-          form.appendChild(csrfInput);
+        this.logoutErrorCode = '';
+        try {
+          let csrfToken: string | null = this.csrfToken;
+          if (!csrfToken) {
+            csrfToken = await requestLogoutCsrfToken(signal);
+            if (csrfToken !== null) {
+              this.csrfToken = csrfToken;
+            }
+          }
+          signal?.throwIfAborted();
+          submitLogoutForm(csrfToken);
+        } catch (error: unknown) {
+          if (!signal?.aborted) {
+            this.logoutErrorCode = getResponseErrorCode(error, 'LOGOUT_FAILED');
+            this.isLoggingOut = false;
+          }
         }
-        document.body.appendChild(form);
-        form.submit();
-        form.remove();
       },
 
       async initializeAuthStatus() {

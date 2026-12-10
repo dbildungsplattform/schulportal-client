@@ -1,29 +1,18 @@
-import routes from '@/router/routes';
+import router from '@/router';
 import { DOMWrapper, VueWrapper, flushPromises, mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
 import { h } from 'vue';
-import { createRouter, createWebHistory, RouterView, type Router } from 'vue-router';
+import { RouterView } from 'vue-router';
 import { VApp } from 'vuetify/components';
 import { useAuthStore } from '@/stores/AuthStore';
 
 let wrapper: VueWrapper | null = null;
-let router: Router;
 
 beforeEach(async () => {
+  vi.spyOn(window, 'scrollTo').mockImplementation((): void => undefined);
   useAuthStore().$reset();
   vi.mocked(useAuthStore().logout).mockReset();
-  router = createRouter({
-    history: createWebHistory(),
-    routes,
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    wrapper?.unmount();
-  });
-
-  router.push({ name: 'login-error' });
-  await router.isReady();
+  await router.replace({ name: 'login-error' });
 
   document.body.innerHTML = `
     <div>
@@ -40,6 +29,12 @@ beforeEach(async () => {
       default: h(RouterView),
     },
   });
+  await flushPromises();
+});
+
+afterEach(() => {
+  wrapper?.unmount();
+  vi.restoreAllMocks();
 });
 
 describe('UnknownUserErrorView', () => {

@@ -10,6 +10,8 @@ import {
 import {
   createRouter,
   createWebHistory,
+  START_LOCATION,
+  type NavigationFailure,
   type RouteLocationNormalized,
   type Router,
   type RouteRecordRaw,
@@ -71,9 +73,44 @@ function handleGoToPreviousPage(): void {
   router.push(previousUrl ?? '/start');
 }
 
-router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormalized) => {
-  // Avoid starting authentication requests on the way to the logout form.
+let pendingLogoutNavigation: RouteLocationNormalized | undefined;
+
+function cancelPendingLogout(to: RouteLocationNormalized): void {
+  if (to === pendingLogoutNavigation) {
+    pendingLogoutNavigation = undefined;
+    useAuthStore().isLoggingOut = false;
+  }
+}
+
+router.afterEach(
+  (to: RouteLocationNormalized, from: RouteLocationNormalized, failure: NavigationFailure | void): void => {
+    if (failure) {
+      cancelPendingLogout(to);
+    } else if (to === pendingLogoutNavigation) {
+      pendingLogoutNavigation = undefined;
+    } else if (to.name !== 'logout' && (from.name === 'logout' || pendingLogoutNavigation)) {
+      pendingLogoutNavigation = undefined;
+      useAuthStore().isLoggingOut = false;
+    }
+  },
+);
+
+router.onError((_error: unknown, to: RouteLocationNormalized): void => {
+  cancelPendingLogout(to);
+});
+
+router.beforeEach(async (to: RouteLocationNormalized, from: RouteLocationNormalized) => {
   if (to.name === 'logout') {
+    if (from.name !== 'logout') {
+      const authStore: AuthStore = useAuthStore();
+      authStore.logoutErrorCode = '';
+      // Leave guards have accepted the navigation; a direct visit still needs confirmation.
+      if (from !== START_LOCATION) {
+        pendingLogoutNavigation = to;
+        authStore.isLoggingOut = true;
+      }
+    }
+
     return true;
   }
 

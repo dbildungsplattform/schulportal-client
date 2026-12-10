@@ -2,13 +2,14 @@ import { expect, test } from 'vitest';
 import { DOMWrapper, VueWrapper, flushPromises, mount } from '@vue/test-utils';
 import { VApp } from 'vuetify/components';
 import { h, type Component } from 'vue';
+import router from '@/router';
 import TheHeader from './TheHeader.vue';
 
 let wrapper: VueWrapper | null = null;
-let router: Router;
-import { createRouter, createWebHistory, RouterView, type Router } from 'vue-router';
+import { RouterView, type RouteRecordRaw } from 'vue-router';
 import routes from '@/router/routes';
-import { useAuthStore, type AuthStore } from '@/stores/AuthStore';
+import { StepUpLevel, useAuthStore, type AuthStore } from '@/stores/AuthStore';
+import { useMasterDataStore } from '@/stores/MasterDataStore';
 import axiosApiInstance from '@/services/ApiService';
 import MockAdapter from 'axios-mock-adapter';
 import { AxiosError, AxiosHeaders } from 'axios';
@@ -20,12 +21,11 @@ let mockAdapter: MockAdapter;
 let unauthorizedError: AxiosError;
 
 beforeEach(async () => {
+  vi.spyOn(window, 'scrollTo').mockImplementation((): void => undefined);
   authStore = useAuthStore();
   authStore.$reset();
   vi.mocked(authStore.logout).mockReset();
-  vi.mocked(authStore.logout).mockImplementation((): void => {
-    authStore.isLoggingOut = true;
-  });
+  vi.mocked(useMasterDataStore().isInitialized).mockReturnValue(true);
   mockAdapter = new MockAdapter(axiosApiInstance);
   unauthorizedError = new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', undefined, undefined, {
     status: 401,
@@ -40,13 +40,7 @@ beforeEach(async () => {
     </div>
   `;
 
-  router = createRouter({
-    history: createWebHistory(),
-    routes,
-  });
-
-  router.push('/');
-  await router.isReady();
+  await router.replace('/');
 
   wrapper = mount(VApp, {
     attachTo: document.getElementById('app') || '',
@@ -67,6 +61,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   wrapper?.unmount();
   mockAdapter.restore();
+  vi.restoreAllMocks();
 });
 
 describe('TheHeader', () => {
@@ -76,6 +71,8 @@ describe('TheHeader', () => {
     organisationStore.currentSchule = DoFactory.getSchule();
     organisationStore.rootChildren = [DoFactory.getSchule()];
     authStore.isAuthenticated = true;
+    authStore.acr = StepUpLevel.GOLD;
+    authStore.hasSchulverwaltungPermission = true;
     await router.push({ name: 'schule-edit', params: { id: organisationStore.currentSchule.id } });
     await flushPromises();
     await wrapper!.get('[data-testid="schulname-input"] input').setValue('Neue Testschule');
@@ -86,10 +83,16 @@ describe('TheHeader', () => {
     expect(wrapper?.find('[data-testid="header"]').isVisible()).toBe(true);
   });
 
-  test('should preserve logout navigation when pending requests return unauthorized', async () => {
+  test('should suppress pending 401 responses before the logout view has loaded', async () => {
     authStore.isAuthenticated = true;
     await flushPromises();
-    const originalUrl: string = window.location.href;
+    const logoutRoute: RouteRecordRaw = routes.find((route: RouteRecordRaw): boolean => route.name === 'logout')!;
+    let showView: ((component: Component) => void) | undefined;
+    const view: Promise<Component> = new Promise((resolve: (component: Component) => void): void => {
+      showView = resolve;
+    });
+    const loadView: () => Promise<Component> = vi.fn((): Promise<Component> => view);
+    router.addRoute({ name: 'logout', path: logoutRoute.path, component: loadView });
     let respond: () => void = () => {
       throw new Error('Pending responses have not been initialized');
     };
@@ -106,23 +109,28 @@ describe('TheHeader', () => {
     ]);
     await flushPromises();
 
-    const logoutButton: Omit<DOMWrapper<Element>, 'exists'> = wrapper!.get('[data-testid="nav-logout-button"]');
-    await logoutButton.trigger('click');
-    await vi.dynamicImportSettled();
-    await flushPromises();
-    expect(logoutButton.element.tagName).toBe('BUTTON');
-    expect(logoutButton.attributes('href')).toBeUndefined();
-    expect(authStore.logout).toHaveBeenCalledOnce();
-    expect(authStore.isLoggingOut).toBe(true);
-    vi.stubGlobal('window', { location: { href: originalUrl } });
-    respond();
+    try {
+      await wrapper!.get('[data-testid="nav-logout-button"]').trigger('click');
+      await vi.waitFor((): void => expect(loadView).toHaveBeenCalledOnce());
+      expect(authStore.logout).not.toHaveBeenCalled();
+      expect(authStore.isLoggingOut).toBe(true);
+      const originalUrl: string = window.location.href;
+      vi.stubGlobal('window', { location: { href: originalUrl } });
+      respond();
 
-    const results: PromiseSettledResult<unknown>[] = await requests;
-    expect(results).toHaveLength(2);
-    for (const result of results) {
-      expect(result).toMatchObject({ status: 'rejected', reason: { response: { status: 401 } } });
+      const results: PromiseSettledResult<unknown>[] = await requests;
+      for (const result of results) {
+        expect(result).toMatchObject({ status: 'rejected', reason: { response: { status: 401 } } });
+      }
+      expect(window.location.href).toBe(originalUrl);
+    } finally {
+      vi.unstubAllGlobals();
+      respond();
+      showView?.({ template: '<div />' });
+      await flushPromises();
+      router.addRoute(logoutRoute);
     }
-    expect(window.location.href).toBe(originalUrl);
+    expect(router.currentRoute.value.name).toBe('logout');
   });
 
   test('should keep login redirects enabled when logout is cancelled in a dirty form', async () => {
@@ -159,14 +167,14 @@ describe('TheHeader', () => {
     await flushPromises();
     expect(authStore.logout).not.toHaveBeenCalled();
 
-    vi.mocked(authStore.logout).mockImplementation((): void => {
+    vi.mocked(authStore.logout).mockImplementation((): Promise<void> => {
       const event: Event = new Event('beforeunload', { cancelable: true });
       window.dispatchEvent(event);
       expect(event.defaultPrevented).toBe(false);
-      authStore.isLoggingOut = true;
+      return Promise.resolve();
     });
     await new DOMWrapper(document.body).get('[data-testid="confirm-unsaved-changes-button"]').trigger('click');
-    await vi.dynamicImportSettled();
+    await vi.waitFor((): void => expect(authStore.logout).toHaveBeenCalledOnce());
     await flushPromises();
 
     expect(router.currentRoute.value.name).toBe('logout');
