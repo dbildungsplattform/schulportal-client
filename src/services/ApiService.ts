@@ -27,8 +27,13 @@ axiosApiInstance.interceptors.response.use(
   },
 );
 
+let csrfInterceptorId: number | null = null;
+
 export function setCsrfToken(token: string): void {
-  axiosApiInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  if (csrfInterceptorId !== null) {
+    axiosApiInstance.interceptors.request.eject(csrfInterceptorId);
+  }
+  csrfInterceptorId = axiosApiInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     config.headers['X-CSRF-Token'] = token;
     return config;
   });
