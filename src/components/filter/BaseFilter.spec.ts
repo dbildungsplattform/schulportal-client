@@ -8,12 +8,18 @@ type Setup = {
   rolle: RolleResponse;
 };
 
+type Slots = Partial<Record<'prepend-item' | 'selection', string>>;
+
+type AutocompleteSlots = {
+  'prepend-item'?: () => unknown;
+};
+
 enableAutoUnmount(afterEach);
 
-function setup(multiple: boolean): Setup {
+function setup(multiple: boolean, slots?: Slots): Setup {
   document.body.innerHTML = '<div id="app"></div>';
   const rolle: RolleResponse = DoFactory.getRolleResponse();
-  const wrapper: VueWrapper = mount(BaseFilter, {
+  const mountedWrapper: unknown = mount(BaseFilter, {
     attachTo: document.getElementById('app') || '',
     props: {
       id: 'rolle-select',
@@ -27,7 +33,9 @@ function setup(multiple: boolean): Setup {
       modelValue: [],
       search: '',
     },
+    slots,
   });
+  const wrapper: VueWrapper = mountedWrapper as VueWrapper;
   return { wrapper, rolle };
 }
 
@@ -83,5 +91,31 @@ describe('BaseFilter', () => {
     await wrapper.setProps({ filterStyle: false });
     expect(wrapper.classes()).not.toContain('filter-dropdown');
     expect(wrapper.classes()).not.toContain('selected');
+  });
+
+  it('forwards clear and focus events', () => {
+    const { wrapper }: Setup = setup(true);
+    const autocomplete: VueWrapper = wrapper.findComponent({ name: 'v-autocomplete' });
+
+    autocomplete.vm.$emit('clear');
+    expect(wrapper.emitted('clearSelectedItems')).toHaveLength(1);
+
+    autocomplete.vm.$emit('update:focused', true);
+    autocomplete.vm.$emit('update:focused', false);
+    expect(wrapper.emitted('update:focused')).toEqual([[true], [false]]);
+  });
+
+  it('renders the prepend-item and selection slots', async () => {
+    const { wrapper, rolle }: Setup = setup(true, {
+      'prepend-item': 'Prepend content',
+      selection: 'Custom selection',
+    });
+    await wrapper.setProps({ modelValue: [rolle] });
+
+    const autocomplete: VueWrapper = wrapper.findComponent({ name: 'v-autocomplete' });
+    const slots: AutocompleteSlots = autocomplete.vm.$slots;
+    slots['prepend-item']?.();
+    expect(autocomplete.vm.$slots).toHaveProperty('prepend-item');
+    expect(autocomplete.vm.$slots).toHaveProperty('selection');
   });
 });
