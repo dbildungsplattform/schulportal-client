@@ -1,4 +1,5 @@
 /* this is used as a base class for all API based services */
+import { useAuthStore } from '@/stores/AuthStore';
 import axios, {
   AxiosError,
   HttpStatusCode,
