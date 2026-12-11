@@ -12,6 +12,9 @@
   import OrganisationUnassign from '@/components/admin/schulen/OrganisationUnassign.vue';
   import InfoDialog from '@/components/alert/InfoDialog.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import BaseFilter from '@/components/filter/BaseFilter.vue';
+  import BaseFilterInformation from '@/components/filter/BaseFilterInformation.vue';
+  import BaseFilterSelection from '@/components/filter/BaseFilterSelection.vue';
   import KlassenFilter from '@/components/filter/KlassenFilter.vue';
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
@@ -278,8 +281,8 @@
     selectedKlassen.value = newValue;
   }
 
-  function setRolleFilter(newValue: RolleResponse[]): void {
-    searchFilterStore.setRolleFilterForPersonen(newValue);
+  function setRolleFilter(newValue: RolleResponse[] | undefined): void {
+    searchFilterStore.setRolleFilterForPersonen(newValue ?? []);
     applySearchAndFilters();
   }
 
@@ -668,66 +671,38 @@
           md="3"
           class="py-md-0"
         >
-          <v-autocomplete
-            id="rolle-select"
-            ref="rolle-select"
+          <BaseFilter
+            id="rollen-select"
             v-model="selectedRollen"
             v-model:search="searchInputRollen"
-            autocomplete="off"
-            class="filter-dropdown"
-            :class="{
-              selected: selectedRollen.length > 0,
-            }"
-            clearable
-            data-testid="rolle-select"
-            density="compact"
-            hide-details
+            test-id="rollen-select"
+            :filter-style="true"
+            :hide-details="true"
             :items="rollen"
             item-value="id"
             item-title="name"
-            multiple
-            :no-data-text="$t('noDataFound')"
+            :allow-multiple-select="true"
             :placeholder="$t('admin.rolle.rolle')"
-            required="true"
-            return-object
-            variant="outlined"
             @update:model-value="setRolleFilter"
             @update:focused="handleFocusChange"
           >
             <template #prepend-item>
-              <v-list-item>
-                <v-progress-circular
-                  v-if="rolleStore.loading"
-                  indeterminate
-                />
-                <span
-                  v-else
-                  class="filter-header"
-                  >{{
-                    $t(
-                      'admin.rolle.rollenFound',
-                      {
-                        count: rolleStore.totalRollenForPersonAdministration,
-                      },
-                      rolleStore.totalRollenForPersonAdministration,
-                    )
-                  }}</span
-                >
-              </v-list-item>
+              <BaseFilterInformation
+                :is-loading="rolleStore.loading"
+                summary-i18n-key="admin.rolle.rollenFound"
+                :count="rolleStore.totalRollenForPersonAdministration"
+              />
             </template>
             <template #selection="{ internalItem: item, index }">
-              <v-chip v-if="selectedRollen.length < 2">
-                <span>{{ item.title }}</span>
-              </v-chip>
-              <div v-else-if="index === 0">
-                {{
-                  $t('admin.rolle.rollenSelected', {
-                    count: selectedRollen.length,
-                  })
-                }}
-              </div>
+              <BaseFilterSelection
+                :summarize-selection="true"
+                :index="index"
+                :item-title="item.title"
+                :selected-count="selectedRollen.length"
+                summary-i18n-key="admin.rolle.rollenSelected"
+              />
             </template>
-          </v-autocomplete>
+          </BaseFilter>
         </v-col>
         <v-col
           cols="12"

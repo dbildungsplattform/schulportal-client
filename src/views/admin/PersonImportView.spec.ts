@@ -7,7 +7,8 @@ import { ImportDataItemStatus, type ImportResultResponse, type ImportUploadRespo
 import routes from '@/router/routes';
 import { useImportStore, type ImportStore } from '@/stores/ImportStore';
 import { useOrganisationStore, type Organisation, type OrganisationStore } from '@/stores/OrganisationStore';
-import { RollenArt, useRolleStore, type RolleStore } from '@/stores/RolleStore';
+import { RollenArt, useRolleStore, type RolleStore, type RolleWithServiceProvidersResponse } from '@/stores/RolleStore';
+import type { TranslatedObject } from '@/types';
 import { DoFactory } from 'test/DoFactory';
 import PersonImportView from './PersonImportView.vue';
 
@@ -27,21 +28,23 @@ organisationStore.organisationenFilters.set('', {
   filterResult: [schule, DoFactory.getSchule()],
 });
 
-rolleStore.allRollen = [
-  DoFactory.getRolleWithServiceProviders({
-    rollenart: RollenArt.Lehr,
-  }),
-  DoFactory.getRolleWithServiceProviders({
-    rollenart: RollenArt.Lern,
-  }),
-];
-
 async function selectSchule(value: string): Promise<ReturnType<VueWrapper['findComponent']> | undefined> {
   const schuleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = wrapper
     ?.findComponent({ ref: 'schulFilter' })
     .findComponent('[data-testid="person-import-schule-select"]');
   await schuleAutocomplete?.setValue(DoFactory.getSchule({ id: value }));
   return schuleAutocomplete;
+}
+
+function findRolleAutocomplete(): VueWrapper {
+  return wrapper!.findComponent({ name: 'BaseFilter' }).findComponent({ name: 'v-autocomplete' });
+}
+
+function getLernRolle(): TranslatedObject {
+  const rolle: RolleWithServiceProvidersResponse = rolleStore.allRollen.find(
+    (item: RolleWithServiceProvidersResponse): boolean => item.rollenart === RollenArt.Lern,
+  )!;
+  return { value: rolle.id, title: rolle.name };
 }
 
 beforeEach(async () => {
@@ -71,6 +74,14 @@ beforeEach(async () => {
 
   importStore.$reset();
   vi.resetAllMocks();
+  rolleStore.allRollen = [
+    DoFactory.getRolleWithServiceProviders({
+      rollenart: RollenArt.Lehr,
+    }),
+    DoFactory.getRolleWithServiceProviders({
+      rollenart: RollenArt.Lern,
+    }),
+  ];
 });
 
 describe('PersonImportView', () => {
@@ -100,10 +111,8 @@ describe('PersonImportView', () => {
   test('it clears selects', async () => {
     const schuleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = await selectSchule(schule.id);
 
-    const rolleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = wrapper?.findComponent({
-      ref: 'rolle-select',
-    });
-    rolleAutocomplete?.setValue('SuS');
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
+    await rolleAutocomplete.setValue(getLernRolle());
     await nextTick();
 
     schuleAutocomplete?.find('.v-field__clearable').trigger('click');
@@ -488,13 +497,13 @@ describe('PersonImportView', () => {
     const schuleAutocomplete: VueWrapper | undefined = wrapper
       ?.findComponent({ ref: 'schulFilter' })
       .findComponent({ ref: 'person-import-schule-select' });
-    const rolleAutocomplete: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
     const fileInput: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="file-input"] input');
     const mockFile: File = new File([''], 'personen.csv', { type: 'text/csv' });
 
     importStore.importProgress = 100;
     schuleAutocomplete?.setValue('Schule');
-    rolleAutocomplete?.setValue('SuS');
+    await rolleAutocomplete.setValue(getLernRolle());
     Object.defineProperty(fileInput?.element, 'files', {
       value: [mockFile],
     });
@@ -513,9 +522,7 @@ describe('PersonImportView', () => {
     const schuleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = wrapper
       ?.findComponent({ ref: 'schulFilter' })
       .findComponent({ ref: 'person-import-schule-select' });
-    const rolleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = wrapper?.findComponent({
-      ref: 'rolle-select',
-    });
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
     const fileInput: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="file-input"] input');
     const mockFile: File = new File([''], 'personen.csv', { type: 'text/csv' });
 
@@ -523,7 +530,7 @@ describe('PersonImportView', () => {
     importStore.uploadResponse = {} as ImportStore['uploadResponse'];
     importStore.importProgress = 100;
     schuleAutocomplete?.setValue('Schule');
-    rolleAutocomplete?.setValue('SuS');
+    await rolleAutocomplete.setValue(getLernRolle());
     Object.defineProperty(fileInput?.element, 'files', {
       value: [mockFile],
     });
@@ -548,7 +555,7 @@ describe('PersonImportView', () => {
     const totalImportDataItems: number = 1234;
 
     // Find components
-    const rolleAutocomplete: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
     const fileInput: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="file-input"] input');
 
     // Create mock file with specific encoding
@@ -562,7 +569,7 @@ describe('PersonImportView', () => {
 
     // Set form values
     await selectSchule(schule.id);
-    await rolleAutocomplete?.setValue('SuS');
+    await rolleAutocomplete.setValue(getLernRolle());
     Object.defineProperty(fileInput?.element, 'files', {
       value: [mockFile],
     });
@@ -606,11 +613,11 @@ describe('PersonImportView', () => {
   });
 
   test('it clears selected rolle when clearSelectedRolle is called', async () => {
-    const rolleAutocomplete: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
-    rolleAutocomplete?.setValue('SuS');
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
+    await rolleAutocomplete.setValue(getLernRolle());
     await nextTick();
 
-    expect(rolleAutocomplete?.text()).toBe('SuS');
+    expect(rolleAutocomplete.text()).toContain(getLernRolle().title);
 
     const clearButton: Element | null = document.body.querySelector('[data-testid="rolle-select"] i');
     expect(clearButton).not.toBeNull();
