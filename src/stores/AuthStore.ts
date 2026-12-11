@@ -72,6 +72,7 @@ type AuthState = {
   hasEingeschränktAngeboteVerwaltenPermission: boolean;
   hasVidisPermission: boolean;
   isAuthenticated: boolean;
+  isLoggingOut: boolean;
   acr: StepUpLevel;
   timeLimitInfos: PersonTimeLimitInfoResponse[];
 };
@@ -113,6 +114,7 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
       grantedGatedRollenSystemrechte: [],
       hasEingeschränktAngeboteVerwaltenPermission: false,
       isAuthenticated: false,
+      isLoggingOut: false,
       acr: StepUpLevel.NONE,
       timeLimitInfos: [],
       hasVidisPermission: false,

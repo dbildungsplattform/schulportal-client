@@ -36,6 +36,13 @@ npm run format
 npm run coverage
 ```
 
+### Logout and pending API requests
+
+Logout entry points mark `AuthStore.isLoggingOut` before navigating to `/api/auth/logout`.
+While logout is in progress, the API response interceptor still rejects failed requests,
+but does not start login redirects for late HTTP 401 responses. This prevents background
+requests from interrupting the Keycloak logout. A new page load initializes the flag to `false`.
+
 ## AI Agents and MCP
 
 ### Copilot Instructions
@@ -89,11 +96,14 @@ JIRA_PAT=your_personal_access_token_here
 
 ## Start backend locally
 
+Das Backend (`dbildungs-iam-server`) lokal starten, siehe dessen README. Es muss auf Port 9090 laufen, damit `http://localhost:9090/docs-json` erreichbar ist.
+
 ## Locally generate API
 
 1. Java Runtime Environment lokal installieren
-2. `npm run generate-client` ausführen
-3. api.ts wird generiert und beinhaltet alle Controller für die spezifizierten Endpunkte
+2. Backend lokal starten (siehe oben), der Generator liest die Spec live von `http://localhost:9090/docs-json`
+3. `npm run generate-client` ausführen
+4. api.ts wird generiert und beinhaltet alle Controller für die spezifizierten Endpunkte
 
 After regeneration, update consumers and HTTP mocks to match the generated response types.
 Paginated organisation and role lists expose `items` and `total` in the response body,
