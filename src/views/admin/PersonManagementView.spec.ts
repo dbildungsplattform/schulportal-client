@@ -49,6 +49,18 @@ let authStore: AuthStore;
 vi.useFakeTimers();
 enableAutoUnmount(afterEach);
 
+function getRollenAutocomplete(root: VueWrapper): VueWrapper {
+  const rollenAutocomplete: VueWrapper | undefined = root
+    .findAllComponents({ name: 'v-autocomplete' })
+    .find((autocomplete: VueWrapper): boolean => autocomplete.attributes('data-testid') === 'rollen-select');
+
+  if (!rollenAutocomplete) {
+    throw new Error('Rollen autocomplete not found');
+  }
+
+  return rollenAutocomplete;
+}
+
 function mountComponent(): VueWrapper<InstanceType<typeof PersonManagementView>> {
   return mount(PersonManagementView, {
     attachTo: document.getElementById('app') || '',
@@ -527,7 +539,7 @@ describe('PersonManagementView', () => {
 
     expect((schuleInputElement?.element as HTMLInputElement).value).toBe(schule.name);
 
-    const rolleAutocomplete: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rolleAutocomplete: VueWrapper = getRollenAutocomplete(wrapper!);
     const rolle: RolleResponse = DoFactory.getRolleResponse();
     await rolleAutocomplete?.setValue([rolle]);
     await nextTick();
@@ -686,9 +698,7 @@ describe('PersonManagementView', () => {
 
   test('it updates Rollen search correctly', async () => {
     await flushPromises();
-    const rollenAutocomplete: VueWrapper = wrapper!.findComponent({
-      ref: 'rolle-select',
-    });
+    const rollenAutocomplete: VueWrapper = getRollenAutocomplete(wrapper!);
     const getRollenSpy: MockInstance = vi.spyOn(rolleStore, 'getRollenForPersonAdministration');
     getRollenSpy.mockClear();
     rollenAutocomplete.vm.$emit('update:search', 'name');
@@ -719,9 +729,7 @@ describe('PersonManagementView', () => {
         searchFilterStore.selectedRollen = rollen;
       },
     );
-    const rollenAutocomplete: VueWrapper = wrapper!.findComponent({
-      ref: 'rolle-select',
-    });
+    const rollenAutocomplete: VueWrapper = getRollenAutocomplete(wrapper!);
     expect(rollenAutocomplete.props()).toMatchObject({ returnObject: true });
     await rollenAutocomplete.setValue([selectedRolle]);
 
@@ -742,9 +750,7 @@ describe('PersonManagementView', () => {
     wrapper!.unmount();
     wrapper = mountComponent();
     await flushPromises();
-    const restoredAutocomplete: VueWrapper = wrapper.findComponent({
-      ref: 'rolle-select',
-    });
+    const restoredAutocomplete: VueWrapper = getRollenAutocomplete(wrapper);
     expect(restoredAutocomplete.props()).toMatchObject({ modelValue: [selectedRolle] });
     expect(restoredAutocomplete.text()).toContain(selectedRolle.name);
 
@@ -775,9 +781,7 @@ describe('PersonManagementView', () => {
 
   test('it clears the Rollen search on blur', async () => {
     await flushPromises();
-    const rollenAutocomplete: VueWrapper = wrapper!.findComponent({
-      ref: 'rolle-select',
-    });
+    const rollenAutocomplete: VueWrapper = getRollenAutocomplete(wrapper!);
     rollenAutocomplete.vm.$emit('update:search', 'Lehrer');
     await nextTick();
     vi.advanceTimersByTime(500);
@@ -835,7 +839,7 @@ describe('PersonManagementView', () => {
       const getRollenForPersonAdministration: MockInstance = vi
         .spyOn(rolleStore, 'getRollenForPersonAdministration')
         .mockResolvedValue(undefined);
-      const rollenAutocomplete: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+      const rollenAutocomplete: VueWrapper = getRollenAutocomplete(wrapper!);
 
       rollenAutocomplete?.vm.$emit('update:search', 'pilot');
       await nextTick();
