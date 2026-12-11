@@ -4983,6 +4983,82 @@ export type UpdateServiceProviderBodyParamsRollenartenWhitelistEnum = typeof Upd
 /**
  * 
  * @export
+ * @interface UserExternalDataUserinfoResponse
+ */
+export interface UserExternalDataUserinfoResponse {
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'personId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'vorname': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'nachname': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'rollenart'?: UserExternalDataUserinfoResponseRollenartEnum;
+    /**
+     * 
+     * @type {Array<UserExternalDataV2PersonenkontextResponse>}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'personenkontexte': Array<UserExternalDataV2PersonenkontextResponse>;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'dienststellenNummern': Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'emailAdresse'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'oxLoginId'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'sub': string;
+}
+
+export const UserExternalDataUserinfoResponseRollenartEnum = {
+    Lern: 'LERN',
+    Lehr: 'LEHR',
+    Extern: 'EXTERN',
+    Orgadmin: 'ORGADMIN',
+    Leit: 'LEIT',
+    Sysadmin: 'SYSADMIN',
+    Sorgber: 'SORGBER',
+    Schb: 'SCHB',
+    Nlehr: 'NLEHR'
+} as const;
+
+export type UserExternalDataUserinfoResponseRollenartEnum = typeof UserExternalDataUserinfoResponseRollenartEnum[keyof typeof UserExternalDataUserinfoResponseRollenartEnum];
+
+/**
+ * 
+ * @export
  * @interface UserExternalDataV2BodyParams
  */
 export interface UserExternalDataV2BodyParams {
@@ -15217,6 +15293,125 @@ export class StatusApi extends BaseAPI implements StatusApiInterface {
      */
     public statusControllerGetStatus(options?: AxiosRequestConfig) {
         return StatusApiFp(this.configuration).statusControllerGetStatus(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+/**
+ * UserinfoApi - axios parameter creator
+ * @export
+ */
+export const UserinfoApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+         * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        userinfoControllerGetUserinfo: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/userinfo`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * UserinfoApi - functional programming interface
+ * @export
+ */
+export const UserinfoApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = UserinfoApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+         * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async userinfoControllerGetUserinfo(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserExternalDataUserinfoResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userinfoControllerGetUserinfo(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+    }
+};
+
+/**
+ * UserinfoApi - factory interface
+ * @export
+ */
+export const UserinfoApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = UserinfoApiFp(configuration)
+    return {
+        /**
+         * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+         * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        userinfoControllerGetUserinfo(options?: any): AxiosPromise<UserExternalDataUserinfoResponse> {
+            return localVarFp.userinfoControllerGetUserinfo(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * UserinfoApi - interface
+ * @export
+ * @interface UserinfoApi
+ */
+export interface UserinfoApiInterface {
+    /**
+     * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+     * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof UserinfoApiInterface
+     */
+    userinfoControllerGetUserinfo(options?: AxiosRequestConfig): AxiosPromise<UserExternalDataUserinfoResponse>;
+
+}
+
+/**
+ * UserinfoApi - object-oriented interface
+ * @export
+ * @class UserinfoApi
+ * @extends {BaseAPI}
+ */
+export class UserinfoApi extends BaseAPI implements UserinfoApiInterface {
+    /**
+     * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+     * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof UserinfoApi
+     */
+    public userinfoControllerGetUserinfo(options?: AxiosRequestConfig) {
+        return UserinfoApiFp(this.configuration).userinfoControllerGetUserinfo(options).then((request) => request(this.axios, this.basePath));
     }
 }
 
