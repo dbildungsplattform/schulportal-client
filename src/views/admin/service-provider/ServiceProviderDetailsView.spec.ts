@@ -67,7 +67,7 @@ async function openRollenerweiterungenSection(): Promise<void> {
   await nextTick();
 }
 
-function findRollenAutocomplete(component: VueWrapper): VueWrapper {
+function findRollenAutocomplete(component: VueWrapper<InstanceType<typeof ServiceProviderDetailsView>>): VueWrapper {
   return component.findComponent({ name: 'BaseFilter' }).findComponent({ name: 'v-autocomplete' });
 }
 

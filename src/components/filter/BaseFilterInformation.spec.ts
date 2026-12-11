@@ -7,11 +7,7 @@ type Setup = {
 
 enableAutoUnmount(afterEach);
 
-function setup(props: {
-  isLoading?: boolean;
-  summaryI18nKey: string;
-  count?: number;
-}): Setup {
+function setup(props: { isLoading?: boolean; summaryI18nKey: string; count?: number }): Setup {
   document.body.innerHTML = '<div id="app"></div>';
   const mountedWrapper: unknown = mount(BaseFilterInformation, {
     attachTo: document.getElementById('app') || '',

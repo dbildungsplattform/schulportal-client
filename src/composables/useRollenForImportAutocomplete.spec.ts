@@ -1,9 +1,4 @@
-import {
-  RollenArt,
-  useRolleStore,
-  type RolleStore,
-  type RolleWithServiceProvidersResponse,
-} from '@/stores/RolleStore';
+import { RollenArt, useRolleStore, type RolleStore, type RolleWithServiceProvidersResponse } from '@/stores/RolleStore';
 import { DoFactory } from 'test/DoFactory';
 import { flushPromises } from '@vue/test-utils';
 import type { MockInstance } from 'vitest';
