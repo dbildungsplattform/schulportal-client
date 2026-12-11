@@ -67,6 +67,10 @@ async function openRollenerweiterungenSection(): Promise<void> {
   await nextTick();
 }
 
+function findRollenAutocomplete(component: VueWrapper): VueWrapper {
+  return component.findComponent({ name: 'BaseFilter' }).findComponent({ name: 'v-autocomplete' });
+}
+
 beforeEach(async () => {
   setActivePinia(createPinia());
   document.body.innerHTML = `
@@ -290,7 +294,7 @@ describe('ServiceProviderDetailsView', () => {
       .mockResolvedValue();
     await openRollenerweiterungenSection();
 
-    const rollenFilter: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rollenFilter: VueWrapper | undefined = wrapper ? findRollenAutocomplete(wrapper) : undefined;
     const selectedRolle: RolleWithServiceProvidersResponse = DoFactory.getRolleWithServiceProviders({ id: 'rolle-1' });
     rollenFilter?.vm.$emit('update:model-value', [selectedRolle]);
     await flushPromises();
@@ -312,7 +316,7 @@ describe('ServiceProviderDetailsView', () => {
     await openRollenerweiterungenSection();
 
     const schulenFilter: VueWrapper | undefined = wrapper?.findComponent({ name: 'SchulenFilter' });
-    const rollenFilter: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rollenFilter: VueWrapper | undefined = wrapper ? findRollenAutocomplete(wrapper) : undefined;
     const selectedRolle: RolleWithServiceProvidersResponse = DoFactory.getRolleWithServiceProviders({ id: 'rolle-1' });
 
     schulenFilter?.vm.$emit('update:selectedSchulen', [DoFactory.getSchule({ id: 'schule-1' })]);
@@ -349,7 +353,7 @@ describe('ServiceProviderDetailsView', () => {
     wrapper = await mountComponent();
     await openRollenerweiterungenSection();
 
-    const rollenFilter: VueWrapper = wrapper.findComponent({ ref: 'rolle-select' });
+    const rollenFilter: VueWrapper = findRollenAutocomplete(wrapper);
     expect((rollenFilter as unknown as { props: (key: string) => never }).props('items')).toEqual([]);
   });
 
@@ -366,7 +370,7 @@ describe('ServiceProviderDetailsView', () => {
     wrapper = await mountComponent();
     await openRollenerweiterungenSection();
 
-    const rollenFilter: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rollenFilter: VueWrapper | undefined = wrapper ? findRollenAutocomplete(wrapper) : undefined;
     rollenFilter?.vm.$emit('update:model-value', [selectedRolle]);
     await flushPromises();
 
@@ -404,7 +408,7 @@ describe('ServiceProviderDetailsView', () => {
       .spyOn(serviceProviderStore, 'getRollenerweiterungenById')
       .mockResolvedValue();
     getRollenerweiterungenByIdSpy.mockClear();
-    const rollenFilter: VueWrapper = wrapper.findComponent({ ref: 'rolle-select' });
+    const rollenFilter: VueWrapper = findRollenAutocomplete(wrapper);
     const input: DOMWrapper<Element> = rollenFilter.find('input');
     await input.trigger('focus');
     await input.trigger('keydown', { key: 'ArrowDown' });
@@ -452,7 +456,7 @@ describe('ServiceProviderDetailsView', () => {
     await openRollenerweiterungenSection();
 
     const schulenFilter: VueWrapper | undefined = wrapper?.findComponent({ name: 'SchulenFilter' });
-    const rollenFilter: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rollenFilter: VueWrapper | undefined = wrapper ? findRollenAutocomplete(wrapper) : undefined;
     const selectedRolle: RolleWithServiceProvidersResponse = rolleStore.allRollen[0]!;
     schulenFilter?.vm.$emit('update:selectedSchulen', [DoFactory.getSchule({ id: 'schule-1' })]);
     rollenFilter?.vm.$emit('update:model-value', [selectedRolle]);
@@ -487,7 +491,7 @@ describe('ServiceProviderDetailsView', () => {
     const getAllRollenSpy: MockInstance = vi.spyOn(rolleStore, 'getAllRollen').mockResolvedValue();
     await openRollenerweiterungenSection();
 
-    const rollenFilter: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rollenFilter: VueWrapper | undefined = wrapper ? findRollenAutocomplete(wrapper) : undefined;
     rollenFilter?.vm.$emit('update:search', 'Lehrer');
     await nextTick();
 
@@ -510,7 +514,7 @@ describe('ServiceProviderDetailsView', () => {
     const getAllRollenSpy: MockInstance = vi.spyOn(rolleStore, 'getAllRollen').mockResolvedValue();
     await openRollenerweiterungenSection();
 
-    const rollenFilter: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rollenFilter: VueWrapper | undefined = wrapper ? findRollenAutocomplete(wrapper) : undefined;
 
     // Set rolleIds state first
     const selectedRolle: RolleWithServiceProvidersResponse = DoFactory.getRolleWithServiceProviders({ id: 'rolle-1' });
