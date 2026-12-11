@@ -1,5 +1,6 @@
 import axiosApiInstance from '@/services/ApiService';
 import type { AxiosResponse } from 'axios';
+import { getResponseErrorCode } from '@/utils/errorHandlers';
 import { defineStore, type Store, type StoreDefinition } from 'pinia';
 import {
   AuthApiFactory,
@@ -73,12 +74,14 @@ type AuthState = {
   hasVidisPermission: boolean;
   isAuthenticated: boolean;
   isLoggingOut: boolean;
+  logoutErrorCode: string;
   acr: StepUpLevel;
   timeLimitInfos: PersonTimeLimitInfoResponse[];
   csrfToken: string | null;
 };
 
 type AuthActions = {
+  logout: (signal?: AbortSignal) => Promise<void>;
   initializeAuthStatus: () => Promise<void>;
   getCsrfToken: () => Promise<void>;
 };
@@ -88,6 +91,43 @@ type AuthGetters = object;
 export type AuthStore = Store<'authStore', AuthState, AuthGetters, AuthActions>;
 
 const authApi: AuthApiInterface = AuthApiFactory(undefined, '', axiosApiInstance);
+
+async function requestLogoutCsrfToken(signal?: AbortSignal): Promise<string | null> {
+  const response: AxiosResponse<CsrfTokenResponse> = await authApi.authenticationControllerGetLogoutCsrfToken({
+    signal,
+    validateStatus: (status: number): boolean => status === 200 || status === 204,
+  });
+  if (response.status === 204) {
+    return null;
+  }
+
+  const csrfToken: string | undefined = response.data?.csrfToken;
+  if (typeof csrfToken !== 'string' || !csrfToken.trim()) {
+    throw new Error('Logout CSRF token was missing from the response');
+  }
+
+  return csrfToken;
+}
+
+function submitLogoutForm(csrfToken: string | null): void {
+  const form: HTMLFormElement = document.createElement('form');
+  form.method = 'post';
+  form.action = '/api/auth/logout';
+  if (csrfToken) {
+    const csrfInput: HTMLInputElement = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = 'csrfToken';
+    csrfInput.value = csrfToken;
+    form.appendChild(csrfInput);
+  }
+  document.body.appendChild(form);
+
+  try {
+    form.submit();
+  } finally {
+    form.remove();
+  }
+}
 
 export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, AuthActions> = defineStore(
   'authStore',
@@ -116,12 +156,29 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
       hasEingeschränktAngeboteVerwaltenPermission: false,
       isAuthenticated: false,
       isLoggingOut: false,
+      logoutErrorCode: '',
       acr: StepUpLevel.NONE,
       timeLimitInfos: [],
       csrfToken: null,
       hasVidisPermission: false,
     }),
     actions: {
+      async logout(signal?: AbortSignal): Promise<void> {
+        this.isLoggingOut = true;
+        this.logoutErrorCode = '';
+        try {
+          const csrfToken: string | null = await requestLogoutCsrfToken(signal);
+          signal?.throwIfAborted();
+          this.csrfToken = csrfToken;
+          submitLogoutForm(csrfToken);
+        } catch (error: unknown) {
+          if (!signal?.aborted) {
+            this.logoutErrorCode = getResponseErrorCode(error, 'LOGOUT_FAILED');
+            this.isLoggingOut = false;
+          }
+        }
+      },
+
       async initializeAuthStatus() {
         try {
           const { data, status: loginStatus }: { data: UserinfoResponse; status: number } =
@@ -137,6 +194,7 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
             await this.getCsrfToken();
 
             /* extract all system permissions from current user's personenkontexte */
+            this.currentUserPermissions = [];
             const personenkontexte: Array<PersonenkontextRolleFields> | null = this.currentUser.personenkontexte;
             personenkontexte?.forEach((personenkontext: PersonenkontextRolleFields) => {
               personenkontext.rolle.systemrechte.forEach((systemrecht: string) => {
@@ -148,26 +206,44 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
             });
 
             /* set permission aliases for easier global access */
-            this.hasImportPermission = this.currentUserPermissions.includes('IMPORT_DURCHFUEHREN');
-            this.hasKlassenverwaltungPermission = this.currentUserPermissions.includes('KLASSEN_VERWALTEN');
-            this.hasPersonenAnlegenPermission = this.currentUserPermissions.includes('PERSONEN_ANLEGEN');
-            this.hasPersonenLoeschenPermission = this.currentUserPermissions.includes('PERSONEN_SOFORT_LOESCHEN');
-            this.hasPersonenSyncPermission = this.currentUserPermissions.includes('PERSON_SYNCHRONISIEREN');
-            this.hasPersonenverwaltungPermission = this.currentUserPermissions.includes('PERSONEN_VERWALTEN');
-            this.hasRollenverwaltungPermission = this.currentUserPermissions.includes('ROLLEN_VERWALTEN');
-            this.hasSchulverwaltungPermission = this.currentUserPermissions.includes('SCHULEN_VERWALTEN');
-            this.hasSchultraegerverwaltungPermission = this.currentUserPermissions.includes('SCHULTRAEGER_VERWALTEN');
+            this.hasImportPermission = this.currentUserPermissions.includes(RollenSystemRecht.ImportDurchfuehren);
+            this.hasKlassenverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.KlassenVerwalten,
+            );
+            this.hasPersonenAnlegenPermission = this.currentUserPermissions.includes(RollenSystemRecht.PersonenAnlegen);
+            this.hasPersonenLoeschenPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.PersonenSofortLoeschen,
+            );
+            this.hasPersonenSyncPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.PersonSynchronisieren,
+            );
+            this.hasPersonenverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.PersonenVerwalten,
+            );
+            this.hasRollenverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.RollenVerwalten,
+            );
+            this.hasSchulverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.SchulenVerwalten,
+            );
+            this.hasSchultraegerverwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.SchultraegerVerwalten,
+            );
             this.hasBehoerdenverwaltungPermission = this.currentUserPermissions.includes(
               RollenSystemRecht.BehoerdenVerwalten,
             );
-            this.hasPersonenBulkPermission = this.currentUserPermissions.includes('BULK_VERWALTEN');
-            this.hasPortalVerwaltungPermission = this.currentUserPermissions.includes('SCHULPORTAL_VERWALTEN');
-            this.hasHinweiseBearbeitenPermission = this.currentUserPermissions.includes('HINWEISE_BEARBEITEN');
+            this.hasPersonenBulkPermission = this.currentUserPermissions.includes(RollenSystemRecht.BulkVerwalten);
+            this.hasPortalVerwaltungPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.SchulportalVerwalten,
+            );
+            this.hasHinweiseBearbeitenPermission = this.currentUserPermissions.includes(
+              RollenSystemRecht.HinweiseBearbeiten,
+            );
             this.hasLandesbediensteteSuchenUndHinzufügenPermission = this.currentUserPermissions.includes(
-              'LANDESBEDIENSTETE_SUCHEN_UND_HINZUFUEGEN',
+              RollenSystemRecht.LandesbediensteteSuchenUndHinzufuegen,
             );
             this.hasEingeschränktNeueBenutzerErstellenPermission = this.currentUserPermissions.includes(
-              'EINGESCHRAENKT_NEUE_BENUTZER_ERSTELLEN',
+              RollenSystemRecht.EingeschraenktNeueBenutzerErstellen,
             );
             this.hasAngeboteVerwaltenPermission = this.currentUserPermissions.includes(
               RollenSystemRecht.AngeboteVerwalten,
@@ -205,6 +281,7 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
           this.hasLandesbediensteteSuchenUndHinzufügenPermission = false;
           this.hasEingeschränktNeueBenutzerErstellenPermission = false;
           this.hasAngeboteVerwaltenPermission = false;
+          this.hasRollenerweiternPermission = false;
           this.grantedGatedRollenSystemrechte = [];
           this.hasEingeschränktAngeboteVerwaltenPermission = false;
           this.hasVidisPermission = false;

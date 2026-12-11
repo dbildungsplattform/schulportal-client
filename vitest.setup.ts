@@ -18,7 +18,6 @@ const vuetify: ReturnType<typeof createVuetify> = createVuetify({});
 const pinia: TestingPinia = createTestingPinia();
 
 beforeAll(() => {
-  // @ts-expect-error: global has any type
   global.ResizeObserver = class ResizeObserver {
     public observe(): void {
       /* empty */

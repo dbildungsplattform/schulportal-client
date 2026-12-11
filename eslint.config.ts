@@ -101,7 +101,7 @@ export default defineConfig(
         extraFileExtensions: ['.vue'],
         ecmaVersion: 2022,
         sourceType: 'module',
-        project: ['./tsconfig.json', './tsconfig.app.json', './tsconfig.node.json'],
+        project: ['./tsconfig.json', './tsconfig.app.json', './tsconfig.node.json', './tsconfig.test.json'],
       },
     },
     files: ['**/*.vue', '**/*.js', '**/*.jsx', '**/*.cjs', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],

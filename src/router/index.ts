@@ -10,7 +10,10 @@ import {
 import {
   createRouter,
   createWebHistory,
+  START_LOCATION,
+  type NavigationFailure,
   type RouteLocationNormalized,
+  type RouteLocationRaw,
   type Router,
   type RouteRecordRaw,
 } from 'vue-router';
@@ -71,76 +74,112 @@ function handleGoToPreviousPage(): void {
   router.push(previousUrl ?? '/start');
 }
 
-router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormalized) => {
-  const meta: AppRouteMeta | undefined = to.meta as AppRouteMeta | undefined;
+let pendingLogoutNavigation: RouteLocationNormalized | undefined;
+
+function cancelPendingLogout(to: RouteLocationNormalized): void {
+  if (to === pendingLogoutNavigation) {
+    pendingLogoutNavigation = undefined;
+    useAuthStore().isLoggingOut = false;
+  }
+}
+
+router.afterEach(
+  (to: RouteLocationNormalized, from: RouteLocationNormalized, failure: NavigationFailure | void): void => {
+    if (failure) {
+      cancelPendingLogout(to);
+    } else if (to === pendingLogoutNavigation) {
+      pendingLogoutNavigation = undefined;
+    } else if (to.name !== 'logout' && (from.name === 'logout' || pendingLogoutNavigation)) {
+      pendingLogoutNavigation = undefined;
+      useAuthStore().isLoggingOut = false;
+    }
+  },
+);
+
+router.onError((_error: unknown, to: RouteLocationNormalized): void => {
+  cancelPendingLogout(to);
+});
+
+function prepareLogoutNavigation(to: RouteLocationNormalized, from: RouteLocationNormalized): void {
+  if (from.name === 'logout') {
+    return;
+  }
+
   const authStore: AuthStore = useAuthStore();
-  const masterDataStore: MasterDataStore = useMasterDataStore();
-  if (!authStore.isAuthenticated && !masterDataStore.isInitialized()) {
-    await Promise.all([authStore.initializeAuthStatus(), masterDataStore.initialise()]);
+  authStore.logoutErrorCode = '';
+  // Leave guards have accepted the navigation; a direct visit still needs confirmation.
+  if (from !== START_LOCATION) {
+    pendingLogoutNavigation = to;
+    authStore.isLoggingOut = true;
   }
-  if (!masterDataStore.isInitialized()) {
-    await masterDataStore.initialise();
-  }
-  if (!authStore.isAuthenticated) {
-    await authStore.initializeAuthStatus();
-  }
-  if (to.path !== '/profile' && to.path !== '/no-second-factor') {
-    sessionStorage.setItem('previousUrl', to.path);
+}
+
+async function checkNoSecondFactorRoute(authStore: AuthStore): Promise<boolean | RouteLocationRaw> {
+  const personId: string | null | undefined = authStore.currentUser?.personId;
+  if (!personId) {
+    return false;
   }
 
-  if (to.path === '/no-second-factor') {
-    const personId: string | null | undefined = authStore.currentUser?.personId;
-    if (!personId) {
-      return false;
-    }
-    const twoFactorAuthentificationStore: TwoFactorAuthentificationStore = useTwoFactorAuthentificationStore();
-    await twoFactorAuthentificationStore.get2FAState(personId);
-    if (twoFactorAuthentificationStore.errorCode === PrivacyIdeaErrorEnum.PiUnavailableError) {
-      return { path: SERVICE_NOT_AVAILABLE_2FA };
-    }
-    if (twoFactorAuthentificationStore.hasToken) {
-      handleGoToPreviousPage();
-      return false;
-    }
+  const twoFactorAuthentificationStore: TwoFactorAuthentificationStore = useTwoFactorAuthentificationStore();
+  await twoFactorAuthentificationStore.get2FAState(personId);
+  if (twoFactorAuthentificationStore.errorCode === PrivacyIdeaErrorEnum.PiUnavailableError) {
+    return { path: SERVICE_NOT_AVAILABLE_2FA };
   }
 
+  if (twoFactorAuthentificationStore.hasToken) {
+    handleGoToPreviousPage();
+    return false;
+  }
+
+  return true;
+}
+
+function checkRouteAccess(
+  to: RouteLocationNormalized,
+  meta: AppRouteMeta,
+  authStore: AuthStore,
+): boolean | RouteLocationRaw {
   // Redirect authenticated users trying to access the login page to the start page
   if (to.path === '/' && authStore.isAuthenticated) {
     return { path: '/start' };
   }
 
-  if (meta?.requiresAuth && !authStore.isAuthenticated) {
+  if (meta.requiresAuth && !authStore.isAuthenticated) {
     window.location.href = `/api/auth/login?redirectUrl=${to.fullPath}`;
     return false;
   }
 
   // Redirect if orga query is missing on routes that require it
-  if (meta?.requiresOrga && (!to.query['orga'] || typeof to.query['orga'] !== 'string')) {
-    return meta?.missingOrgaRedirect ?? { name: 'angebot-management-schulspezifisch' };
+  if (meta.requiresOrga && (!to.query['orga'] || typeof to.query['orga'] !== 'string')) {
+    return meta.missingOrgaRedirect ?? { name: 'angebot-management-schulspezifisch' };
   }
 
-  if (meta?.requiredStepUpLevel === StepUpLevel.GOLD && authStore.acr !== StepUpLevel.GOLD) {
-    const personId: string | null | undefined = authStore.currentUser?.personId;
-    if (!personId) {
-      return false;
-    }
-    const twoFactorAuthentificationStore: TwoFactorAuthentificationStore = useTwoFactorAuthentificationStore();
-    await twoFactorAuthentificationStore.get2FAState(personId);
-    if (twoFactorAuthentificationStore.errorCode === PrivacyIdeaErrorEnum.PiUnavailableError) {
-      router.push(SERVICE_NOT_AVAILABLE_2FA);
-      return false;
-    }
+  return true;
+}
 
-    if (!twoFactorAuthentificationStore.hasToken) {
-      router.push(`/no-second-factor`);
-      return false;
-    }
-
-    window.location.href = `/api/auth/login?redirectUrl=${to.fullPath}&requiredStepUpLevel=${StepUpLevel.GOLD}`;
-    return false;
+async function redirectForGoldStepUp(to: RouteLocationNormalized, authStore: AuthStore): Promise<void> {
+  const personId: string | null | undefined = authStore.currentUser?.personId;
+  if (!personId) {
+    return;
   }
 
-  if (meta?.requiresPermission) {
+  const twoFactorAuthentificationStore: TwoFactorAuthentificationStore = useTwoFactorAuthentificationStore();
+  await twoFactorAuthentificationStore.get2FAState(personId);
+  if (twoFactorAuthentificationStore.errorCode === PrivacyIdeaErrorEnum.PiUnavailableError) {
+    router.push(SERVICE_NOT_AVAILABLE_2FA);
+    return;
+  }
+
+  if (!twoFactorAuthentificationStore.hasToken) {
+    router.push(`/no-second-factor`);
+    return;
+  }
+
+  window.location.href = `/api/auth/login?redirectUrl=${to.fullPath}&requiredStepUpLevel=${StepUpLevel.GOLD}`;
+}
+
+function checkRoutePermissions(meta: AppRouteMeta, authStore: AuthStore): true | RouteLocationRaw {
+  if (meta.requiresPermission) {
     const requiredPermissions: Permission[] = Array.isArray(meta.requiresPermission)
       ? meta.requiresPermission
       : [meta.requiresPermission];
@@ -188,11 +227,11 @@ router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormal
     // 'eingeschränktangebotsverwaltung' should have access
     // default = user needs all of the permissions (AND)
     const hasPermission: boolean =
-      meta?.permissionMode === 'any'
+      meta.permissionMode === 'any'
         ? requiredPermissions.some(checkPermission)
         : requiredPermissions.every(checkPermission);
 
-    if (typeof meta?.requiresFeatureFlag === 'string') {
+    if (typeof meta.requiresFeatureFlag === 'string') {
       const configStore: ConfigStore = useConfigStore();
       const flag: keyof FeatureFlagResponse = meta.requiresFeatureFlag;
       if (!configStore.configData?.[flag]) {
@@ -208,6 +247,50 @@ router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormal
   }
 
   return true;
-});
+}
+
+router.beforeEach(
+  async (to: RouteLocationNormalized, from: RouteLocationNormalized): Promise<boolean | RouteLocationRaw> => {
+    if (to.name === 'logout') {
+      prepareLogoutNavigation(to, from);
+      return true;
+    }
+
+    const meta: AppRouteMeta = to.meta as AppRouteMeta;
+    const authStore: AuthStore = useAuthStore();
+    const masterDataStore: MasterDataStore = useMasterDataStore();
+    if (!authStore.isAuthenticated && !masterDataStore.isInitialized()) {
+      await Promise.all([authStore.initializeAuthStatus(), masterDataStore.initialise()]);
+    }
+    if (!masterDataStore.isInitialized()) {
+      await masterDataStore.initialise();
+    }
+    if (!authStore.isAuthenticated) {
+      await authStore.initializeAuthStatus();
+    }
+    if (to.path !== '/profile' && to.path !== '/no-second-factor') {
+      sessionStorage.setItem('previousUrl', to.path);
+    }
+
+    if (to.path === '/no-second-factor') {
+      const decision: boolean | RouteLocationRaw = await checkNoSecondFactorRoute(authStore);
+      if (decision !== true) {
+        return decision;
+      }
+    }
+
+    const access: boolean | RouteLocationRaw = checkRouteAccess(to, meta, authStore);
+    if (access !== true) {
+      return access;
+    }
+    if (meta.requiredStepUpLevel === StepUpLevel.GOLD && authStore.acr !== StepUpLevel.GOLD) {
+      await redirectForGoldStepUp(to, authStore);
+
+      return false;
+    }
+
+    return checkRoutePermissions(meta, authStore);
+  },
+);
 
 export default router;
