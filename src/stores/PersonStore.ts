@@ -72,6 +72,7 @@ type PersonState = {
   allUebersichten: Map<string, PersonWithZuordnungen>;
   currentPerson: Personendatensatz | null;
   allLandesbedienstetePersonen: PersonLandesbediensteterSearchResponse[] | null;
+  landesbediensteterToAssign: PersonLandesbediensteterSearchResponse | null;
   errorCode: string;
   loading: boolean;
   newDevicePassword: string | null;
@@ -103,6 +104,7 @@ export type LandesbediensteterFilter = {
 type PersonGetters = object;
 type PersonActions = {
   resetState: () => void;
+  setLandesbediensteterToAssign: (person: PersonLandesbediensteterSearchResponse | null) => void;
   getAllPersons: (filter: PersonFilter) => Promise<void>;
   getPersonById: (personId: string) => Promise<void>;
   resetPassword: (personId: string) => Promise<void>;
@@ -130,6 +132,7 @@ export const usePersonStore: StoreDefinition<'personStore', PersonState, PersonG
         allUebersichten: new Map<string, PersonWithZuordnungen>(),
         currentPerson: null,
         allLandesbedienstetePersonen: [],
+        landesbediensteterToAssign: null,
         errorCode: '',
         loading: false,
         newDevicePassword: null,
@@ -142,6 +145,9 @@ export const usePersonStore: StoreDefinition<'personStore', PersonState, PersonG
     actions: {
       resetState() {
         this.$reset();
+      },
+      setLandesbediensteterToAssign(person: PersonLandesbediensteterSearchResponse | null): void {
+        this.landesbediensteterToAssign = person;
       },
       async getAllPersons(filter: PersonFilter) {
         this.loading = true;

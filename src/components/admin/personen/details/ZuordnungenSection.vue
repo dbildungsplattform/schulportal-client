@@ -34,7 +34,7 @@
   } from '@/stores/OrganisationStore';
   import { usePersonStore, type PersonStore } from '@/stores/PersonStore';
   import { OperationContext, usePersonenkontextStore, type PersonenkontextStore } from '@/stores/PersonenkontextStore';
-  import { RollenMerkmal } from '@/stores/RolleStore';
+  import { RollenMerkmal, RollenSystemRecht } from '@/stores/RolleStore';
   import type { Zuordnung } from '@/stores/types/Zuordnung';
   import type { TranslatedObject } from '@/types';
   import { getNextSchuljahresende } from '@/utils/date';
@@ -317,6 +317,8 @@
               :person-id="props.personId"
               :rollenart-for-person="existingRollenArt"
               :operation-context="OperationContext.PERSON_BEARBEITEN"
+              :organisation-search-permission="RollenSystemRecht.PersonenVerwalten"
+              :existing-zuordnungen="personStore.personenuebersicht?.zuordnungen"
               :allow-multiple-rollen="false"
               :show-headline="false"
               :rollen="filteredRollen"

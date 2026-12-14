@@ -357,7 +357,9 @@
   }
 
   async function navigateToPersonCreationForm(): Promise<void> {
+    const [person]: PersonLandesbediensteterSearchResponse[] = personStore.allLandesbedienstetePersonen ?? [];
     personStore.errorCode = '';
+    personStore.setLandesbediensteterToAssign(person ?? null);
     formContext.resetForm();
     await router.push({ name: 'add-person-to-own-schule' });
   }

@@ -861,7 +861,7 @@ describe('PersonDetailsView', () => {
     expect(personenkontextStore.errorCode).toBe('');
   });
 
-  describe('adding a Zuordnung', () => {
+  describe('adding a regular Zuordnung', () => {
     type RejectedSaveSetup = Pick<PersonDetailsSetup, 'wrapper' | 'personenkontextStore' | 'router'> & {
       school: Organisation;
       role: TranslatedRolleWithAttrs;

@@ -38,7 +38,7 @@ const routes: readonly RouteRecordRaw[] = [
   {
     path: '/admin/personen/new',
     name: 'create-person',
-    component: () => import('../views/admin/PersonCreationView.vue'),
+    component: () => import('../views/admin/FullPersonCreationView.vue'),
     meta: {
       layout: 'AdminLayout',
       requiresAuth: true,
@@ -70,25 +70,23 @@ const routes: readonly RouteRecordRaw[] = [
   {
     path: '/admin/limited/personen/add',
     name: 'add-person-to-own-schule',
-    component: () => import('../views/admin/PersonCreationView.vue'),
+    component: () => import('../views/admin/AssignLandesbediensteterView.vue'),
     meta: {
       layout: 'AdminLayout',
       requiresAuth: true,
       requiredStepUpLevel: StepUpLevel.GOLD,
       requiresPermission: ['personenverwaltung', 'landesbedienstetesuchenundhinzufügen'],
-      createType: 'add-person-to-own-schule',
     },
   },
   {
     path: '/admin/limited/personen/new',
     name: 'create-person-limited',
-    component: () => import('../views/admin/PersonCreationView.vue'),
+    component: () => import('../views/admin/LimitedPersonCreationView.vue'),
     meta: {
       layout: 'AdminLayout',
       requiresAuth: true,
       requiredStepUpLevel: StepUpLevel.GOLD,
       requiresPermission: ['personenverwaltung', 'limitedpersonenanlegen'],
-      createType: 'limited',
     },
   },
   {

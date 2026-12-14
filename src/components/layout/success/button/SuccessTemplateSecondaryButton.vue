@@ -2,6 +2,11 @@
   import { type VNode } from 'vue';
   import BaseButton from './SuccessTemplateBaseButton.vue';
 
+  type Props = {
+    testId?: string;
+  };
+  const props: Props = defineProps<Props>();
+
   type Emits = {
     (event: 'click'): void;
   };
@@ -13,7 +18,7 @@
 <template>
   <BaseButton
     appearance="secondary"
-    test-id="success-template-secondary-button"
+    :test-id="props.testId ?? 'success-template-secondary-button'"
     @click="emit('click')"
   >
     <slot />
