@@ -6,7 +6,7 @@
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
   import { OrganisationsTyp, type Organisation } from '@/stores/OrganisationStore';
-  import { KlassenOption, type OperationContext, RolleDialogMode } from '@/stores/PersonenkontextStore';
+  import { KlassenOption, RolleDialogMode, type OperationContext } from '@/stores/PersonenkontextStore';
   import {
     RollenArt,
     RollenForPersonenkontextCreationQuery,

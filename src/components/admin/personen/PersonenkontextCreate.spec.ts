@@ -6,11 +6,11 @@ import { useRolleStore, type RolleStore, type TranslatedRolleWithAttrs } from '@
 import { PersonenUebersicht } from '@/stores/types/PersonenUebersicht';
 import { enableAutoUnmount, flushPromises, mount, VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
+import { BaseFieldProps } from 'vee-validate';
 import { expect, test, type MockInstance } from 'vitest';
 import { nextTick, type Component } from 'vue';
 import type { BefristungProps } from './BefristungInput.vue';
 import PersonenkontextCreate from './PersonenkontextCreate.vue';
-import { BaseFieldProps } from 'vee-validate';
 
 interface MountComponentProps {
   rollen: TranslatedRolleWithAttrs[];

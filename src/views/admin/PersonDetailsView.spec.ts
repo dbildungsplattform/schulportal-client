@@ -1,8 +1,8 @@
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount, VueWrapper } from '@vue/test-utils';
 import { expect, test, type MockInstance } from 'vitest';
 import { nextTick } from 'vue';
-import { VDialog } from 'vuetify/components';
 import { createRouter, createWebHistory, RouterView, type Router } from 'vue-router';
+import { VDialog } from 'vuetify/components';
 
 import { EmailAddressStatus, ServiceProviderSystem, type OrganisationResponse } from '@/api-client/generated';
 import routes from '@/router/routes';
