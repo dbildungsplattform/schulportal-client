@@ -7,7 +7,7 @@ import { DoFactory } from 'test/DoFactory';
 import type { MockInstance } from 'vitest';
 import { createApp, h, type App, type VNode } from 'vue';
 import { createMemoryHistory, createRouter, routerKey, type Router } from 'vue-router';
-import { usePersonCreation, type PersonCreationActions } from './usePersonCreation';
+import { PersonCreationFormRoute, usePersonCreation, type PersonCreationActions } from './usePersonCreation';
 
 type Scenario = {
   actions: PersonCreationActions;
@@ -16,7 +16,7 @@ type Scenario = {
 };
 type ReloadScenario = Scenario & { reload: MockInstance<Router['go']> };
 
-async function createScenario(formRoute: string = 'create-person'): Promise<Scenario> {
+async function createScenario(formRoute: PersonCreationFormRoute = 'create-person'): Promise<Scenario> {
   const destination: { render: () => VNode } = { render: (): VNode => h('div') };
   const router: Router = createRouter({
     history: createMemoryHistory(),
