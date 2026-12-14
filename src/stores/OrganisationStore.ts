@@ -8,7 +8,6 @@ import {
   OrganisationsbeziehungsTyp,
   OrganisationsTyp,
   type CreateOrganisationBodyParams,
-  type OrganisationByNameBodyParams,
   type OrganisationControllerFindOrganizations200Response,
   type OrganisationenApiInterface,
   type OrganisationResponse,
@@ -210,12 +209,7 @@ type OrganisationActions = {
     selectedOrganisations: Organisation[],
   ) => Promise<void>;
   resetOrganisationRelationshipBatch: () => void;
-  updateSchuleById: (params: {
-    organisationId: string;
-    schultraegerform: string;
-    name: string;
-    emailAdress: string;
-  }) => Promise<void>;
+  updateSchuleById: (params: { organisationId: string; name: string; emailAdress: string }) => Promise<void>;
 };
 
 export { OrganisationsbeziehungsTyp, OrganisationsTyp } from '../api-client/generated/api';
@@ -603,27 +597,14 @@ export const useOrganisationStore: StoreDefinition<
       this.errorCode = '';
       this.loading = true;
       try {
-        /* prepare body params */
-        const organisationByNameBodyParams: OrganisationByNameBodyParams = {
-          name: name,
-          version: 1,
-        };
-        if (type === OrganisationsTyp.Klasse) {
-          if (!this.currentKlasse?.version) {
-            throw new Error('Organisation version not found');
-          }
-          organisationByNameBodyParams.version = this.currentKlasse.version;
-        } else if (type === OrganisationsTyp.Traeger) {
-          if (!this.currentOrganisation?.version) {
-            throw new Error('Organisation version not found');
-          }
-          organisationByNameBodyParams.version = this.currentOrganisation.version;
+        const version: number | undefined =
+          type === OrganisationsTyp.Klasse ? this.currentKlasse?.version : this.currentOrganisation?.version;
+        if (version === undefined) {
+          throw new Error('Organisation version not found');
         }
-
-        /* actual request */
-        const { data }: { data: Organisation } = await organisationApi.organisationControllerUpdateOrganisationName(
+        const { data }: { data: Organisation } = await organisationApi.organisationControllerUpdateOrganisation(
           organisationId,
-          organisationByNameBodyParams,
+          { name, version },
         );
 
         this.updatedOrganisation = data;
@@ -671,22 +652,20 @@ export const useOrganisationStore: StoreDefinition<
       }
     },
 
-    async updateSchuleById(params: {
-      organisationId: string;
-      schultraegerform: string;
-      name: string;
-      emailAdress: string;
-    }): Promise<void> {
+    async updateSchuleById(params: { organisationId: string; name: string; emailAdress: string }): Promise<void> {
       this.errorCode = '';
       this.loading = true;
       try {
+        const schule: CurrentSchulDetails | null | undefined = this.currentSchule;
+        if (schule?.version === undefined || schule.id !== params.organisationId) {
+          throw new Error('School version not found');
+        }
         const { data }: { data: Organisation } = await organisationApi.organisationControllerUpdateOrganisation(
           params.organisationId,
           {
-            administriertVon: params.schultraegerform,
-            name: params.name,
-            emailAdress: params.emailAdress,
-            typ: OrganisationsTyp.Schule,
+            name: params.name !== schule.name ? params.name : undefined,
+            emailAdress: params.emailAdress !== schule.emailAdress ? params.emailAdress : undefined,
+            version: schule.version,
           },
         );
 
