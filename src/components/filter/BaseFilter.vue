@@ -74,7 +74,7 @@
     :required="props.required"
     variant="outlined"
     :hide-details="props.hideDetails"
-    @clear="emits('clearSelectedItems')"
+    @click:clear="emits('clearSelectedItems')"
     @update:focused="emits('update:focused', $event)"
     @update:model-value="handleSelectionChanged"
   >

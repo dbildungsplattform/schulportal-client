@@ -97,7 +97,7 @@ describe('BaseFilter', () => {
     const { wrapper }: Setup = setup(true);
     const autocomplete: VueWrapper = wrapper.findComponent({ name: 'v-autocomplete' });
 
-    autocomplete.vm.$emit('clear');
+    autocomplete.vm.$emit('click:clear');
     expect(wrapper.emitted('clearSelectedItems')).toHaveLength(1);
 
     autocomplete.vm.$emit('update:focused', true);
