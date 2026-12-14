@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { LockUserBodyParams, ServiceProviderSystem } from '@/api-client/generated';
+  import { LockUserBodyParams, PersonLockOccasion, ServiceProviderSystem } from '@/api-client/generated';
   import SpshTooltip from '@/components/admin/SpshTooltip.vue';
   import PasswordReset from '@/components/admin/personen/PasswordReset.vue';
   import PersonDelete from '@/components/admin/personen/PersonDelete.vue';
@@ -29,7 +29,8 @@
   import type { Person } from '@/stores/types/Person';
   import type { PersonenUebersicht } from '@/stores/types/PersonenUebersicht';
   import type { Zuordnung } from '@/stores/types/Zuordnung';
-  import { LockKeys, PersonLockOccasion, type UserLock } from '@/utils/lock';
+  import { formatDateDigitsToGermanDate } from '@/utils/date';
+  import { formatLockedUntil, type UserLock } from '@/utils/lock';
   import { DIN_91379A, NO_LEADING_TRAILING_SPACES } from '@/utils/validation';
   import { toTypedSchema } from '@vee-validate/yup';
   import { useForm, type BaseFieldProps, type TypedSchema } from 'vee-validate';
@@ -102,7 +103,7 @@
 
   const isManuallyLocked: ComputedRef<boolean> = computed<boolean>(() => {
     return personStore.currentPerson!.person.userLock.some(
-      (lock: UserLock) => lock.lock_occasion === PersonLockOccasion.MANUELL_GESPERRT,
+      (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.ManuellGesperrt,
     );
   });
 
@@ -176,15 +177,13 @@
     }
 
     // Find the manualLock entry if it exists
-    const specifiedLock: UserLock | undefined = userLock.find(
-      (lock: UserLock) => lock[LockKeys.LockOccasion] === lockOccasion,
-    );
+    const specifiedLock: UserLock | undefined = userLock.find((lock: UserLock) => lock.lockOccasion === lockOccasion);
 
     return specifiedLock;
   }
 
   const getKopersUserLock: ComputedRef<{ text: string }[]> = computed(() => {
-    const kopersUserLock: UserLock | undefined = getSpecifiedUserLock(PersonLockOccasion.KOPERS_GESPERRT);
+    const kopersUserLock: UserLock | undefined = getSpecifiedUserLock(PersonLockOccasion.KopersGesperrt);
     if (!kopersUserLock) {
       return [];
     }
@@ -196,42 +195,31 @@
   });
 
   const getManualUserLock: ComputedRef<{ key: string; attribute: string }[]> = computed(() => {
-    const manualLock: UserLock | undefined = getSpecifiedUserLock(PersonLockOccasion.MANUELL_GESPERRT);
+    const manualLock: UserLock | undefined = getSpecifiedUserLock(PersonLockOccasion.ManuellGesperrt);
     if (!manualLock) {
       return [];
     }
-    return Object.entries(manualLock)
-      .filter(([key]: [string, string]) => (key as LockKeys) !== LockKeys.LockOccasion)
-      .map(([key, attribute]: [string, string]) => {
-        switch (key as LockKeys) {
-          case LockKeys.LockedBy:
-            return {
-              key: t('person.lockedBy'),
-              attribute: organisationStore.lockingOrganisation
-                ? getOrganisationDisplayName(organisationStore.lockingOrganisation)
-                : t('admin.organisation.unknownOrganisation'),
-            };
-
-          case LockKeys.CreatedAt:
-            return {
-              key: t('person.lockedSince'),
-              attribute,
-            };
-
-          case LockKeys.LockedUntil:
-            return {
-              key: t('person.lockedUntil'),
-              attribute,
-            };
-
-          default:
-            return {
-              key,
-              attribute,
-            };
-        }
-      })
-      .filter(Boolean); // Remove undefined entries
+    const lockInfo: { key: string; attribute: string }[] = [
+      {
+        key: t('person.lockedBy'),
+        attribute: organisationStore.lockingOrganisation
+          ? getOrganisationDisplayName(organisationStore.lockingOrganisation)
+          : t('admin.organisation.unknownOrganisation'),
+      },
+    ];
+    if (manualLock.createdAt) {
+      lockInfo.push({
+        key: t('person.lockedSince'),
+        attribute: formatDateDigitsToGermanDate(manualLock.createdAt),
+      });
+    }
+    if (manualLock.lockedUntil) {
+      lockInfo.push({
+        key: t('person.lockedUntil'),
+        attribute: formatLockedUntil(manualLock.lockedUntil),
+      });
+    }
+    return lockInfo;
   });
 
   watch(
@@ -241,10 +229,10 @@
         return;
       }
       const manualLock: UserLock | undefined = person.userLock.find(
-        (lock: UserLock) => lock.lock_occasion === PersonLockOccasion.MANUELL_GESPERRT,
+        (lock: UserLock) => lock.lockOccasion === PersonLockOccasion.ManuellGesperrt,
       );
-      if (manualLock) {
-        await organisationStore.getLockingOrganisationById(manualLock.locked_by);
+      if (manualLock?.lockedBy) {
+        await organisationStore.getLockingOrganisationById(manualLock.lockedBy);
       }
     },
   );

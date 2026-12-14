@@ -99,11 +99,7 @@
         OrganisationsTyp.Behoerde,
       );
     } else {
-      await organisationStore.createBehoerde(
-        values.selectedZustaendigkeitsbereich,
-        values.selectedZustaendigkeitsbereich,
-        values.selectedBehoerdenname,
-      );
+      await organisationStore.createBehoerde(values.selectedZustaendigkeitsbereich, values.selectedBehoerdenname);
     }
     if (!organisationStore.errorCode) {
       isDirty.value = false;

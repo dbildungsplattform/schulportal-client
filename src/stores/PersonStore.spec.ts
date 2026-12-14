@@ -5,19 +5,19 @@ import {
   type LockUserBodyParams,
   type PersonControllerFindPersons200Response,
   type PersonLandesbediensteterSearchResponse,
+  PersonLockOccasion,
   type PersonLockResponse,
   type PersonMetadataBodyParams,
   type PersonendatensatzResponse,
+  type UserLockParams,
 } from '@/api-client/generated';
 import axiosApiInstance from '@/services/ApiService';
-import { PersonLockOccasion } from '@/utils/lock';
 import MockAdapter from 'axios-mock-adapter';
 import { createPinia, setActivePinia } from 'pinia';
 import { DoFactory } from 'test/DoFactory';
 import type { Organisation } from './OrganisationStore';
 import { SortField, usePersonStore, type PersonFilter, type PersonStore, type Personendatensatz } from './PersonStore';
 import { SortOrder } from '@/utils/sorting';
-import type { Person } from './types/Person';
 import { PersonenUebersicht } from './types/PersonenUebersicht';
 import type { PersonWithZuordnungen } from './types/PersonWithZuordnungen';
 import { Zuordnung } from './types/Zuordnung';
@@ -36,23 +36,6 @@ function getUserLockBodyParams(lock: boolean): LockUserBodyParams {
     lock: lock,
     locked_by: 'Alfred Admin',
     locked_until: undefined,
-  };
-}
-
-function getMockPersonendatensatz(): Personendatensatz {
-  const person: Person = DoFactory.getPerson();
-  person.userLock = [
-    DoFactory.getUserLockEntry({
-      personId: person.id,
-      lock_occasion: PersonLockOccasion.MANUELL_GESPERRT,
-    }),
-    DoFactory.getUserLockEntry({
-      personId: person.id,
-      lock_occasion: PersonLockOccasion.KOPERS_GESPERRT,
-    }),
-  ];
-  return {
-    person,
   };
 }
 
@@ -227,7 +210,7 @@ describe('PersonStore', () => {
         limit: 30,
         organisationIDs: [DoFactory.getSchule().id],
         rolleIDs: [DoFactory.getRolleResponse().id],
-        sperrgruende: [PersonLockOccasion.MANUELL_GESPERRT, PersonLockOccasion.KOPERS_GESPERRT],
+        sperrgruende: [PersonLockOccasion.ManuellGesperrt, PersonLockOccasion.KopersGesperrt],
         searchFilter: 'search',
         sortOrder: SortOrder.Desc,
         sortField: SortField.Vorname,
@@ -260,14 +243,14 @@ describe('PersonStore', () => {
       } satisfies PersonControllerFindPersons200Response);
 
       await personStore.getAllPersons({
-        sperrgruende: [PersonLockOccasion.MANUELL_GESPERRT, PersonLockOccasion.KOPERS_GESPERRT],
+        sperrgruende: [PersonLockOccasion.ManuellGesperrt, PersonLockOccasion.KopersGesperrt],
       });
 
       const requestUrl: URL = new URL(mockadapter.history.get[0]!.url!, 'http://localhost');
       expect(requestUrl.searchParams.has('organisationIDs')).toBe(false);
       expect(requestUrl.searchParams.getAll('sperrgruende')).toEqual([
-        PersonLockOccasion.MANUELL_GESPERRT,
-        PersonLockOccasion.KOPERS_GESPERRT,
+        PersonLockOccasion.ManuellGesperrt,
+        PersonLockOccasion.KopersGesperrt,
       ]);
       expect(personStore.errorCode).toBe('');
       expect(personStore.loading).toBe(false);
@@ -346,48 +329,31 @@ describe('PersonStore', () => {
   describe('getPersonById', () => {
     it('should load Person and update state', async () => {
       const { personStore, mockadapter }: ReturnType<typeof setup> = setup();
-      const dateOptions: Intl.DateTimeFormatOptions = {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      };
-      const mockPerson: Personendatensatz = getMockPersonendatensatz();
-      const mockResponse: PersonendatensatzResponse = DoFactory.getPersonendatensatzResponse(mockPerson.person);
+      const manualLock: UserLockParams = DoFactory.getUserLockParams({
+        lock_occasion: PersonLockOccasion.ManuellGesperrt,
+      });
+      const kopersLock: UserLockParams = DoFactory.getUserLockParams({
+        lock_occasion: PersonLockOccasion.KopersGesperrt,
+      });
+      const mockResponse: PersonendatensatzResponse = DoFactory.getPersonendatensatzResponse({
+        userLock: [manualLock, kopersLock],
+      });
 
       mockadapter.onGet('/api/personen/1234').replyOnce(200, mockResponse);
       const getPersonByIdPromise: Promise<void> = personStore.getPersonById('1234');
       expect(personStore.loading).toBe(true);
       await getPersonByIdPromise;
-      (
-        mockPerson.person.userLock as Array<{
-          lock_occasion: string;
-          locked_by: string;
-          locked_until: string;
-          created_at: string;
-        }>
-      ).forEach((lock) => {
-        const lockDate = new Date(lock.locked_until);
-        // Adjust date for MESZ (German summer time) if necessary
-        if (lockDate.getTimezoneOffset() >= -120) {
-          lockDate.setDate(lockDate.getDate() - 1);
-        }
-        const createdAt = new Date(lock.created_at);
-        lock.locked_until = lockDate.toLocaleDateString('de-DE', dateOptions);
-        lock.created_at = createdAt.toLocaleDateString('de-DE', dateOptions);
-      });
-      expect(personStore.currentPerson?.person.userLock).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            lock_occasion: PersonLockOccasion.MANUELL_GESPERRT,
-            locked_by: mockPerson.person.userLock?.[0]?.locked_by,
-            locked_until: mockPerson.person.userLock?.[0]?.locked_until,
-            created_at: mockPerson.person.userLock?.[0]?.created_at,
-          }),
-          expect.objectContaining({
-            lock_occasion: PersonLockOccasion.KOPERS_GESPERRT,
-          }),
-        ]),
-      );
+      expect(personStore.currentPerson?.person.userLock).toEqual([
+        expect.objectContaining({
+          lockOccasion: PersonLockOccasion.ManuellGesperrt,
+          lockedBy: manualLock.locked_by,
+          lockedUntil: new Date(manualLock.locked_until!),
+          createdAt: new Date(manualLock.created_at!),
+        }),
+        expect.objectContaining({
+          lockOccasion: PersonLockOccasion.KopersGesperrt,
+        }),
+      ]);
       expect(personStore.loading).toBe(false);
     });
 
@@ -694,6 +660,7 @@ describe('PersonStore', () => {
 
       const mockResponse: PersonendatensatzResponse = DoFactory.getPersonendatensatzResponse({
         ...mockCurrentPerson.person,
+        userLock: [],
         id: personId,
         name: {
           familienname,

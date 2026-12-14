@@ -1,37 +1,76 @@
 import { type Organisation } from '@/stores/OrganisationStore';
 import { type Personendatensatz } from '@/stores/PersonStore';
 import type { Person } from '@/stores/types/Person';
-import { PersonLockOccasion, type UserLock } from '@/utils/lock';
-import PersonDetailsView from '@/views/admin/PersonDetailsView.vue';
-import { mount, VueWrapper } from '@vue/test-utils';
+import { formatDateToISO } from '@/utils/date';
+import { formatLockedUntil, type UserLock } from '@/utils/lock';
+import { enableAutoUnmount, mount, VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
 import { expect, test, type Mock } from 'vitest';
-import { nextTick, type Component } from 'vue';
+import { nextTick, type Component, type ComponentInstance } from 'vue';
 import PersonLock from './PersonLock.vue';
 
-let wrapper: VueWrapper | null = null;
+enableAutoUnmount(afterEach);
 
 const parentOrganisationen: Array<Organisation> = [DoFactory.getSchule(), DoFactory.getSchule()];
 
-function getPersonendatensatz(locked: boolean): Personendatensatz {
-  const lock: UserLock = {
-    personId: '123',
-    locked_by: 'Amanda Admin',
-    locked_until: Date.now().toString(),
-    lock_occasion: PersonLockOccasion.MANUELL_GESPERRT,
-    created_at: Date.now().toString(),
-  };
+type FormatOrganisationName = (organisation: Organisation) => string;
+type OnLockUser = (lockingOrgId: string, date: string | undefined, isExistingLockToBeEdited: boolean) => void;
+
+type SetupOptions = {
+  locked: boolean;
+  intersectingOrganisations: Array<Organisation>;
+  errorCode?: string;
+  manualLock?: UserLock;
+};
+
+type SetupResult = {
+  wrapper: VueWrapper<ComponentInstance<typeof PersonLock>>;
+  formatOrganisationName: Mock<FormatOrganisationName>;
+  onLockUser: Mock<OnLockUser>;
+};
+
+function getPersonendatensatz(locked: boolean, manualLock?: UserLock): Personendatensatz {
   const person: Person = DoFactory.getPerson({
     isLocked: locked,
   });
   if (locked) {
-    person.userLock.push(lock);
+    person.userLock.push(manualLock ?? DoFactory.getUserLock());
   }
   return { person };
 }
 
-async function openDialog(): Promise<void> {
-  wrapper?.get('[data-testid="open-lock-dialog-button"]').trigger('click');
+function setup({ locked, intersectingOrganisations, errorCode = '', manualLock }: SetupOptions): SetupResult {
+  document.body.innerHTML = `
+    <div>
+      <div id="app"></div>
+    </div>
+  `;
+  const formatOrganisationName: Mock<FormatOrganisationName> = vi.fn((organisation: Organisation) =>
+    organisation.kennung ? `${organisation.kennung} (${organisation.name})` : organisation.name,
+  );
+  const onLockUser: Mock<OnLockUser> = vi.fn();
+  const wrapper: VueWrapper<ComponentInstance<typeof PersonLock>> = mount(PersonLock, {
+    attachTo: document.getElementById('app') || '',
+    props: {
+      disabled: false,
+      errorCode,
+      person: getPersonendatensatz(locked, manualLock),
+      adminId: 'adminid',
+      formatOrganisationName,
+      intersectingOrganisations: new Set(intersectingOrganisations),
+      onOnLockUser: onLockUser,
+    },
+    global: {
+      components: {
+        PersonLock: PersonLock as Component,
+      },
+    },
+  });
+  return { wrapper, formatOrganisationName, onLockUser };
+}
+
+async function openDialog(wrapper: VueWrapper<ComponentInstance<typeof PersonLock>>): Promise<void> {
+  wrapper.get('[data-testid="open-lock-dialog-button"]').trigger('click');
   await nextTick();
 }
 
@@ -44,55 +83,45 @@ function getSelectElement(): HTMLDivElement | null {
 }
 
 function getLockButton(): HTMLButtonElement | null {
-  return document.querySelector('[data-testid="lock-user-button"]');
+  return document.querySelector('[data-testid="person-lock-card"] [data-testid="lock-user-button"]');
+}
+
+function getEditLockButton(): HTMLButtonElement | null {
+  return document.querySelector('[data-testid="person-lock-card"] [data-testid="edit-user-lock-button"]');
+}
+
+function getExpiryInput(): HTMLInputElement | null {
+  return document.querySelector('[data-testid="person-lock-card"] [data-testid="befristung-input"] input');
+}
+
+function getBefristetRadioButton(): HTMLInputElement | null {
+  return document.querySelector(
+    '[data-testid="person-lock-card"] [data-testid="befristet-radio-button"] input[type="radio"]',
+  );
+}
+
+function getUnbefristetRadioButton(): HTMLInputElement | null {
+  return document.querySelector(
+    '[data-testid="person-lock-card"] [data-testid="unbefristet-radio-button"] input[type="radio"]',
+  );
 }
 
 function getErrorText(): HTMLSpanElement | null {
   return document.querySelector('[data-testid="error-text"]');
 }
 
-beforeEach(() => {
-  document.body.innerHTML = `
-    <div>
-      <div id="app"></div>
-    </div>
-  `;
-});
-
 describe('Lock user', () => {
   describe('with one organisation', () => {
-    const formatOrganisationName: Mock = vi.fn();
-    formatOrganisationName.mockImplementation((organisation: Organisation) => {
-      return organisation.kennung ? `${organisation.kennung} (${organisation.name})` : organisation.name;
-    });
-
-    const person: Personendatensatz = getPersonendatensatz(false);
     const intersectingOrganisation: Organisation = parentOrganisationen[0]!;
 
-    beforeEach(() => {
-      wrapper = mount(PersonLock, {
-        attachTo: document.getElementById('app') || '',
-        props: {
-          disabled: false,
-          errorCode: '',
-          person,
-          adminId: 'adminid',
-          formatOrganisationName,
-          intersectingOrganisations: new Set([intersectingOrganisation]),
-          date: new Date(),
-        },
-        global: {
-          components: {
-            PersonLock: PersonLock as Component,
-          },
-        },
-      });
-    });
-
     test('it opens the dialog', async () => {
+      const { wrapper, formatOrganisationName }: SetupResult = setup({
+        locked: false,
+        intersectingOrganisations: [intersectingOrganisation],
+      });
       expect(getInfoText()).toBeNull();
 
-      await openDialog();
+      await openDialog(wrapper);
 
       expect(getInfoText()).not.toBeNull();
       let selectDiv: HTMLDivElement | null = getSelectElement();
@@ -111,7 +140,11 @@ describe('Lock user', () => {
     });
 
     test('it triggers the lock function', async () => {
-      await openDialog();
+      const { wrapper }: SetupResult = setup({
+        locked: false,
+        intersectingOrganisations: [intersectingOrganisation],
+      });
+      await openDialog(wrapper);
 
       const button: HTMLButtonElement | null = getLockButton();
       expect(button).not.toBeNull();
@@ -126,36 +159,14 @@ describe('Lock user', () => {
   });
 
   describe('with two organisationen', () => {
-    const formatOrganisationName: Mock = vi.fn();
-    formatOrganisationName.mockImplementation((organisation: Organisation) => {
-      return organisation.kennung ? `${organisation.kennung} (${organisation.name})` : organisation.name;
-    });
-
-    const person: Personendatensatz = getPersonendatensatz(false);
-
-    beforeEach(() => {
-      wrapper = mount(PersonLock, {
-        attachTo: document.getElementById('app') || '',
-        props: {
-          disabled: false,
-          errorCode: '',
-          person,
-          adminId: 'adminid',
-          formatOrganisationName,
-          intersectingOrganisations: new Set(parentOrganisationen),
-        },
-        global: {
-          components: {
-            PersonLock: PersonLock as Component,
-          },
-        },
-      });
-    });
-
     test('it opens the dialog', async () => {
+      const { wrapper, formatOrganisationName }: SetupResult = setup({
+        locked: false,
+        intersectingOrganisations: parentOrganisationen,
+      });
       expect(getInfoText()).toBeNull();
 
-      await openDialog();
+      await openDialog(wrapper);
 
       expect(getInfoText()).not.toBeNull();
       const selectDiv: HTMLDivElement | null = getSelectElement();
@@ -181,7 +192,11 @@ describe('Lock user', () => {
     });
 
     test.skip('it triggers the lock function', async () => {
-      await openDialog();
+      const { wrapper }: SetupResult = setup({
+        locked: false,
+        intersectingOrganisations: parentOrganisationen,
+      });
+      await openDialog(wrapper);
 
       // TODO: select item
       // ...
@@ -199,33 +214,14 @@ describe('Lock user', () => {
 });
 
 describe('Unlock user', () => {
-  const formatOrganisationName: Mock = vi.fn();
-  const person: Personendatensatz = getPersonendatensatz(true);
-
-  beforeEach(() => {
-    wrapper = mount(PersonLock, {
-      attachTo: document.getElementById('app') || '',
-      props: {
-        disabled: false,
-        errorCode: '',
-        person,
-        adminId: 'adminid',
-        formatOrganisationName,
-        intersectingOrganisations: new Set(parentOrganisationen.slice(0, 1)),
-      },
-      global: {
-        components: {
-          PersonLock: PersonLock as Component,
-          PersonDetailsView: PersonDetailsView as Component,
-        },
-      },
-    });
-  });
+  const setupLocked = (): SetupResult =>
+    setup({ locked: true, intersectingOrganisations: parentOrganisationen.slice(0, 1) });
 
   test('it opens the dialog', async () => {
+    const { wrapper }: SetupResult = setupLocked();
     expect(getInfoText()).toBeNull();
 
-    await openDialog();
+    await openDialog(wrapper);
 
     expect(getInfoText()).not.toBeNull();
     const selectElement: HTMLDivElement | null = getSelectElement();
@@ -237,7 +233,8 @@ describe('Unlock user', () => {
   });
 
   test('it triggers the unlock function', async () => {
-    await openDialog();
+    const { wrapper }: SetupResult = setupLocked();
+    await openDialog(wrapper);
 
     const button: HTMLButtonElement | null = getLockButton();
     expect(button).not.toBeNull();
@@ -252,34 +249,79 @@ describe('Unlock user', () => {
   });
 });
 
+describe('Edit user lock expiry', () => {
+  const intersectingOrganisations: Array<Organisation> = parentOrganisationen.slice(0, 1);
+
+  test('it prefills and submits the existing expiry date', async () => {
+    const lockedUntil: Date = new Date('2030-06-16T00:00:00.000Z');
+    const manualLock: UserLock = DoFactory.getUserLock({ lockedUntil });
+    const expectedDate: string = formatLockedUntil(lockedUntil);
+    const { wrapper, onLockUser }: SetupResult = setup({
+      locked: true,
+      intersectingOrganisations,
+      manualLock,
+    });
+
+    await openDialog(wrapper);
+    const editButton: HTMLButtonElement | null = getEditLockButton();
+    expect(editButton).not.toBeNull();
+    editButton!.click();
+    await nextTick();
+
+    const expiryInput: HTMLInputElement | null = getExpiryInput();
+    const befristetRadioButton: HTMLInputElement | null = getBefristetRadioButton();
+    expect(expiryInput).not.toBeNull();
+    expect(expiryInput?.value).toBe(expectedDate);
+    expect(befristetRadioButton?.checked).toBe(true);
+
+    const submitButton: HTMLButtonElement | null = getLockButton();
+    expect(submitButton).not.toBeNull();
+    submitButton!.click();
+
+    // vee-validate debounces schema validation, so the submit handler runs after a timer
+    await vi.waitFor(() =>
+      expect(onLockUser).toHaveBeenCalledWith(manualLock.lockedBy, formatDateToISO(expectedDate), true),
+    );
+  });
+
+  test('it selects unlimited and submits without an expiry', async () => {
+    const manualLock: UserLock = DoFactory.getUserLock({ lockedUntil: undefined });
+    const { wrapper, onLockUser }: SetupResult = setup({
+      locked: true,
+      intersectingOrganisations,
+      manualLock,
+    });
+
+    await openDialog(wrapper);
+    const editButton: HTMLButtonElement | null = getEditLockButton();
+    expect(editButton).not.toBeNull();
+    editButton!.click();
+    await nextTick();
+
+    const unbefristetRadioButton: HTMLInputElement | null = getUnbefristetRadioButton();
+    expect(unbefristetRadioButton?.checked).toBe(true);
+    expect(getExpiryInput()).toBeNull();
+
+    const submitButton: HTMLButtonElement | null = getLockButton();
+    expect(submitButton).not.toBeNull();
+    submitButton!.click();
+
+    await vi.waitFor(() => expect(onLockUser).toHaveBeenCalledWith(manualLock.lockedBy, undefined, true));
+  });
+});
+
 describe.each([
   ['locking', false],
   ['unlocking', true],
 ])('Error handling for %s', (_testTitle: string, locked: boolean) => {
   describe('if an error occurs', () => {
-    const formatOrganisationName: Mock = vi.fn();
-
-    beforeEach(() => {
-      wrapper = mount(PersonLock, {
-        attachTo: document.getElementById('app') || '',
-        props: {
-          disabled: false,
-          errorCode: 'TEST_ERROR',
-          person: getPersonendatensatz(locked),
-          adminId: 'adminid',
-          formatOrganisationName: formatOrganisationName,
-          intersectingOrganisations: new Set(parentOrganisationen.slice(0, 1)),
-        },
-        global: {
-          components: {
-            PersonLock: PersonLock as Component,
-          },
-        },
-      });
-    });
-
     test('it displays an error message', async () => {
-      await openDialog();
+      const { wrapper }: SetupResult = setup({
+        locked,
+        intersectingOrganisations: parentOrganisationen.slice(0, 1),
+        errorCode: 'TEST_ERROR',
+      });
+      await openDialog(wrapper);
 
       const errorText: HTMLSpanElement | null = getErrorText();
       expect(errorText).not.toBeNull();
@@ -290,29 +332,12 @@ describe.each([
   });
 
   describe('if no error occurs', () => {
-    const formatOrganisationName: Mock = vi.fn();
-
-    beforeEach(() => {
-      wrapper = mount(PersonLock, {
-        attachTo: document.getElementById('app') || '',
-        props: {
-          disabled: false,
-          errorCode: '',
-          person: getPersonendatensatz(locked),
-          adminId: 'adminid',
-          intersectingOrganisations: new Set(parentOrganisationen.slice(0, 1)),
-          formatOrganisationName: formatOrganisationName,
-        },
-        global: {
-          components: {
-            PersonLock: PersonLock as Component,
-          },
-        },
-      });
-    });
-
     test('it displays no error message', async () => {
-      await openDialog();
+      const { wrapper }: SetupResult = setup({
+        locked,
+        intersectingOrganisations: parentOrganisationen.slice(0, 1),
+      });
+      await openDialog(wrapper);
 
       const errorText: HTMLSpanElement | null = getErrorText();
       expect(errorText).toBeNull();

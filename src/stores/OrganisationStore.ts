@@ -7,9 +7,7 @@ import {
   OrganisationenApiFactory,
   OrganisationsbeziehungsTyp,
   OrganisationsTyp,
-  TraegerschaftTyp,
   type CreateOrganisationBodyParams,
-  type OrganisationByIdBodyParams,
   type OrganisationControllerFindOrganizations200Response,
   type OrganisationenApiInterface,
   type OrganisationResponse,
@@ -17,10 +15,8 @@ import {
   type ParentOrganisationenResponse,
   type RollenSystemRechtEnum,
 } from '../api-client/generated/api';
-import { useSearchFilterStore, type SearchFilterStore } from './SearchFilterStore';
 
 const organisationApi: OrganisationenApiInterface = OrganisationenApiFactory(undefined, '', axiosApiInstance);
-const searchFilterStore: SearchFilterStore = useSearchFilterStore();
 const relationshipSearchRequestTokens: WeakMap<object, symbol> = new WeakMap<object, symbol>();
 const relationshipBatchRequestTokens: WeakMap<object, symbol> = new WeakMap<object, symbol>();
 const relationshipBatchRequestsInFlight: WeakSet<object> = new WeakSet<object>();
@@ -33,7 +29,6 @@ export type Organisation = {
   kuerzel?: string;
   typ: OrganisationsTyp;
   administriertVon?: string | null;
-  zugehoerigZu?: string | null;
   schuleDetails?: string;
   version?: number;
   itslearningEnabled?: boolean;
@@ -123,8 +118,6 @@ type OrganisationState = {
   createdSchultraeger: Organisation | null;
   createdBehoerde: Organisation | null;
   lockingOrganisation: Organisation | null;
-  schulenFromTraeger: Array<Organisation>;
-  schulenWithoutTraeger: Array<Organisation>;
   totalKlassen: number;
   totalSchulen: number;
   totalSchultraeger: number;
@@ -145,7 +138,6 @@ export type OrganisationenFilter = {
   includeTyp?: OrganisationsTyp;
   excludeTyp?: OrganisationsTyp[];
   administriertVon?: Array<string>;
-  zugehoerigZu?: Array<string>;
   sortOrder?: SortOrder;
   sortField?: OrganisationSortField;
 };
@@ -158,7 +150,6 @@ export type OrganisationenFilterForAutocomplete = {
   includeTyp?: OrganisationsTyp;
   excludeTyp?: OrganisationsTyp[];
   administriertVon?: Array<string>;
-  zugehoerigZu?: Array<string>;
 };
 
 export type KlassenFilter = {
@@ -174,10 +165,13 @@ export type GetAdministrierteOrganisationenFilter = {
   searchFilter?: string;
 };
 
-export enum SchuleType {
-  ASSIGNED = 'assigned',
-  UNASSIGNED = 'unassigned',
-}
+export type CreateOrganisationParams = {
+  administriertVon: string;
+  name: string;
+  typ: OrganisationsTyp;
+  kennung?: string;
+  emailAdress?: string;
+};
 
 type OrganisationGetters = object;
 type OrganisationActions = {
@@ -186,25 +180,12 @@ type OrganisationActions = {
   loadOrganisationForSelection: (organisationId: string) => Promise<void>;
   getLockingOrganisationById: (organisationId: string) => Promise<void>;
   getParentOrganisationsByIds: (organisationIds: string[]) => Promise<void>;
-  createOrganisation: (
-    administriertVon: string,
-    zugehoerigZu: string,
-    kennung: string | undefined,
-    name: string,
-    namensergaenzung: string | undefined,
-    kuerzel: string | undefined,
-    typ: OrganisationsTyp,
-    traegerschaft?: TraegerschaftTyp,
-    emailAdress?: string,
-  ) => Promise<void>;
-  createBehoerde: (administriertVon: string, zugehoerigZu: string, name: string) => Promise<void>;
+  createOrganisation: (params: CreateOrganisationParams) => Promise<void>;
+  createBehoerde: (administriertVon: string, name: string) => Promise<void>;
   deleteOrganisationById: (organisationId: string) => Promise<void>;
   updateOrganisationNameById: (organisationId: string, name: string, type: OrganisationsTyp) => Promise<void>;
   getRootChildren: () => Promise<void>;
-  fetchSchulen: (filter: OrganisationenFilter, type: SchuleType) => Promise<void>;
-  assignSchuleToTraeger(schultraegerId: string, organisationIdBodyParams: OrganisationByIdBodyParams): Promise<void>;
   fetchSchuleDetailsForKlassen: () => Promise<void>;
-  fetchSchuleDetailsForSchultraeger: () => Promise<void>;
   setItsLearningForSchule: (organisationId: string) => Promise<void>;
   loadOrganisationenForFilter(filter?: OrganisationenFilterForAutocomplete, storeKey?: string): Promise<void>;
   resetOrganisationenFilter(storeKey?: string): void;
@@ -269,8 +250,6 @@ export const useOrganisationStore: StoreDefinition<
       createdSchultraeger: null,
       createdBehoerde: null,
       lockingOrganisation: null,
-      schulenFromTraeger: [],
-      schulenWithoutTraeger: [],
       totalKlassen: 0,
       totalSchulen: 0,
       totalSchultraeger: 0,
@@ -299,7 +278,6 @@ export const useOrganisationStore: StoreDefinition<
             filter?.systemrechte,
             filter?.excludeTyp,
             filter?.administriertVon,
-            filter?.zugehoerigZu,
             filter?.sortOrder,
             filter?.sortField,
           );
@@ -314,7 +292,6 @@ export const useOrganisationStore: StoreDefinition<
         } else if (filter?.includeTyp === OrganisationsTyp.Traeger) {
           this.allSchultraeger = response.data.items;
           this.totalSchultraeger = response.data.total;
-          await this.fetchSchuleDetailsForSchultraeger();
         } else {
           this.allOrganisationen = response.data.items;
           this.totalOrganisationen = response.data.total;
@@ -508,51 +485,6 @@ export const useOrganisationStore: StoreDefinition<
       }
     },
 
-    async fetchSchuleDetailsForSchultraeger(): Promise<void> {
-      const schultraegerIds: Set<string> = new Set(
-        this.allSchultraeger.map((schultraeger: Organisation) => schultraeger.id),
-      );
-      this.loading = true;
-      try {
-        const response: AxiosResponse<OrganisationControllerFindOrganizations200Response> =
-          await organisationApi.organisationControllerFindOrganizations(
-            undefined,
-            searchFilterStore.klassenPerPage,
-            undefined,
-            undefined,
-            undefined,
-            OrganisationsTyp.Schule,
-            ['SCHULTRAEGER_VERWALTEN'],
-            undefined,
-            undefined,
-            // Sending Schulträger IDs in zugehoerigZu to get the direct children
-            Array.from(schultraegerIds),
-            undefined,
-          );
-        // Map Schulträger IDs to multiple assigned Schulen
-        const schulenMap: Map<string, string[]> = new Map();
-
-        response.data.items.forEach((org: Organisation) => {
-          if (org.zugehoerigZu) {
-            if (!schulenMap.has(org.zugehoerigZu)) {
-              schulenMap.set(org.zugehoerigZu, []);
-            }
-
-            schulenMap.get(org.zugehoerigZu)!.push(`${org.kennung}`);
-          }
-        });
-
-        this.allSchultraeger = this.allSchultraeger.map((schultraeger: Organisation) => ({
-          ...schultraeger,
-          schuleDetails: schulenMap.get(schultraeger.id)?.join(', ') || '---',
-        }));
-      } catch (error: unknown) {
-        this.errorCode = getResponseErrorCode(error, 'UNSPECIFIED_ERROR');
-      } finally {
-        this.loading = false;
-      }
-    },
-
     async getOrganisationById(organisationId: string, organisationsTyp?: OrganisationsTyp): Promise<void> {
       this.errorCode = '';
       this.loading = true;
@@ -625,37 +557,15 @@ export const useOrganisationStore: StoreDefinition<
       }
     },
 
-    async createOrganisation(
-      administriertVon: string,
-      zugehoerigZu: string,
-      kennung: string | undefined,
-      name: string,
-      namensergaenzung: string | undefined,
-      kuerzel: string | undefined,
-      typ: OrganisationsTyp,
-      traegerschaft?: TraegerschaftTyp,
-      emailAdress?: string,
-    ): Promise<void> {
+    async createOrganisation(params: CreateOrganisationParams): Promise<void> {
       this.loading = true;
       try {
-        const createOrganisationBodyParams: CreateOrganisationBodyParams = {
-          administriertVon: administriertVon,
-          zugehoerigZu: zugehoerigZu,
-          kennung: kennung,
-          name: name,
-          namensergaenzung: namensergaenzung,
-          kuerzel: kuerzel,
-          typ: typ,
-          traegerschaft: traegerschaft,
-          emailAdress: emailAdress,
-        };
-        const { data }: { data: Organisation } =
-          await organisationApi.organisationControllerCreateOrganisation(createOrganisationBodyParams);
-        if (typ === OrganisationsTyp.Klasse) {
+        const { data }: { data: Organisation } = await organisationApi.organisationControllerCreateOrganisation(params);
+        if (params.typ === OrganisationsTyp.Klasse) {
           this.createdKlasse = data;
-        } else if (typ === OrganisationsTyp.Schule) {
+        } else if (params.typ === OrganisationsTyp.Schule) {
           this.createdSchule = data;
-        } else if (typ === OrganisationsTyp.Traeger) {
+        } else if (params.typ === OrganisationsTyp.Traeger) {
           this.createdSchultraeger = data;
         }
       } catch (error: unknown) {
@@ -665,12 +575,11 @@ export const useOrganisationStore: StoreDefinition<
       }
     },
 
-    async createBehoerde(administriertVon: string, zugehoerigZu: string, name: string): Promise<void> {
+    async createBehoerde(administriertVon: string, name: string): Promise<void> {
       this.loading = true;
       try {
         const createOrganisationBodyParams: CreateOrganisationBodyParams = {
           administriertVon: administriertVon,
-          zugehoerigZu: zugehoerigZu,
           name: name,
           typ: OrganisationsTyp.Behoerde,
         };
@@ -778,55 +687,6 @@ export const useOrganisationStore: StoreDefinition<
       }
     },
 
-    // This method will search for both assigned or unassigned Schulen depending on the parameter "type" which could be either 'assigned' or 'unassigned'.
-    async fetchSchulen(filter: OrganisationenFilter, type: SchuleType): Promise<void> {
-      this.errorCode = '';
-      this.loading = true;
-      try {
-        const { data }: { data: OrganisationControllerFindOrganizations200Response } =
-          await organisationApi.organisationControllerFindOrganizations(
-            filter.offset,
-            filter.limit,
-            undefined,
-            undefined,
-            filter.searchString,
-            OrganisationsTyp.Schule,
-            ['SCHULTRAEGER_VERWALTEN'],
-            undefined,
-            undefined,
-            filter.zugehoerigZu,
-            undefined,
-          );
-
-        if (type === SchuleType.ASSIGNED) {
-          this.schulenFromTraeger = data.items;
-        } else {
-          this.schulenWithoutTraeger = data.items;
-        }
-      } catch (error: unknown) {
-        this.errorCode = getResponseErrorCode(error, 'SCHULTRAEGER_ERROR');
-      } finally {
-        this.loading = false;
-      }
-    },
-
-    async assignSchuleToTraeger(
-      schultraegerId: string,
-      organisationIdBodyParams: OrganisationByIdBodyParams,
-    ): Promise<void> {
-      this.errorCode = '';
-      this.loading = true;
-      try {
-        await organisationApi.organisationControllerAddZugehoerigeOrganisation(schultraegerId, {
-          organisationId: organisationIdBodyParams.organisationId,
-        });
-      } catch (error: unknown) {
-        this.errorCode = getResponseErrorCode(error, 'SCHULTRAEGER_ERROR');
-      } finally {
-        this.loading = false;
-      }
-    },
-
     async setItsLearningForSchule(organisationId: string): Promise<void> {
       this.errorCode = '';
       this.loading = true;
@@ -863,7 +723,6 @@ export const useOrganisationStore: StoreDefinition<
             filter?.systemrechte,
             filter?.excludeTyp,
             filter?.administriertVon,
-            filter?.zugehoerigZu,
             undefined,
           );
         organisationenFilter.filterResult = response.data.items;
