@@ -106,6 +106,20 @@
             />
           </v-col>
         </v-row>
+        <v-row class="justify-end">
+          <v-col
+            cols="12"
+            md="auto"
+          >
+            <v-btn
+              class="primary"
+              data-testid="behoerde-edit-button"
+              :to="{ name: 'behoerde-edit', params: { id: organisationStore.currentOrganisation.id } }"
+            >
+              {{ $t('edit') }}
+            </v-btn>
+          </v-col>
+        </v-row>
         <OrganisationsbeziehungenSection
           :headline="$t('admin.organisation.beziehungen.headlineBehoerde')"
           :organisation-id="organisationStore.currentOrganisation.id"

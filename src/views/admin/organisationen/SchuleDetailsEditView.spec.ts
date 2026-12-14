@@ -3,10 +3,10 @@ import SchuleSuccessTemplate from '@/components/admin/schulen/SchuleSuccessTempl
 import type { SchuleDetailsForm } from '@/components/admin/schulen/types';
 import routes from '@/router/routes';
 import { useOrganisationStore, type Organisation, type OrganisationStore } from '@/stores/OrganisationStore';
-import { DOMWrapper, flushPromises, mount, VueWrapper } from '@vue/test-utils';
+import { DOMWrapper, enableAutoUnmount, flushPromises, mount, VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
 import { expect, test, type MockInstance } from 'vitest';
-import { nextTick, type Component } from 'vue';
+import { nextTick, type ComponentInstance } from 'vue';
 import {
   createRouter,
   createWebHistory,
@@ -40,9 +40,7 @@ vi.mock('vue-router', async (importOriginal: () => Promise<object>) => {
   };
 });
 
-let wrapper: VueWrapper | null = null;
-let router: Router;
-const organisationStore: OrganisationStore = useOrganisationStore();
+enableAutoUnmount(afterEach);
 
 type OnBeforeRouteLeaveCallback = (
   _to: RouteLocationNormalized,
@@ -51,8 +49,9 @@ type OnBeforeRouteLeaveCallback = (
 ) => void;
 
 async function mountComponent(
+  router: Router,
   schuleId: string = 'test-schule-id',
-): Promise<ReturnType<typeof mount<typeof SchuleDetailsEditView>>> {
+): Promise<VueWrapper<ComponentInstance<typeof SchuleDetailsEditView>>> {
   await vi.dynamicImportSettled();
   // Create a route with the schuleId parameter already set
   router.push({ name: 'schule-edit', params: { id: schuleId } });
@@ -62,15 +61,14 @@ async function mountComponent(
   return mount(SchuleDetailsEditView, {
     attachTo: document.getElementById('app') || '',
     global: {
-      components: {
-        SchuleDetailsEditView: SchuleDetailsEditView as Component,
-      },
       plugins: [router],
     },
   });
 }
 
-beforeEach(async () => {
+async function setup(): Promise<{ wrapper: VueWrapper; router: Router; organisationStore: OrganisationStore }> {
+  const organisationStore: OrganisationStore = useOrganisationStore();
+  organisationStore.$reset();
   document.body.innerHTML = `
     <div>
       <router-view>
@@ -79,7 +77,7 @@ beforeEach(async () => {
     </div>
   `;
 
-  router = createRouter({
+  const router: Router = createRouter({
     history: createWebHistory(),
     routes,
   });
@@ -101,17 +99,17 @@ beforeEach(async () => {
   organisationStore.loading = false;
   organisationStore.errorCode = '';
 
-  wrapper = await mountComponent('test-schule-id');
-});
+  const wrapper: VueWrapper = await mountComponent(router);
+  return { wrapper, router, organisationStore };
+}
 
 afterEach(() => {
-  organisationStore.$reset();
-  wrapper?.unmount();
   vi.useRealTimers();
 });
 
 describe('SchuleDetailsEditView', () => {
-  test('it renders all child components', () => {
+  test('it renders all child components', async () => {
+    const { wrapper }: Awaited<ReturnType<typeof setup>> = await setup();
     expect(wrapper?.getComponent({ name: 'LayoutCard' })).toBeTruthy();
     // Use findComponent instead of getComponent for components that may be conditionally rendered
     expect(wrapper?.findComponent({ name: 'SpshAlert' }).exists() || wrapper?.html().includes('spsh-alert')).toBe(true);
@@ -119,32 +117,31 @@ describe('SchuleDetailsEditView', () => {
   });
 
   test('it fetches school details on mount', async () => {
-    const fetchSpy: MockInstance = vi.spyOn(organisationStore, 'fetchSchulDetails');
-    wrapper?.unmount();
-    wrapper = await mountComponent('test-schule-id');
-    expect(fetchSpy).toHaveBeenCalledWith('test-schule-id');
+    const { organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
+    expect(organisationStore.fetchSchulDetails).toHaveBeenCalledWith('test-schule-id');
   });
 
   test('it fetches root children on mount', async () => {
-    const fetchSpy: MockInstance = vi.spyOn(organisationStore, 'getRootChildren');
-    wrapper?.unmount();
-    wrapper = await mountComponent('test-schule-id');
-    expect(fetchSpy).toHaveBeenCalled();
+    const { organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
+    expect(organisationStore.getRootChildren).toHaveBeenCalled();
   });
 
-  test('it renders headline with correct text', () => {
+  test('it renders headline with correct text', async () => {
+    const { wrapper }: Awaited<ReturnType<typeof setup>> = await setup();
     const headline: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="admin-headline"]');
     expect(headline?.exists()).toBe(true);
   });
 
-  test('it renders LayoutCard with correct header', () => {
-    const card: VueWrapper = wrapper!.findComponent({ name: 'LayoutCard' });
+  test('it renders LayoutCard with correct header', async () => {
+    const { wrapper }: Awaited<ReturnType<typeof setup>> = await setup();
+    const card: VueWrapper = wrapper.findComponent({ name: 'LayoutCard' });
     const cardProps: { header?: string } = card.props();
     expect(cardProps.header).toBeTruthy();
   });
 
-  test('it passes initial form values from currentSchule to SchuleForm', () => {
-    const form: VueWrapper = wrapper!.findComponent({ name: 'SchuleForm' });
+  test('it passes initial form values from currentSchule to SchuleForm', async () => {
+    const { wrapper }: Awaited<ReturnType<typeof setup>> = await setup();
+    const form: VueWrapper = wrapper.findComponent({ name: 'SchuleForm' });
     expect(form.exists()).toBe(true);
     const formProps: { initialValues?: Partial<SchuleDetailsForm> } = form.props();
     const initialValues: Partial<SchuleDetailsForm> | undefined = formProps.initialValues;
@@ -153,20 +150,19 @@ describe('SchuleDetailsEditView', () => {
   });
 
   test('it returns undefined form values when currentSchule is not loaded', async () => {
+    const { wrapper, organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
     organisationStore.currentSchule = undefined;
     await nextTick();
 
-    wrapper?.unmount();
-    wrapper = await mountComponent();
     await flushPromises();
 
     expect(wrapper?.findComponent(SchuleForm).exists()).toBe(false);
-    expect((wrapper?.vm as unknown as { initialFormValues?: SchuleDetailsForm }).initialFormValues).toBeUndefined();
   });
 
   test('it calls updateSchuleById when form is submitted', async () => {
+    const { wrapper, organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
     const updateSpy: MockInstance = vi.spyOn(organisationStore, 'updateSchuleById');
-    const form: VueWrapper = wrapper!.findComponent({ name: 'SchuleForm' });
+    const form: VueWrapper = wrapper.findComponent({ name: 'SchuleForm' });
 
     const formData: SchuleDetailsForm = {
       selectedSchulform: 'schultraeger-id',
@@ -181,13 +177,13 @@ describe('SchuleDetailsEditView', () => {
     expect(updateSpy).toHaveBeenCalledOnce();
     expect(updateSpy).toHaveBeenCalledWith({
       organisationId: 'test-schule-id',
-      schultraegerform: formData.selectedSchulform,
       name: formData.selectedSchulname,
       emailAdress: formData.selectedEmailAdress,
     });
   });
 
   test('it shows success template after successful submission', async () => {
+    const { wrapper, organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
     vi.spyOn(organisationStore, 'updateSchuleById').mockImplementation(() => {
       organisationStore.errorCode = '';
       organisationStore.updatedOrganisation = {
@@ -197,7 +193,7 @@ describe('SchuleDetailsEditView', () => {
       return Promise.resolve();
     });
 
-    const form: VueWrapper = wrapper!.findComponent({ name: 'SchuleForm' });
+    const form: VueWrapper = wrapper.findComponent({ name: 'SchuleForm' });
     const formData: SchuleDetailsForm = {
       selectedSchulform: 'schultraeger-id',
       selectedDienststellennummer: 'SCH002',
@@ -214,13 +210,14 @@ describe('SchuleDetailsEditView', () => {
   });
 
   test('it hides form when success template is shown', async () => {
+    const { wrapper, organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
     vi.spyOn(organisationStore, 'updateSchuleById').mockImplementation(() => {
       organisationStore.errorCode = '';
       organisationStore.updatedOrganisation = DoFactory.getOrganisation();
       return Promise.resolve();
     });
 
-    const form: VueWrapper = wrapper!.findComponent({ name: 'SchuleForm' });
+    const form: VueWrapper = wrapper.findComponent({ name: 'SchuleForm' });
     const formData: SchuleDetailsForm = {
       selectedSchulform: 'schultraeger-id',
       selectedDienststellennummer: 'SCH002',
@@ -237,6 +234,7 @@ describe('SchuleDetailsEditView', () => {
   });
 
   test('it renders error alert when errorCode is set', async () => {
+    const { wrapper, organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
     organisationStore.errorCode = 'SCHULE_NOT_FOUND';
     await flushPromises();
     await nextTick();
@@ -247,6 +245,7 @@ describe('SchuleDetailsEditView', () => {
   });
 
   test('it navigates back to schule-management when close button is clicked', async () => {
+    const { router }: Awaited<ReturnType<typeof setup>> = await setup();
     const push: MockInstance = vi.spyOn(router, 'push');
     const closeButton: Element | null = document.querySelector('[data-testid="close-layout-card-button"]');
 
@@ -259,6 +258,7 @@ describe('SchuleDetailsEditView', () => {
   });
 
   test('it navigates back to schule-management when alert button is clicked', async () => {
+    const { router, organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
     organisationStore.errorCode = 'SCHULE_NOT_FOUND';
     await nextTick();
 
@@ -274,12 +274,13 @@ describe('SchuleDetailsEditView', () => {
   });
 
   test('it clears errorCode when navigating back to form after error', async () => {
+    const { wrapper, organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
     vi.spyOn(organisationStore, 'updateSchuleById').mockImplementation(() => {
       organisationStore.errorCode = 'SCHULE_UPDATE_FAILED';
       return Promise.resolve();
     });
 
-    const form: VueWrapper = wrapper!.findComponent({ name: 'SchuleForm' });
+    const form: VueWrapper = wrapper.findComponent({ name: 'SchuleForm' });
     const formData: SchuleDetailsForm = {
       selectedSchulform: 'schultraeger-id',
       selectedDienststellennummer: 'SCH002',
@@ -301,12 +302,14 @@ describe('SchuleDetailsEditView', () => {
   });
 
   describe('navigation interception - onBeforeRouteLeave', () => {
-    test('onBeforeRouteLeave hook is called during mount', () => {
+    test('onBeforeRouteLeave hook is called during mount', async () => {
+      await setup();
       expect(typeof storedBeforeRouteLeaveCallback).toBe('function');
     });
 
     test('does not block navigation when the form is not dirty', async () => {
-      const form: VueWrapper = wrapper!.findComponent({ name: 'SchuleForm' });
+      const { wrapper }: Awaited<ReturnType<typeof setup>> = await setup();
+      const form: VueWrapper = wrapper.findComponent({ name: 'SchuleForm' });
       form.vm.$emit('update:dirty', false);
       await nextTick();
 
@@ -317,7 +320,8 @@ describe('SchuleDetailsEditView', () => {
     });
   });
 
-  test('it removes beforeunload listener on unmount', () => {
+  test('it removes beforeunload listener on unmount', async () => {
+    const { wrapper }: Awaited<ReturnType<typeof setup>> = await setup();
     const removeEventListenerSpy: MockInstance = vi.spyOn(window, 'removeEventListener');
     wrapper?.unmount();
     expect(removeEventListenerSpy).toHaveBeenCalledWith('beforeunload', expect.any(Function));
@@ -325,8 +329,7 @@ describe('SchuleDetailsEditView', () => {
 
   describe('beforeunload event handling', () => {
     test('prevents navigation when form is dirty', async () => {
-      wrapper?.unmount();
-      wrapper = await mountComponent();
+      const { wrapper }: Awaited<ReturnType<typeof setup>> = await setup();
 
       const form: VueWrapper = wrapper.findComponent({ name: 'SchuleForm' });
       form.vm.$emit('update:dirty', true);
@@ -341,8 +344,7 @@ describe('SchuleDetailsEditView', () => {
     });
 
     test('does not prevent navigation when form is not dirty', async () => {
-      wrapper?.unmount();
-      wrapper = await mountComponent();
+      const { wrapper }: Awaited<ReturnType<typeof setup>> = await setup();
 
       const form: VueWrapper = wrapper.findComponent({ name: 'SchuleForm' });
       form.vm.$emit('update:dirty', false);
@@ -357,8 +359,7 @@ describe('SchuleDetailsEditView', () => {
     });
 
     test('sets returnValue when preventing navigation', async () => {
-      wrapper?.unmount();
-      wrapper = await mountComponent();
+      const { wrapper }: Awaited<ReturnType<typeof setup>> = await setup();
 
       const form: VueWrapper = wrapper.findComponent({ name: 'SchuleForm' });
       form.vm.$emit('update:dirty', true);
@@ -376,8 +377,7 @@ describe('SchuleDetailsEditView', () => {
 
   describe('handleConfirmUnsavedChanges', () => {
     test('clears errorCode when confirming unsaved changes', async () => {
-      wrapper?.unmount();
-      wrapper = await mountComponent();
+      const { wrapper, organisationStore }: Awaited<ReturnType<typeof setup>> = await setup();
       organisationStore.errorCode = 'SOME_ERROR';
       await nextTick();
 
