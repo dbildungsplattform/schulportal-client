@@ -158,13 +158,17 @@ describe('LimitedPersonCreationView', () => {
       expect(button.disabled).toBe(true);
       await selectZuordnung(scenario, organisation);
       await view.get(FORM).trigger('submit');
-      await flushPromises();
+      await vi.waitFor((): void => expect(view.get(FORM).text()).toContain('Der Vorname ist erforderlich.'));
       expect(kontextStore.createPersonWithKontexte).not.toHaveBeenCalled();
 
       await enterNames(view);
       await vi.waitFor((): void => expect(button.disabled).toBe(false));
       await view.get(FORM).trigger('submit');
-      await flushPromises();
+      await vi.waitFor((): void => {
+        expect(view.get('[data-testid="person-creation-save-error-alert-title"]').text()).toBe(
+          'KoPers.-Nr. nicht eindeutig',
+        );
+      });
       expect(kontextStore.createPersonWithKontexte).toHaveBeenCalledExactlyOnceWith({
         vorname: 'Randy',
         familienname: 'Cena',
@@ -172,9 +176,6 @@ describe('LimitedPersonCreationView', () => {
         befristung: undefined,
         createPersonenkontexte: [{ organisationId: organisation.id, rolleId: rolle.value }],
       });
-      expect(view.get('[data-testid="person-creation-save-error-alert-title"]').text()).toBe(
-        'KoPers.-Nr. nicht eindeutig',
-      );
       expect(view.get<HTMLInputElement>(FIRST_NAME).element.value).toBe('Randy');
       expect(view.get<HTMLInputElement>(LAST_NAME).element.value).toBe('Cena');
       expect(view.getComponent(PersonenkontextCreate).props('selectedOrganisation')).toEqual(organisation);
