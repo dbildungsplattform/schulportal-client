@@ -31,13 +31,19 @@
       type="error"
       data-test-id-prefix="logout-error"
     />
-    <v-btn
+    <v-row
       v-if="!auth.isLoggingOut"
-      class="primary"
-      data-testid="confirm-logout-button"
-      @click="submitLogout"
+      class="mt-4 justify-center"
+      no-gutters
     >
-      {{ $t('nav.logout') }}
-    </v-btn>
+      <v-btn
+        class="primary"
+        max-width="100%"
+        data-testid="confirm-logout-button"
+        @click="submitLogout"
+      >
+        {{ $t('nav.logout') }}
+      </v-btn>
+    </v-row>
   </div>
 </template>

@@ -1,17 +1,9 @@
 <script setup lang="ts">
-  import { type RouteLocationNormalizedLoaded, useRoute, useRouter, type Router } from 'vue-router';
+  import { type RouteLocationNormalizedLoaded, useRoute } from 'vue-router';
   import { useAuthStore, type AuthStore } from '@/stores/AuthStore';
 
   const route: RouteLocationNormalizedLoaded = useRoute();
-  const router: Router = useRouter();
   const auth: AuthStore = useAuthStore();
-
-  function handleLogout(event: MouseEvent): void {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-      return;
-    }
-    router.push({ name: 'logout' });
-  }
 </script>
 
 <template>
@@ -123,12 +115,11 @@
         </a>
       </v-col>
       <v-col class="align-self-center d-flex">
-        <button
-          class="logout-button d-flex"
+        <router-link
+          :to="{ name: 'logout' }"
+          class="primary d-flex"
           data-testid="nav-logout-button"
-          type="button"
           :aria-label="$t('nav.logout')"
-          @click="handleLogout"
         >
           <v-icon
             class="mr-2"
@@ -136,30 +127,14 @@
             icon="mdi-logout"
           />
           <span class="hidden-sm-and-down">{{ $t('nav.logout') }}</span>
-        </button>
+        </router-link>
       </v-col>
     </v-toolbar-items>
   </v-app-bar>
 </template>
 
-<style scoped lang="scss">
-  @use '@/styles/variables';
-
+<style scoped>
   .nowrap {
     white-space: nowrap;
-  }
-
-  .logout-button {
-    background: transparent;
-    border: none;
-    color: variables.$primaryColor;
-    cursor: pointer;
-    font: inherit;
-    padding: 0;
-
-    &:focus,
-    &:hover {
-      text-decoration: underline;
-    }
   }
 </style>

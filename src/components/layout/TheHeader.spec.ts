@@ -151,6 +151,18 @@ describe('TheHeader', () => {
     expect(wrapper?.find('[data-testid="header"]').isVisible()).toBe(true);
   });
 
+  test('should link to the logout view and log out once without a second confirmation', async () => {
+    authStore.isAuthenticated = true;
+    await flushPromises();
+
+    const logoutHref: string = router.resolve({ name: 'logout' }).href;
+    expect(wrapper!.get('a[data-testid="nav-logout-button"]').attributes('href')).toBe(logoutHref);
+    await clickLogout();
+    await vi.waitFor((): void => expect(authStore.logout).toHaveBeenCalledOnce());
+    expect(router.currentRoute.value.name).toBe('logout');
+    expect(wrapper!.find('[data-testid="confirm-logout-button"]').exists()).toBe(false);
+  });
+
   test('should not redirect to login on a 401 while the logout view is loading', async () => {
     authStore.isAuthenticated = true;
     await flushPromises();
@@ -255,8 +267,12 @@ describe('TheHeader', () => {
       authStore.isAuthenticated = true;
       await flushPromises();
 
+      // Stop native navigation in jsdom after RouterLink has handled the click.
+      document.body.addEventListener('click', (event: Event): void => event.preventDefault(), { once: true });
       await clickLogout({ [modifier]: true });
+      await flushPromises();
 
+      expect(router.currentRoute.value.name).not.toBe('logout');
       expect(authStore.isLoggingOut).toBe(false);
       expect(authStore.logout).not.toHaveBeenCalled();
     },
