@@ -150,6 +150,7 @@
   }
 
   .logout-button {
+    border: none;
     color: variables.$primaryColor;
 
     &:focus,
