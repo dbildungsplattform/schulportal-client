@@ -5212,6 +5212,36 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
             };
         },
         /**
+         * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+         * @summary Get the current session CSRF token for logout
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authenticationControllerGetLogoutCsrfToken: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/auth/logout/csrf-token`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Info about logged in user.
          * @param {*} [options] Override http request option.
@@ -5285,7 +5315,7 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
             };
         },
         /**
-         * 
+         * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
          * @summary Used to log out the current user.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -5299,7 +5329,7 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -5387,6 +5417,16 @@ export const AuthApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+         * @summary Get the current session CSRF token for logout
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authenticationControllerGetLogoutCsrfToken(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CsrfTokenResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authenticationControllerGetLogoutCsrfToken(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary Info about logged in user.
          * @param {*} [options] Override http request option.
@@ -5408,7 +5448,7 @@ export const AuthApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
-         * 
+         * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
          * @summary Used to log out the current user.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -5449,6 +5489,15 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
             return localVarFp.authenticationControllerGetCsrfToken(options).then((request) => request(axios, basePath));
         },
         /**
+         * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+         * @summary Get the current session CSRF token for logout
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authenticationControllerGetLogoutCsrfToken(options?: any): AxiosPromise<CsrfTokenResponse> {
+            return localVarFp.authenticationControllerGetLogoutCsrfToken(options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary Info about logged in user.
          * @param {*} [options] Override http request option.
@@ -5468,7 +5517,7 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
             return localVarFp.authenticationControllerLogin(redirectUrl, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
          * @summary Used to log out the current user.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -5506,6 +5555,15 @@ export interface AuthApiInterface {
     authenticationControllerGetCsrfToken(options?: AxiosRequestConfig): AxiosPromise<CsrfTokenResponse>;
 
     /**
+     * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+     * @summary Get the current session CSRF token for logout
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AuthApiInterface
+     */
+    authenticationControllerGetLogoutCsrfToken(options?: AxiosRequestConfig): AxiosPromise<CsrfTokenResponse>;
+
+    /**
      * 
      * @summary Info about logged in user.
      * @param {*} [options] Override http request option.
@@ -5525,7 +5583,7 @@ export interface AuthApiInterface {
     authenticationControllerLogin(redirectUrl?: string, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * 
+     * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
      * @summary Used to log out the current user.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5565,6 +5623,17 @@ export class AuthApi extends BaseAPI implements AuthApiInterface {
     }
 
     /**
+     * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+     * @summary Get the current session CSRF token for logout
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AuthApi
+     */
+    public authenticationControllerGetLogoutCsrfToken(options?: AxiosRequestConfig) {
+        return AuthApiFp(this.configuration).authenticationControllerGetLogoutCsrfToken(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * 
      * @summary Info about logged in user.
      * @param {*} [options] Override http request option.
@@ -5588,7 +5657,7 @@ export class AuthApi extends BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * 
+     * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
      * @summary Used to log out the current user.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

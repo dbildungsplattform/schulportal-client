@@ -1,28 +1,18 @@
-import routes from '@/router/routes';
-import { DOMWrapper, VueWrapper, mount } from '@vue/test-utils';
+import router from '@/router';
+import { DOMWrapper, VueWrapper, flushPromises, mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
-import { nextTick, type Component } from 'vue';
-import { createRouter, createWebHistory, type Router } from 'vue-router';
-import UnknownUserErrorView from './UnknownUserErrorView.vue';
+import { h } from 'vue';
+import { RouterView } from 'vue-router';
+import { VApp } from 'vuetify/components';
 import { useAuthStore } from '@/stores/AuthStore';
 
 let wrapper: VueWrapper | null = null;
-let router: Router;
 
 beforeEach(async () => {
+  vi.spyOn(window, 'scrollTo').mockImplementation((): void => undefined);
   useAuthStore().$reset();
-  router = createRouter({
-    history: createWebHistory(),
-    routes,
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    wrapper?.unmount();
-  });
-
-  router.push('/');
-  await router.isReady();
+  vi.mocked(useAuthStore().logout).mockReset();
+  await router.replace({ name: 'login-error' });
 
   document.body.innerHTML = `
     <div>
@@ -30,15 +20,21 @@ beforeEach(async () => {
     </div>
   `;
 
-  wrapper = mount(UnknownUserErrorView, {
+  wrapper = mount(VApp, {
     attachTo: document.getElementById('app') || '',
     global: {
-      components: {
-        UnknownUserErrorView: UnknownUserErrorView as Component,
-      },
       plugins: [router],
     },
+    slots: {
+      default: h(RouterView),
+    },
   });
+  await flushPromises();
+});
+
+afterEach(() => {
+  wrapper?.unmount();
+  vi.restoreAllMocks();
 });
 
 describe('UnknownUserErrorView', () => {
@@ -62,12 +58,11 @@ describe('UnknownUserErrorView', () => {
     expect(logoutButton?.isVisible()).toBe(true);
     expect(logoutButton?.text()).toEqual('Abmelden');
 
-    const origin: string = window.origin;
-    const clickEvent: MouseEvent = new MouseEvent('click', { bubbles: true });
-    vi.stubGlobal('window', { origin, location: { href: '' } });
-    logoutButton!.element.dispatchEvent(clickEvent);
-    await nextTick();
-    expect(useAuthStore().isLoggingOut).toBe(true);
-    expect(window.location.href).toBe(`${origin}/api/auth/logout`);
+    await logoutButton!.trigger('click');
+    await vi.dynamicImportSettled();
+    await flushPromises();
+
+    expect(router.currentRoute.value.name).toBe('logout');
+    expect(useAuthStore().logout).toHaveBeenCalledOnce();
   });
 });
