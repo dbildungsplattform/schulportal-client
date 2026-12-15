@@ -5,14 +5,10 @@
   import { type BulkErrorList, useBulkErrors } from '@/composables/useBulkErrors';
   import { type BulkOperationStore, useBulkOperationStore } from '@/stores/BulkOperationStore';
   import { type Organisation } from '@/stores/OrganisationStore';
-  import {
-    OperationContext,
-    type PersonenkontextStore,
-    RolleDialogMode,
-    usePersonenkontextStore,
-  } from '@/stores/PersonenkontextStore';
+  import { OperationContext, RolleDialogMode } from '@/stores/PersonenkontextStore';
   import {
     RollenArt,
+    RollenSystemRecht,
     type RolleResponse,
     RolleStore,
     type TranslatedRolleWithAttrs,
@@ -21,7 +17,7 @@
   import type { PersonWithZuordnungen } from '@/stores/types/PersonWithZuordnungen';
   import { toTypedSchema } from '@vee-validate/yup';
   import { type BaseFieldProps, type FormContext, type TypedSchema, useForm } from 'vee-validate';
-  import { computed, type ComputedRef, ref, type Ref, watch } from 'vue';
+  import { computed, type ComputedRef, ref, type Ref } from 'vue';
   import { type Composer, useI18n } from 'vue-i18n';
   import { useDisplay } from 'vuetify';
   import { mixed, object } from 'yup';
@@ -30,7 +26,6 @@
   const { mdAndDown }: { mdAndDown: Ref<boolean> } = useDisplay();
 
   const bulkOperationStore: BulkOperationStore = useBulkOperationStore();
-  const personenkontextStore: PersonenkontextStore = usePersonenkontextStore();
 
   type Props = {
     isDialogVisible: boolean;
@@ -120,19 +115,6 @@
       }
     },
   );
-
-  watch(
-    () => props.selectedOrganisationFromFilter.id,
-    async (newValue: string) => {
-      await personenkontextStore.processWorkflowStep({
-        operationContext: OperationContext.PERSON_BEARBEITEN,
-        organisationId: newValue,
-        rollenIds: props.selectedRolleFromFilter ? [props.selectedRolleFromFilter.id] : [],
-        limit: 25,
-      });
-    },
-    { immediate: true },
-  );
 </script>
 
 <template>
@@ -155,6 +137,7 @@
             v-if="bulkOperationStore.currentOperation?.progress === 0"
             ref="personenkontext-create"
             :operation-context="OperationContext.PERSON_BEARBEITEN"
+            :organisation-search-permission="RollenSystemRecht.PersonenVerwalten"
             :rolleDialogMode="RolleDialogMode.UNASSIGN"
             :show-headline="false"
             :selected-organisation="selectedOrganisationFromFilter"
