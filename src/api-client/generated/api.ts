@@ -193,12 +193,6 @@ export interface CreateOrganisationBodyParams {
      */
     'administriertVon': string;
     /**
-     * 
-     * @type {string}
-     * @memberof CreateOrganisationBodyParams
-     */
-    'zugehoerigZu': string;
-    /**
      * Only allowed for SCHULE. Required when creating a SCHULE.
      * @type {string}
      * @memberof CreateOrganisationBodyParams
@@ -892,11 +886,8 @@ export const DbiamOrganisationErrorI18nKeyEnum = {
     KennungEnthaeltLeerzeichen: 'KENNUNG_ENTHAELT_LEERZEICHEN',
     EmailAdressOnOrganisationTyp: 'EMAIL_ADRESS_ON_ORGANISATION_TYP',
     NewerVersionOrganisation: 'NEWER_VERSION_ORGANISATION',
-    OrganisationWechseltTeilbaum: 'ORGANISATION_WECHSELT_TEILBAUM',
-    OrganisationZuweisungFehler: 'ORGANISATION_ZUWEISUNG_FEHLER',
     SchultraegerNameEindeutig: 'SCHULTRAEGER_NAME_EINDEUTIG',
     OrganisationHatKinder: 'ORGANISATION_HAT_KINDER',
-    OrganisationHatZugehoerige: 'ORGANISATION_HAT_ZUGEHOERIGE',
     OrganisationHatRollen: 'ORGANISATION_HAT_ROLLEN',
     OrganisationHatPersonenkontexte: 'ORGANISATION_HAT_PERSONENKONTEXTE',
     OrganisationHatAngebote: 'ORGANISATION_HAT_ANGEBOTE',
@@ -949,37 +940,6 @@ export const DbiamPersonErrorI18nKeyEnum = {
 
 export type DbiamPersonErrorI18nKeyEnum = typeof DbiamPersonErrorI18nKeyEnum[keyof typeof DbiamPersonErrorI18nKeyEnum];
 
-/**
- * 
- * @export
- * @interface DbiamPersonenkontextBodyParams
- */
-export interface DbiamPersonenkontextBodyParams {
-    /**
-     * 
-     * @type {string}
-     * @memberof DbiamPersonenkontextBodyParams
-     */
-    'personId': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DbiamPersonenkontextBodyParams
-     */
-    'organisationId': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DbiamPersonenkontextBodyParams
-     */
-    'rolleId': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof DbiamPersonenkontextBodyParams
-     */
-    'befristung'?: string;
-}
 /**
  * 
  * @export
@@ -1104,39 +1064,6 @@ export const DbiamRolleErrorI18nKeyEnum = {
 } as const;
 
 export type DbiamRolleErrorI18nKeyEnum = typeof DbiamRolleErrorI18nKeyEnum[keyof typeof DbiamRolleErrorI18nKeyEnum];
-
-/**
- * 
- * @export
- * @interface DbiamUpdatePersonenkontexteBodyParams
- */
-export interface DbiamUpdatePersonenkontexteBodyParams {
-    /**
-     * Date of the most recent changed personenkontext
-     * @type {string}
-     * @memberof DbiamUpdatePersonenkontexteBodyParams
-     */
-    'lastModified'?: string | null;
-    /**
-     * The amount of personenkontexte
-     * @type {number}
-     * @memberof DbiamUpdatePersonenkontexteBodyParams
-     */
-    'count': number;
-    /**
-     * 
-     * @type {Array<DbiamPersonenkontextBodyParams>}
-     * @memberof DbiamUpdatePersonenkontexteBodyParams
-     */
-    'personenkontexte': Array<DbiamPersonenkontextBodyParams>;
-    /**
-     * 
-     * @type {OperationContext}
-     * @memberof DbiamUpdatePersonenkontexteBodyParams
-     */
-    'operationContext': OperationContext;
-}
-
 
 /**
  * 
@@ -1566,6 +1493,31 @@ export interface ImportvorgangByIdBodyParams {
 /**
  * 
  * @export
+ * @interface LandesbedienstetenzuordnungHinzufuegenBodyParams
+ */
+export interface LandesbedienstetenzuordnungHinzufuegenBodyParams {
+    /**
+     * Date of the most recently changed Zuordnung.
+     * @type {string}
+     * @memberof LandesbedienstetenzuordnungHinzufuegenBodyParams
+     */
+    'lastModified'?: string | null;
+    /**
+     * Number of Zuordnungen in the current snapshot.
+     * @type {number}
+     * @memberof LandesbedienstetenzuordnungHinzufuegenBodyParams
+     */
+    'count': number;
+    /**
+     * New Zuordnungen only.
+     * @type {Array<PersonenzuordnungBodyParams>}
+     * @memberof LandesbedienstetenzuordnungHinzufuegenBodyParams
+     */
+    'personenkontexte': Array<PersonenzuordnungBodyParams>;
+}
+/**
+ * 
+ * @export
  * @interface LockUserBodyParams
  */
 export interface LockUserBodyParams {
@@ -1929,53 +1881,6 @@ export type MeldungResponseStatusEnum = typeof MeldungResponseStatusEnum[keyof t
 /**
  * 
  * @export
- * @enum {string}
- */
-
-export const OperationContext = {
-    PersonAnlegen: 'PERSON_ANLEGEN',
-    PersonBearbeiten: 'PERSON_BEARBEITEN',
-    LandesbedienstetenKontextErweitern: 'LANDESBEDIENSTETEN_KONTEXT_ERWEITERN'
-} as const;
-
-export type OperationContext = typeof OperationContext[keyof typeof OperationContext];
-
-
-/**
- * 
- * @export
- * @interface OrganisationByIdBodyParams
- */
-export interface OrganisationByIdBodyParams {
-    /**
-     * The id of an organization
-     * @type {string}
-     * @memberof OrganisationByIdBodyParams
-     */
-    'organisationId': string;
-}
-/**
- * 
- * @export
- * @interface OrganisationByNameBodyParams
- */
-export interface OrganisationByNameBodyParams {
-    /**
-     * 
-     * @type {string}
-     * @memberof OrganisationByNameBodyParams
-     */
-    'name': string;
-    /**
-     * The version for the organisation.
-     * @type {number}
-     * @memberof OrganisationByNameBodyParams
-     */
-    'version': number;
-}
-/**
- * 
- * @export
  * @interface OrganisationControllerFindOrganizations200Response
  */
 export interface OrganisationControllerFindOrganizations200Response {
@@ -2066,12 +1971,6 @@ export interface OrganisationResponse {
      * @memberof OrganisationResponse
      */
     'administriertVon': string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof OrganisationResponse
-     */
-    'zugehoerigZu': string | null;
     /**
      * 
      * @type {string}
@@ -3710,37 +3609,6 @@ export interface PersonenkontextRolleFieldsResponse {
 /**
  * 
  * @export
- * @interface PersonenkontextWorkflowResponse
- */
-export interface PersonenkontextWorkflowResponse {
-    /**
-     * List of available organisations.
-     * @type {Array<OrganisationResponseLegacy>}
-     * @memberof PersonenkontextWorkflowResponse
-     */
-    'organisations': Array<OrganisationResponseLegacy>;
-    /**
-     * Selected organisation.
-     * @type {string}
-     * @memberof PersonenkontextWorkflowResponse
-     */
-    'selectedOrganisation': string | null;
-    /**
-     * Selected rollen.
-     * @type {Array<string>}
-     * @memberof PersonenkontextWorkflowResponse
-     */
-    'selectedRollen': Array<string> | null;
-    /**
-     * Indicates whether the commit action can be performed.
-     * @type {boolean}
-     * @memberof PersonenkontextWorkflowResponse
-     */
-    'canCommit': boolean;
-}
-/**
- * 
- * @export
  * @interface PersonenkontexteUpdateResponse
  */
 export interface PersonenkontexteUpdateResponse {
@@ -3776,6 +3644,56 @@ export interface PersonenuebersichtBodyParams {
      * @memberof PersonenuebersichtBodyParams
      */
     'personIds': Array<string>;
+}
+/**
+ * 
+ * @export
+ * @interface PersonenzuordnungBodyParams
+ */
+export interface PersonenzuordnungBodyParams {
+    /**
+     * 
+     * @type {string}
+     * @memberof PersonenzuordnungBodyParams
+     */
+    'organisationId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PersonenzuordnungBodyParams
+     */
+    'rolleId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PersonenzuordnungBodyParams
+     */
+    'befristung'?: string;
+}
+/**
+ * 
+ * @export
+ * @interface PersonenzuordnungenBearbeitenBodyParams
+ */
+export interface PersonenzuordnungenBearbeitenBodyParams {
+    /**
+     * Date of the most recently changed Zuordnung.
+     * @type {string}
+     * @memberof PersonenzuordnungenBearbeitenBodyParams
+     */
+    'lastModified'?: string | null;
+    /**
+     * Number of Zuordnungen in the current snapshot.
+     * @type {number}
+     * @memberof PersonenzuordnungenBearbeitenBodyParams
+     */
+    'count': number;
+    /**
+     * Complete desired Zuordnungen set.
+     * @type {Array<PersonenzuordnungBodyParams>}
+     * @memberof PersonenzuordnungenBearbeitenBodyParams
+     */
+    'personenkontexte': Array<PersonenzuordnungBodyParams>;
 }
 /**
  * 
@@ -4813,58 +4731,20 @@ export interface UpdateOrganisationBodyParams {
      * @type {string}
      * @memberof UpdateOrganisationBodyParams
      */
-    'administriertVon': string;
+    'name'?: string;
     /**
-     * 
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'zugehoerigZu': string;
-    /**
-     * Only allowed for SCHULE. Required when creating a SCHULE.
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'kennung'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'name': string;
-    /**
-     * 
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'namensergaenzung'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'kuerzel'?: string;
-    /**
-     * 
-     * @type {OrganisationsTyp}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'typ': OrganisationsTyp;
-    /**
-     * 
-     * @type {TraegerschaftTyp}
-     * @memberof UpdateOrganisationBodyParams
-     */
-    'traegerschaft'?: TraegerschaftTyp;
-    /**
-     * 
+     * School email address; send an empty string to clear it.
      * @type {string}
      * @memberof UpdateOrganisationBodyParams
      */
     'emailAdress'?: string;
+    /**
+     * The expected version of the organisation.
+     * @type {number}
+     * @memberof UpdateOrganisationBodyParams
+     */
+    'version'?: number;
 }
-
-
 /**
  * 
  * @export
@@ -8532,53 +8412,6 @@ export const OrganisationenApiAxiosParamCreator = function (configuration?: Conf
     return {
         /**
          * 
-         * @param {string} organisationId The ID of the parent organisation to which another organisation will be added as a subordinate.
-         * @param {OrganisationByIdBodyParams} organisationByIdBodyParams The ID of the child organisation that will be assigned to the parent organisation.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        organisationControllerAddZugehoerigeOrganisation: async (organisationId: string, organisationByIdBodyParams: OrganisationByIdBodyParams, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'organisationId' is not null or undefined
-            assertParamExists('organisationControllerAddZugehoerigeOrganisation', 'organisationId', organisationId)
-            // verify required parameter 'organisationByIdBodyParams' is not null or undefined
-            assertParamExists('organisationControllerAddZugehoerigeOrganisation', 'organisationByIdBodyParams', organisationByIdBodyParams)
-            const localVarPath = `/api/organisationen/{organisationId}/zugehoerig`
-                .replace(`{${"organisationId"}}`, encodeURIComponent(String(organisationId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            // authentication oauth2 required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(organisationByIdBodyParams, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
          * @param {CreateOrganisationBodyParams} createOrganisationBodyParams 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -8884,14 +8717,13 @@ export const OrganisationenApiAxiosParamCreator = function (configuration?: Conf
          * @param {Array<RollenSystemRechtEnum>} [systemrechte] 
          * @param {Array<OrganisationsTyp>} [excludeTyp] 
          * @param {Array<string>} [administriertVon] 
-         * @param {Array<string>} [zugehoerigZu] Liefert die Kind-Organisationen, die den angegebenen IDs zugehörig sind.
          * @param {'asc' | 'desc'} [sortOrder] Order to sort by.
          * @param {'name' | 'kennung'} [sortField] Field to sort by.
          * @param {boolean} [getChildrenRecursively] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        organisationControllerFindOrganizations: async (offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, zugehoerigZu?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        organisationControllerFindOrganizations: async (offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/organisationen`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -8946,10 +8778,6 @@ export const OrganisationenApiAxiosParamCreator = function (configuration?: Conf
 
             if (administriertVon) {
                 localVarQueryParameter['administriertVon'] = administriertVon;
-            }
-
-            if (zugehoerigZu) {
-                localVarQueryParameter['zugehoerigZu'] = zugehoerigZu;
             }
 
             if (sortOrder !== undefined) {
@@ -9216,47 +9044,6 @@ export const OrganisationenApiAxiosParamCreator = function (configuration?: Conf
             };
         },
         /**
-         * 
-         * @param {string} organisationId The id of an organization
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        organisationControllerGetZugehoerigeOrganisationen: async (organisationId: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'organisationId' is not null or undefined
-            assertParamExists('organisationControllerGetZugehoerigeOrganisationen', 'organisationId', organisationId)
-            const localVarPath = `/api/organisationen/{organisationId}/zugehoerig`
-                .replace(`{${"organisationId"}}`, encodeURIComponent(String(organisationId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            // authentication oauth2 required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
          * Search organisations that may be linked to the requested organisation.
          * @summary 
          * @param {string} organisationId The id of an organization
@@ -9334,7 +9121,7 @@ export const OrganisationenApiAxiosParamCreator = function (configuration?: Conf
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -9360,53 +9147,6 @@ export const OrganisationenApiAxiosParamCreator = function (configuration?: Conf
                 options: localVarRequestOptions,
             };
         },
-        /**
-         * 
-         * @param {string} organisationId The id of an organization
-         * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        organisationControllerUpdateOrganisationName: async (organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'organisationId' is not null or undefined
-            assertParamExists('organisationControllerUpdateOrganisationName', 'organisationId', organisationId)
-            // verify required parameter 'organisationByNameBodyParams' is not null or undefined
-            assertParamExists('organisationControllerUpdateOrganisationName', 'organisationByNameBodyParams', organisationByNameBodyParams)
-            const localVarPath = `/api/organisationen/{organisationId}/name`
-                .replace(`{${"organisationId"}}`, encodeURIComponent(String(organisationId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            // authentication oauth2 required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(organisationByNameBodyParams, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
     }
 };
 
@@ -9417,17 +9157,6 @@ export const OrganisationenApiAxiosParamCreator = function (configuration?: Conf
 export const OrganisationenApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = OrganisationenApiAxiosParamCreator(configuration)
     return {
-        /**
-         * 
-         * @param {string} organisationId The ID of the parent organisation to which another organisation will be added as a subordinate.
-         * @param {OrganisationByIdBodyParams} organisationByIdBodyParams The ID of the child organisation that will be assigned to the parent organisation.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async organisationControllerAddZugehoerigeOrganisation(organisationId: string, organisationByIdBodyParams: OrganisationByIdBodyParams, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.organisationControllerAddZugehoerigeOrganisation(organisationId, organisationByIdBodyParams, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
-        },
         /**
          * 
          * @param {CreateOrganisationBodyParams} createOrganisationBodyParams 
@@ -9512,15 +9241,14 @@ export const OrganisationenApiFp = function(configuration?: Configuration) {
          * @param {Array<RollenSystemRechtEnum>} [systemrechte] 
          * @param {Array<OrganisationsTyp>} [excludeTyp] 
          * @param {Array<string>} [administriertVon] 
-         * @param {Array<string>} [zugehoerigZu] Liefert die Kind-Organisationen, die den angegebenen IDs zugehörig sind.
          * @param {'asc' | 'desc'} [sortOrder] Order to sort by.
          * @param {'name' | 'kennung'} [sortField] Field to sort by.
          * @param {boolean} [getChildrenRecursively] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async organisationControllerFindOrganizations(offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, zugehoerigZu?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganisationControllerFindOrganizations200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.organisationControllerFindOrganizations(offset, limit, kennung, name, searchString, typ, systemrechte, excludeTyp, administriertVon, zugehoerigZu, sortOrder, sortField, getChildrenRecursively, options);
+        async organisationControllerFindOrganizations(offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganisationControllerFindOrganizations200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.organisationControllerFindOrganizations(offset, limit, kennung, name, searchString, typ, systemrechte, excludeTyp, administriertVon, sortOrder, sortField, getChildrenRecursively, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
@@ -9581,16 +9309,6 @@ export const OrganisationenApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
-         * 
-         * @param {string} organisationId The id of an organization
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async organisationControllerGetZugehoerigeOrganisationen(organisationId: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganisationControllerFindOrganizations200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.organisationControllerGetZugehoerigeOrganisationen(organisationId, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
-        },
-        /**
          * Search organisations that may be linked to the requested organisation.
          * @summary 
          * @param {string} organisationId The id of an organization
@@ -9615,17 +9333,6 @@ export const OrganisationenApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.organisationControllerUpdateOrganisation(organisationId, updateOrganisationBodyParams, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
-        /**
-         * 
-         * @param {string} organisationId The id of an organization
-         * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async organisationControllerUpdateOrganisationName(organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganisationResponseLegacy>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.organisationControllerUpdateOrganisationName(organisationId, organisationByNameBodyParams, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
-        },
     }
 };
 
@@ -9636,16 +9343,6 @@ export const OrganisationenApiFp = function(configuration?: Configuration) {
 export const OrganisationenApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = OrganisationenApiFp(configuration)
     return {
-        /**
-         * 
-         * @param {string} organisationId The ID of the parent organisation to which another organisation will be added as a subordinate.
-         * @param {OrganisationByIdBodyParams} organisationByIdBodyParams The ID of the child organisation that will be assigned to the parent organisation.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        organisationControllerAddZugehoerigeOrganisation(organisationId: string, organisationByIdBodyParams: OrganisationByIdBodyParams, options?: any): AxiosPromise<void> {
-            return localVarFp.organisationControllerAddZugehoerigeOrganisation(organisationId, organisationByIdBodyParams, options).then((request) => request(axios, basePath));
-        },
         /**
          * 
          * @param {CreateOrganisationBodyParams} createOrganisationBodyParams 
@@ -9723,15 +9420,14 @@ export const OrganisationenApiFactory = function (configuration?: Configuration,
          * @param {Array<RollenSystemRechtEnum>} [systemrechte] 
          * @param {Array<OrganisationsTyp>} [excludeTyp] 
          * @param {Array<string>} [administriertVon] 
-         * @param {Array<string>} [zugehoerigZu] Liefert die Kind-Organisationen, die den angegebenen IDs zugehörig sind.
          * @param {'asc' | 'desc'} [sortOrder] Order to sort by.
          * @param {'name' | 'kennung'} [sortField] Field to sort by.
          * @param {boolean} [getChildrenRecursively] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        organisationControllerFindOrganizations(offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, zugehoerigZu?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options?: any): AxiosPromise<OrganisationControllerFindOrganizations200Response> {
-            return localVarFp.organisationControllerFindOrganizations(offset, limit, kennung, name, searchString, typ, systemrechte, excludeTyp, administriertVon, zugehoerigZu, sortOrder, sortField, getChildrenRecursively, options).then((request) => request(axios, basePath));
+        organisationControllerFindOrganizations(offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options?: any): AxiosPromise<OrganisationControllerFindOrganizations200Response> {
+            return localVarFp.organisationControllerFindOrganizations(offset, limit, kennung, name, searchString, typ, systemrechte, excludeTyp, administriertVon, sortOrder, sortField, getChildrenRecursively, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -9786,15 +9482,6 @@ export const OrganisationenApiFactory = function (configuration?: Configuration,
             return localVarFp.organisationControllerGetRootOrganisation(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
-         * @param {string} organisationId The id of an organization
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        organisationControllerGetZugehoerigeOrganisationen(organisationId: string, options?: any): AxiosPromise<OrganisationControllerFindOrganizations200Response> {
-            return localVarFp.organisationControllerGetZugehoerigeOrganisationen(organisationId, options).then((request) => request(axios, basePath));
-        },
-        /**
          * Search organisations that may be linked to the requested organisation.
          * @summary 
          * @param {string} organisationId The id of an organization
@@ -9817,16 +9504,6 @@ export const OrganisationenApiFactory = function (configuration?: Configuration,
         organisationControllerUpdateOrganisation(organisationId: string, updateOrganisationBodyParams: UpdateOrganisationBodyParams, options?: any): AxiosPromise<OrganisationResponse> {
             return localVarFp.organisationControllerUpdateOrganisation(organisationId, updateOrganisationBodyParams, options).then((request) => request(axios, basePath));
         },
-        /**
-         * 
-         * @param {string} organisationId The id of an organization
-         * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        organisationControllerUpdateOrganisationName(organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options?: any): AxiosPromise<OrganisationResponseLegacy> {
-            return localVarFp.organisationControllerUpdateOrganisationName(organisationId, organisationByNameBodyParams, options).then((request) => request(axios, basePath));
-        },
     };
 };
 
@@ -9836,16 +9513,6 @@ export const OrganisationenApiFactory = function (configuration?: Configuration,
  * @interface OrganisationenApi
  */
 export interface OrganisationenApiInterface {
-    /**
-     * 
-     * @param {string} organisationId The ID of the parent organisation to which another organisation will be added as a subordinate.
-     * @param {OrganisationByIdBodyParams} organisationByIdBodyParams The ID of the child organisation that will be assigned to the parent organisation.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof OrganisationenApiInterface
-     */
-    organisationControllerAddZugehoerigeOrganisation(organisationId: string, organisationByIdBodyParams: OrganisationByIdBodyParams, options?: AxiosRequestConfig): AxiosPromise<void>;
-
     /**
      * 
      * @param {CreateOrganisationBodyParams} createOrganisationBodyParams 
@@ -9923,7 +9590,6 @@ export interface OrganisationenApiInterface {
      * @param {Array<RollenSystemRechtEnum>} [systemrechte] 
      * @param {Array<OrganisationsTyp>} [excludeTyp] 
      * @param {Array<string>} [administriertVon] 
-     * @param {Array<string>} [zugehoerigZu] Liefert die Kind-Organisationen, die den angegebenen IDs zugehörig sind.
      * @param {'asc' | 'desc'} [sortOrder] Order to sort by.
      * @param {'name' | 'kennung'} [sortField] Field to sort by.
      * @param {boolean} [getChildrenRecursively] 
@@ -9931,7 +9597,7 @@ export interface OrganisationenApiInterface {
      * @throws {RequiredError}
      * @memberof OrganisationenApiInterface
      */
-    organisationControllerFindOrganizations(offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, zugehoerigZu?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options?: AxiosRequestConfig): AxiosPromise<OrganisationControllerFindOrganizations200Response>;
+    organisationControllerFindOrganizations(offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options?: AxiosRequestConfig): AxiosPromise<OrganisationControllerFindOrganizations200Response>;
 
     /**
      * 
@@ -9986,15 +9652,6 @@ export interface OrganisationenApiInterface {
     organisationControllerGetRootOrganisation(options?: AxiosRequestConfig): AxiosPromise<OrganisationResponse>;
 
     /**
-     * 
-     * @param {string} organisationId The id of an organization
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof OrganisationenApiInterface
-     */
-    organisationControllerGetZugehoerigeOrganisationen(organisationId: string, options?: AxiosRequestConfig): AxiosPromise<OrganisationControllerFindOrganizations200Response>;
-
-    /**
      * Search organisations that may be linked to the requested organisation.
      * @summary 
      * @param {string} organisationId The id of an organization
@@ -10017,16 +9674,6 @@ export interface OrganisationenApiInterface {
      */
     organisationControllerUpdateOrganisation(organisationId: string, updateOrganisationBodyParams: UpdateOrganisationBodyParams, options?: AxiosRequestConfig): AxiosPromise<OrganisationResponse>;
 
-    /**
-     * 
-     * @param {string} organisationId The id of an organization
-     * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof OrganisationenApiInterface
-     */
-    organisationControllerUpdateOrganisationName(organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options?: AxiosRequestConfig): AxiosPromise<OrganisationResponseLegacy>;
-
 }
 
 /**
@@ -10036,18 +9683,6 @@ export interface OrganisationenApiInterface {
  * @extends {BaseAPI}
  */
 export class OrganisationenApi extends BaseAPI implements OrganisationenApiInterface {
-    /**
-     * 
-     * @param {string} organisationId The ID of the parent organisation to which another organisation will be added as a subordinate.
-     * @param {OrganisationByIdBodyParams} organisationByIdBodyParams The ID of the child organisation that will be assigned to the parent organisation.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof OrganisationenApi
-     */
-    public organisationControllerAddZugehoerigeOrganisation(organisationId: string, organisationByIdBodyParams: OrganisationByIdBodyParams, options?: AxiosRequestConfig) {
-        return OrganisationenApiFp(this.configuration).organisationControllerAddZugehoerigeOrganisation(organisationId, organisationByIdBodyParams, options).then((request) => request(this.axios, this.basePath));
-    }
-
     /**
      * 
      * @param {CreateOrganisationBodyParams} createOrganisationBodyParams 
@@ -10139,7 +9774,6 @@ export class OrganisationenApi extends BaseAPI implements OrganisationenApiInter
      * @param {Array<RollenSystemRechtEnum>} [systemrechte] 
      * @param {Array<OrganisationsTyp>} [excludeTyp] 
      * @param {Array<string>} [administriertVon] 
-     * @param {Array<string>} [zugehoerigZu] Liefert die Kind-Organisationen, die den angegebenen IDs zugehörig sind.
      * @param {'asc' | 'desc'} [sortOrder] Order to sort by.
      * @param {'name' | 'kennung'} [sortField] Field to sort by.
      * @param {boolean} [getChildrenRecursively] 
@@ -10147,8 +9781,8 @@ export class OrganisationenApi extends BaseAPI implements OrganisationenApiInter
      * @throws {RequiredError}
      * @memberof OrganisationenApi
      */
-    public organisationControllerFindOrganizations(offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, zugehoerigZu?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options?: AxiosRequestConfig) {
-        return OrganisationenApiFp(this.configuration).organisationControllerFindOrganizations(offset, limit, kennung, name, searchString, typ, systemrechte, excludeTyp, administriertVon, zugehoerigZu, sortOrder, sortField, getChildrenRecursively, options).then((request) => request(this.axios, this.basePath));
+    public organisationControllerFindOrganizations(offset?: number, limit?: number, kennung?: string, name?: string, searchString?: string, typ?: OrganisationsTyp, systemrechte?: Array<RollenSystemRechtEnum>, excludeTyp?: Array<OrganisationsTyp>, administriertVon?: Array<string>, sortOrder?: 'asc' | 'desc', sortField?: 'name' | 'kennung', getChildrenRecursively?: boolean, options?: AxiosRequestConfig) {
+        return OrganisationenApiFp(this.configuration).organisationControllerFindOrganizations(offset, limit, kennung, name, searchString, typ, systemrechte, excludeTyp, administriertVon, sortOrder, sortField, getChildrenRecursively, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -10214,17 +9848,6 @@ export class OrganisationenApi extends BaseAPI implements OrganisationenApiInter
     }
 
     /**
-     * 
-     * @param {string} organisationId The id of an organization
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof OrganisationenApi
-     */
-    public organisationControllerGetZugehoerigeOrganisationen(organisationId: string, options?: AxiosRequestConfig) {
-        return OrganisationenApiFp(this.configuration).organisationControllerGetZugehoerigeOrganisationen(organisationId, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
      * Search organisations that may be linked to the requested organisation.
      * @summary 
      * @param {string} organisationId The id of an organization
@@ -10249,18 +9872,6 @@ export class OrganisationenApi extends BaseAPI implements OrganisationenApiInter
      */
     public organisationControllerUpdateOrganisation(organisationId: string, updateOrganisationBodyParams: UpdateOrganisationBodyParams, options?: AxiosRequestConfig) {
         return OrganisationenApiFp(this.configuration).organisationControllerUpdateOrganisation(organisationId, updateOrganisationBodyParams, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {string} organisationId The id of an organization
-     * @param {OrganisationByNameBodyParams} organisationByNameBodyParams 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof OrganisationenApi
-     */
-    public organisationControllerUpdateOrganisationName(organisationId: string, organisationByNameBodyParams: OrganisationByNameBodyParams, options?: AxiosRequestConfig) {
-        return OrganisationenApiFp(this.configuration).organisationControllerUpdateOrganisationName(organisationId, organisationByNameBodyParams, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -11204,6 +10815,110 @@ export const PersonenApiAxiosParamCreator = function (configuration?: Configurat
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        personenkontextControllerAddLandesbedienstetenzuordnung: async (personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'personId' is not null or undefined
+            assertParamExists('personenkontextControllerAddLandesbedienstetenzuordnung', 'personId', personId)
+            // verify required parameter 'landesbedienstetenzuordnungHinzufuegenBodyParams' is not null or undefined
+            assertParamExists('personenkontextControllerAddLandesbedienstetenzuordnung', 'landesbedienstetenzuordnungHinzufuegenBodyParams', landesbedienstetenzuordnungHinzufuegenBodyParams)
+            const localVarPath = `/api/personen/{personId}/landesbedienstetenzuordnungen`
+                .replace(`{${"personId"}}`, encodeURIComponent(String(personId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            // authentication oauth2 required
+            // oauth required
+            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
+
+            if (personalnummer !== undefined) {
+                localVarQueryParameter['personalnummer'] = personalnummer;
+            }
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(landesbedienstetenzuordnungHinzufuegenBodyParams, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        personenkontextControllerEditPersonenzuordnungen: async (personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'personId' is not null or undefined
+            assertParamExists('personenkontextControllerEditPersonenzuordnungen', 'personId', personId)
+            // verify required parameter 'personenzuordnungenBearbeitenBodyParams' is not null or undefined
+            assertParamExists('personenkontextControllerEditPersonenzuordnungen', 'personenzuordnungenBearbeitenBodyParams', personenzuordnungenBearbeitenBodyParams)
+            const localVarPath = `/api/personen/{personId}/personenkontexte`
+                .replace(`{${"personId"}}`, encodeURIComponent(String(personId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            // authentication oauth2 required
+            // oauth required
+            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
+
+            if (personalnummer !== undefined) {
+                localVarQueryParameter['personalnummer'] = personalnummer;
+            }
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(personenzuordnungenBearbeitenBodyParams, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -11369,6 +11084,30 @@ export const PersonenApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.personControllerUpdatePerson(personId, updatePersonBodyParams, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async personenkontextControllerAddLandesbedienstetenzuordnung(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonenkontexteUpdateResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.personenkontextControllerAddLandesbedienstetenzuordnung(personId, landesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async personenkontextControllerEditPersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonenkontexteUpdateResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.personenkontextControllerEditPersonenzuordnungen(personId, personenzuordnungenBearbeitenBodyParams, personalnummer, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
     }
 };
 
@@ -11521,6 +11260,28 @@ export const PersonenApiFactory = function (configuration?: Configuration, baseP
         personControllerUpdatePerson(personId: string, updatePersonBodyParams: UpdatePersonBodyParams, options?: any): AxiosPromise<PersonendatensatzResponse> {
             return localVarFp.personControllerUpdatePerson(personId, updatePersonBodyParams, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        personenkontextControllerAddLandesbedienstetenzuordnung(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: any): AxiosPromise<PersonenkontexteUpdateResponse> {
+            return localVarFp.personenkontextControllerAddLandesbedienstetenzuordnung(personId, landesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string} personId The ID for the person.
+         * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+         * @param {string} [personalnummer] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        personenkontextControllerEditPersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: any): AxiosPromise<PersonenkontexteUpdateResponse> {
+            return localVarFp.personenkontextControllerEditPersonenzuordnungen(personId, personenzuordnungenBearbeitenBodyParams, personalnummer, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -11671,6 +11432,28 @@ export interface PersonenApiInterface {
      * @memberof PersonenApiInterface
      */
     personControllerUpdatePerson(personId: string, updatePersonBodyParams: UpdatePersonBodyParams, options?: AxiosRequestConfig): AxiosPromise<PersonendatensatzResponse>;
+
+    /**
+     * 
+     * @param {string} personId The ID for the person.
+     * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+     * @param {string} [personalnummer] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PersonenApiInterface
+     */
+    personenkontextControllerAddLandesbedienstetenzuordnung(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): AxiosPromise<PersonenkontexteUpdateResponse>;
+
+    /**
+     * 
+     * @param {string} personId The ID for the person.
+     * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+     * @param {string} [personalnummer] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PersonenApiInterface
+     */
+    personenkontextControllerEditPersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: AxiosRequestConfig): AxiosPromise<PersonenkontexteUpdateResponse>;
 
 }
 
@@ -11847,6 +11630,32 @@ export class PersonenApi extends BaseAPI implements PersonenApiInterface {
      */
     public personControllerUpdatePerson(personId: string, updatePersonBodyParams: UpdatePersonBodyParams, options?: AxiosRequestConfig) {
         return PersonenApiFp(this.configuration).personControllerUpdatePerson(personId, updatePersonBodyParams, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string} personId The ID for the person.
+     * @param {LandesbedienstetenzuordnungHinzufuegenBodyParams} landesbedienstetenzuordnungHinzufuegenBodyParams 
+     * @param {string} [personalnummer] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PersonenApi
+     */
+    public personenkontextControllerAddLandesbedienstetenzuordnung(personId: string, landesbedienstetenzuordnungHinzufuegenBodyParams: LandesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer?: string, options?: AxiosRequestConfig) {
+        return PersonenApiFp(this.configuration).personenkontextControllerAddLandesbedienstetenzuordnung(personId, landesbedienstetenzuordnungHinzufuegenBodyParams, personalnummer, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string} personId The ID for the person.
+     * @param {PersonenzuordnungenBearbeitenBodyParams} personenzuordnungenBearbeitenBodyParams 
+     * @param {string} [personalnummer] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PersonenApi
+     */
+    public personenkontextControllerEditPersonenzuordnungen(personId: string, personenzuordnungenBearbeitenBodyParams: PersonenzuordnungenBearbeitenBodyParams, personalnummer?: string, options?: AxiosRequestConfig) {
+        return PersonenApiFp(this.configuration).personenkontextControllerEditPersonenzuordnungen(personId, personenzuordnungenBearbeitenBodyParams, personalnummer, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -12095,58 +11904,6 @@ export const PersonenkontextApiAxiosParamCreator = function (configuration?: Con
     return {
         /**
          * 
-         * @param {string} personId The ID for the person.
-         * @param {DbiamUpdatePersonenkontexteBodyParams} dbiamUpdatePersonenkontexteBodyParams 
-         * @param {string} [personalnummer] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        dbiamPersonenkontextWorkflowControllerCommit: async (personId: string, dbiamUpdatePersonenkontexteBodyParams: DbiamUpdatePersonenkontexteBodyParams, personalnummer?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'personId' is not null or undefined
-            assertParamExists('dbiamPersonenkontextWorkflowControllerCommit', 'personId', personId)
-            // verify required parameter 'dbiamUpdatePersonenkontexteBodyParams' is not null or undefined
-            assertParamExists('dbiamPersonenkontextWorkflowControllerCommit', 'dbiamUpdatePersonenkontexteBodyParams', dbiamUpdatePersonenkontexteBodyParams)
-            const localVarPath = `/api/personenkontext-workflow/{personId}`
-                .replace(`{${"personId"}}`, encodeURIComponent(String(personId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            // authentication oauth2 required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
-
-            if (personalnummer !== undefined) {
-                localVarQueryParameter['personalnummer'] = personalnummer;
-            }
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(dbiamUpdatePersonenkontexteBodyParams, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
          * @param {DbiamCreatePersonWithPersonenkontexteBodyParams} dbiamCreatePersonWithPersonenkontexteBodyParams 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -12188,75 +11945,6 @@ export const PersonenkontextApiAxiosParamCreator = function (configuration?: Con
                 options: localVarRequestOptions,
             };
         },
-        /**
-         * 
-         * @param {OperationContext} operationContext The context in which this request happens. Affects permission checks.
-         * @param {string} [personId] ID of the person to be modified
-         * @param {string} [organisationId] ID of the organisation where the Personenkontexte should be created
-         * @param {Array<string>} [rollenIds] IDs of the selected rollen.
-         * @param {string} [organisationName] Organisation/SSK name used to filter for schulstrukturknoten in personenkontext.
-         * @param {number} [limit] The limit for the returned organisations.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        dbiamPersonenkontextWorkflowControllerProcessStep: async (operationContext: OperationContext, personId?: string, organisationId?: string, rollenIds?: Array<string>, organisationName?: string, limit?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'operationContext' is not null or undefined
-            assertParamExists('dbiamPersonenkontextWorkflowControllerProcessStep', 'operationContext', operationContext)
-            const localVarPath = `/api/personenkontext-workflow/step`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            // authentication oauth2 required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "oauth2", [], configuration)
-
-            if (operationContext !== undefined) {
-                localVarQueryParameter['operationContext'] = operationContext;
-            }
-
-            if (personId !== undefined) {
-                localVarQueryParameter['personId'] = personId;
-            }
-
-            if (organisationId !== undefined) {
-                localVarQueryParameter['organisationId'] = organisationId;
-            }
-
-            if (rollenIds) {
-                localVarQueryParameter['rollenIds'] = rollenIds;
-            }
-
-            if (organisationName !== undefined) {
-                localVarQueryParameter['organisationName'] = organisationName;
-            }
-
-            if (limit !== undefined) {
-                localVarQueryParameter['limit'] = limit;
-            }
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
     }
 };
 
@@ -12269,39 +11957,12 @@ export const PersonenkontextApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @param {string} personId The ID for the person.
-         * @param {DbiamUpdatePersonenkontexteBodyParams} dbiamUpdatePersonenkontexteBodyParams 
-         * @param {string} [personalnummer] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async dbiamPersonenkontextWorkflowControllerCommit(personId: string, dbiamUpdatePersonenkontexteBodyParams: DbiamUpdatePersonenkontexteBodyParams, personalnummer?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonenkontexteUpdateResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.dbiamPersonenkontextWorkflowControllerCommit(personId, dbiamUpdatePersonenkontexteBodyParams, personalnummer, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
-        },
-        /**
-         * 
          * @param {DbiamCreatePersonWithPersonenkontexteBodyParams} dbiamCreatePersonWithPersonenkontexteBodyParams 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         async dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams: DbiamCreatePersonWithPersonenkontexteBodyParams, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DBiamPersonResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams, options);
-            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
-        },
-        /**
-         * 
-         * @param {OperationContext} operationContext The context in which this request happens. Affects permission checks.
-         * @param {string} [personId] ID of the person to be modified
-         * @param {string} [organisationId] ID of the organisation where the Personenkontexte should be created
-         * @param {Array<string>} [rollenIds] IDs of the selected rollen.
-         * @param {string} [organisationName] Organisation/SSK name used to filter for schulstrukturknoten in personenkontext.
-         * @param {number} [limit] The limit for the returned organisations.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async dbiamPersonenkontextWorkflowControllerProcessStep(operationContext: OperationContext, personId?: string, organisationId?: string, rollenIds?: Array<string>, organisationName?: string, limit?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PersonenkontextWorkflowResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.dbiamPersonenkontextWorkflowControllerProcessStep(operationContext, personId, organisationId, rollenIds, organisationName, limit, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
     }
@@ -12316,37 +11977,12 @@ export const PersonenkontextApiFactory = function (configuration?: Configuration
     return {
         /**
          * 
-         * @param {string} personId The ID for the person.
-         * @param {DbiamUpdatePersonenkontexteBodyParams} dbiamUpdatePersonenkontexteBodyParams 
-         * @param {string} [personalnummer] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        dbiamPersonenkontextWorkflowControllerCommit(personId: string, dbiamUpdatePersonenkontexteBodyParams: DbiamUpdatePersonenkontexteBodyParams, personalnummer?: string, options?: any): AxiosPromise<PersonenkontexteUpdateResponse> {
-            return localVarFp.dbiamPersonenkontextWorkflowControllerCommit(personId, dbiamUpdatePersonenkontexteBodyParams, personalnummer, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
          * @param {DbiamCreatePersonWithPersonenkontexteBodyParams} dbiamCreatePersonWithPersonenkontexteBodyParams 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams: DbiamCreatePersonWithPersonenkontexteBodyParams, options?: any): AxiosPromise<DBiamPersonResponse> {
             return localVarFp.dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @param {OperationContext} operationContext The context in which this request happens. Affects permission checks.
-         * @param {string} [personId] ID of the person to be modified
-         * @param {string} [organisationId] ID of the organisation where the Personenkontexte should be created
-         * @param {Array<string>} [rollenIds] IDs of the selected rollen.
-         * @param {string} [organisationName] Organisation/SSK name used to filter for schulstrukturknoten in personenkontext.
-         * @param {number} [limit] The limit for the returned organisations.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        dbiamPersonenkontextWorkflowControllerProcessStep(operationContext: OperationContext, personId?: string, organisationId?: string, rollenIds?: Array<string>, organisationName?: string, limit?: number, options?: any): AxiosPromise<PersonenkontextWorkflowResponse> {
-            return localVarFp.dbiamPersonenkontextWorkflowControllerProcessStep(operationContext, personId, organisationId, rollenIds, organisationName, limit, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -12359,37 +11995,12 @@ export const PersonenkontextApiFactory = function (configuration?: Configuration
 export interface PersonenkontextApiInterface {
     /**
      * 
-     * @param {string} personId The ID for the person.
-     * @param {DbiamUpdatePersonenkontexteBodyParams} dbiamUpdatePersonenkontexteBodyParams 
-     * @param {string} [personalnummer] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof PersonenkontextApiInterface
-     */
-    dbiamPersonenkontextWorkflowControllerCommit(personId: string, dbiamUpdatePersonenkontexteBodyParams: DbiamUpdatePersonenkontexteBodyParams, personalnummer?: string, options?: AxiosRequestConfig): AxiosPromise<PersonenkontexteUpdateResponse>;
-
-    /**
-     * 
      * @param {DbiamCreatePersonWithPersonenkontexteBodyParams} dbiamCreatePersonWithPersonenkontexteBodyParams 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof PersonenkontextApiInterface
      */
     dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams: DbiamCreatePersonWithPersonenkontexteBodyParams, options?: AxiosRequestConfig): AxiosPromise<DBiamPersonResponse>;
-
-    /**
-     * 
-     * @param {OperationContext} operationContext The context in which this request happens. Affects permission checks.
-     * @param {string} [personId] ID of the person to be modified
-     * @param {string} [organisationId] ID of the organisation where the Personenkontexte should be created
-     * @param {Array<string>} [rollenIds] IDs of the selected rollen.
-     * @param {string} [organisationName] Organisation/SSK name used to filter for schulstrukturknoten in personenkontext.
-     * @param {number} [limit] The limit for the returned organisations.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof PersonenkontextApiInterface
-     */
-    dbiamPersonenkontextWorkflowControllerProcessStep(operationContext: OperationContext, personId?: string, organisationId?: string, rollenIds?: Array<string>, organisationName?: string, limit?: number, options?: AxiosRequestConfig): AxiosPromise<PersonenkontextWorkflowResponse>;
 
 }
 
@@ -12402,19 +12013,6 @@ export interface PersonenkontextApiInterface {
 export class PersonenkontextApi extends BaseAPI implements PersonenkontextApiInterface {
     /**
      * 
-     * @param {string} personId The ID for the person.
-     * @param {DbiamUpdatePersonenkontexteBodyParams} dbiamUpdatePersonenkontexteBodyParams 
-     * @param {string} [personalnummer] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof PersonenkontextApi
-     */
-    public dbiamPersonenkontextWorkflowControllerCommit(personId: string, dbiamUpdatePersonenkontexteBodyParams: DbiamUpdatePersonenkontexteBodyParams, personalnummer?: string, options?: AxiosRequestConfig) {
-        return PersonenkontextApiFp(this.configuration).dbiamPersonenkontextWorkflowControllerCommit(personId, dbiamUpdatePersonenkontexteBodyParams, personalnummer, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
      * @param {DbiamCreatePersonWithPersonenkontexteBodyParams} dbiamCreatePersonWithPersonenkontexteBodyParams 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -12422,22 +12020,6 @@ export class PersonenkontextApi extends BaseAPI implements PersonenkontextApiInt
      */
     public dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams: DbiamCreatePersonWithPersonenkontexteBodyParams, options?: AxiosRequestConfig) {
         return PersonenkontextApiFp(this.configuration).dbiamPersonenkontextWorkflowControllerCreatePersonWithPersonenkontexte(dbiamCreatePersonWithPersonenkontexteBodyParams, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {OperationContext} operationContext The context in which this request happens. Affects permission checks.
-     * @param {string} [personId] ID of the person to be modified
-     * @param {string} [organisationId] ID of the organisation where the Personenkontexte should be created
-     * @param {Array<string>} [rollenIds] IDs of the selected rollen.
-     * @param {string} [organisationName] Organisation/SSK name used to filter for schulstrukturknoten in personenkontext.
-     * @param {number} [limit] The limit for the returned organisations.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof PersonenkontextApi
-     */
-    public dbiamPersonenkontextWorkflowControllerProcessStep(operationContext: OperationContext, personId?: string, organisationId?: string, rollenIds?: Array<string>, organisationName?: string, limit?: number, options?: AxiosRequestConfig) {
-        return PersonenkontextApiFp(this.configuration).dbiamPersonenkontextWorkflowControllerProcessStep(operationContext, personId, organisationId, rollenIds, organisationName, limit, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

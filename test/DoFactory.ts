@@ -31,11 +31,7 @@ import {
   type UserinfoResponse,
   type UserLockParams,
 } from '@/api-client/generated';
-import {
-  PersonenkontextWorkflowResponse,
-  ServiceProviderMerkmal,
-  ServiceProviderSystem,
-} from '@/api-client/generated/api';
+import { ServiceProviderMerkmal, ServiceProviderSystem } from '@/api-client/generated/api';
 import type { Organisation } from '@/stores/OrganisationStore';
 import { type Personendatensatz } from '@/stores/PersonStore';
 import type {
@@ -220,7 +216,6 @@ export class DoFactory {
       // eslint-disable-next-line no-underscore-dangle
       traegerschaft: TraegerschaftTyp._01,
       administriertVon: faker.string.uuid(),
-      zugehoerigZu: faker.string.uuid(),
       kennung: faker.string.numeric(7),
       kuerzel: 'Schulkürzel',
       itslearningEnabled: true,
@@ -390,19 +385,6 @@ export class DoFactory {
       title: rolle.name,
       rollenart: rolle.rollenart,
       merkmale: rolle.merkmale,
-      ...props,
-    };
-  }
-
-  public static getPersonenkontextWorkflowResponse(
-    props?: Partial<PersonenkontextWorkflowResponse>,
-  ): PersonenkontextWorkflowResponse {
-    const organisation: OrganisationResponseLegacy = this.getOrganisationenResponseLegacy();
-    return {
-      organisations: [organisation],
-      selectedOrganisation: null,
-      selectedRollen: null,
-      canCommit: false,
       ...props,
     };
   }
