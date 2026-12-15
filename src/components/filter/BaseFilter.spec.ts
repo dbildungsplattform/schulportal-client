@@ -17,7 +17,6 @@ type AutocompleteSlots = {
 enableAutoUnmount(afterEach);
 
 function setup(multiple: boolean, slots?: Slots): Setup {
-  document.body.innerHTML = '<div id="app"></div>';
   const rolle: RolleResponse = DoFactory.getRolleResponse();
   const mountedWrapper: unknown = mount(BaseFilter, {
     attachTo: document.getElementById('app') || '',
@@ -82,14 +81,15 @@ describe('BaseFilter', () => {
     expect(autocomplete.props()).toMatchObject({ modelValue: [rolle] });
   });
 
-  it('keeps filter styling by default and allows opting out', async () => {
+  it('highlights a selected filter only when enabled', async () => {
     const { wrapper, rolle }: Setup = setup(true);
     await wrapper.setProps({ modelValue: [rolle] });
-    expect(wrapper.classes()).toContain('filter-dropdown');
+    expect(wrapper.classes()).not.toContain('selected');
+
+    await wrapper.setProps({ highlightOnSelection: true });
     expect(wrapper.classes()).toContain('selected');
 
-    await wrapper.setProps({ filterStyle: false });
-    expect(wrapper.classes()).not.toContain('filter-dropdown');
+    await wrapper.setProps({ highlightOnSelection: false });
     expect(wrapper.classes()).not.toContain('selected');
   });
 

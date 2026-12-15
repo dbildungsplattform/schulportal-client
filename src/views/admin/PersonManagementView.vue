@@ -676,7 +676,7 @@
             v-model="selectedRollen"
             v-model:search="searchInputRollen"
             test-id="rollen-select"
-            :filter-style="true"
+            :highlightOnSelection="true"
             :hide-details="true"
             :items="rollen"
             item-value="id"

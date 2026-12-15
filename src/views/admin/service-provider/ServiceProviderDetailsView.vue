@@ -554,7 +554,7 @@
                         >
                           <BaseFilter
                             id="rollen-select"
-                            :filter-style="true"
+                            :is-highlighted-on-selection="true"
                             v-model="selectedRollen"
                             v-model:search="searchInput"
                             test-id="rollen-select1"

@@ -5,7 +5,7 @@
   type Props = {
     allowMultipleSelect: boolean;
     disabled?: boolean;
-    filterStyle?: boolean;
+    highlightOnSelection?: boolean;
     hideDetails?: boolean;
     id: string;
     items: Array<Item>;
@@ -24,7 +24,7 @@
 
   const emits: Emits = defineEmits<Emits>();
 
-  const props: Props = withDefaults(defineProps<Props>(), { filterStyle: true, required: false });
+  const props: Props = withDefaults(defineProps<Props>(), { highlightOnSelection: false, required: false });
   const selectedItems: Ref<Item[]> = defineModel<Item[]>({ required: true });
   const search: Ref<string> = defineModel<string>('search', { required: true });
   type VuetifySelection = Item | Item[] | null;
@@ -44,6 +44,17 @@
     selectedItems.value = selection;
     emits('selectionChanged', selection);
   };
+
+  const shouldHighlightSelection: ComputedRef<boolean> = computed(() => {
+    if (
+      props.highlightOnSelection &&
+      Array.isArray(autocompleteSelection.value) &&
+      autocompleteSelection.value.length > 0
+    ) {
+      return true;
+    }
+    return false;
+  });
 </script>
 
 <template>
@@ -53,11 +64,7 @@
     :model-value="autocompleteSelection"
     v-model:search="search"
     :class="{
-      'filter-dropdown': props.filterStyle,
-      selected:
-        props.filterStyle &&
-        autocompleteSelection &&
-        (Array.isArray(autocompleteSelection) ? autocompleteSelection.length > 0 : true),
+      selected: shouldHighlightSelection,
     }"
     autocomplete="off"
     clearable
@@ -95,3 +102,10 @@
     </template>
   </v-autocomplete>
 </template>
+<style scoped lang="scss">
+  @use '@/styles/variables';
+
+  .selected {
+    background-color: variables.$filterDropdownSelectionColor;
+  }
+</style>
