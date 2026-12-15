@@ -150,8 +150,12 @@
   }
 
   .logout-button {
+    background: transparent;
     border: none;
     color: variables.$primaryColor;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
 
     &:focus,
     &:hover {
