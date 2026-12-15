@@ -14,7 +14,6 @@ function setup(props: {
   selectedCount: number;
   summaryI18nKey: string;
 }): Setup {
-  document.body.innerHTML = '<div id="app"></div>';
   const mountedWrapper: unknown = mount(BaseFilterSelection, {
     attachTo: document.getElementById('app') || '',
     props,
