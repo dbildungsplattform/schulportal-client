@@ -15,7 +15,6 @@ function setup(props: {
   summaryI18nKey: string;
 }): Setup {
   const mountedWrapper: unknown = mount(AutocompleteSelection, {
-    attachTo: document.getElementById('app') || '',
     props,
   });
   const wrapper: VueWrapper = mountedWrapper as VueWrapper;

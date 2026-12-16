@@ -19,7 +19,6 @@ enableAutoUnmount(afterEach);
 function setup(multiple: boolean, slots?: Slots): Setup {
   const rolle: RolleResponse = DoFactory.getRolleResponse();
   const mountedWrapper: unknown = mount(Autocomplete, {
-    attachTo: document.getElementById('app') || '',
     props: {
       id: 'rolle-select',
       testId: 'rolle-select',
