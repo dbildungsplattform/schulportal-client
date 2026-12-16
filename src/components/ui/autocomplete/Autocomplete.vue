@@ -20,7 +20,6 @@
   type Emits = {
     (e: 'clearSelectedItems'): void;
     (e: 'update:focused', value: boolean): void;
-    (e: 'selectionChanged', value: M extends true ? Item[] : Item | undefined): void;
   };
 
   const emits: Emits = defineEmits<Emits>();
@@ -57,7 +56,6 @@
         : (updatedSelection ?? undefined);
     const selection: Selection = normalizedSelection as Selection;
     selectedItems.value = selection;
-    emits('selectionChanged', selection);
   };
 
   const shouldHighlightSelection: ComputedRef<boolean> = computed(() => {
