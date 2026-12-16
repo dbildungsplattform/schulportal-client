@@ -6,6 +6,7 @@
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
+  import ExpandableSection from '@/components/layout/ExpandableSection.vue';
   import { useRollenAutocomplete, type UseRollenAutocompleteReturn } from '@/composables/useRollenAutocomplete';
   import { useAuthStore, type AuthStore } from '@/stores/AuthStore';
   import { useConfigStore, type ConfigStore } from '@/stores/ConfigStore';
@@ -429,51 +430,19 @@
         <div v-if="authStore.hasRollenerweiternPermission">
           <v-container>
             <v-divider
-              class="border-opacity-100 rounded"
+              class="mb-2 border-opacity-100 rounded"
               color="#E5EAEF"
               thickness="6"
             ></v-divider>
 
-            <!-- Header row + chevron -->
-            <v-row
-              class="ml-sm-16 mt-2 align-center"
-              no-gutters
+            <ExpandableSection
+              v-model="isOpen"
+              :title="t('angebot.showSchulspezifischeRollenerweiterungen')"
+              :toggle-label="t('angebot.toggleSchulspezifischeRollenerweiterungen')"
+              test-id-base="schulspezifische-rollenerweiterungen-section"
             >
-              <v-col cols="auto">
-                <h3
-                  class="subtitle-1"
-                  data-testid="schulspezifische-rollenerweiterungen-section-headline"
-                >
-                  {{ t('angebot.showSchulspezifischeRollenerweiterungen') }}
-                </h3>
-              </v-col>
-
-              <!-- Vuetify chevron -->
-              <v-col cols="auto">
-                <v-btn
-                  data-testid="open-schulspezifische-rollenerweiterungen-section-headline-button"
-                  icon
-                  variant="plain"
-                  size="small"
-                  @click="isOpen = !isOpen"
-                  :aria-expanded="isOpen.toString()"
-                >
-                  <v-icon
-                    class="chevron"
-                    :class="{
-                      rotate: isOpen,
-                    }"
-                  >
-                    mdi-chevron-down
-                  </v-icon>
-                </v-btn>
-              </v-col>
-            </v-row>
-
-            <v-row class="align-center justify-end">
-              <v-col cols="12">
-                <v-expand-transition>
-                  <div v-show="isOpen">
+              <v-row class="align-center justify-end">
+                <v-col cols="12">
                     <template v-if="serviceProviderStore.currentServiceProvider?.availableForRollenerweiterung">
                       <v-row
                         class="ma-3 align-start"
@@ -660,10 +629,9 @@
                         </v-col>
                       </v-row>
                     </template>
-                  </div>
-                </v-expand-transition>
-              </v-col>
-            </v-row>
+                </v-col>
+              </v-row>
+            </ExpandableSection>
           </v-container>
         </div>
       </div>
@@ -676,12 +644,5 @@
     .custom-offset {
       margin-left: 0 !important; /* removes the Vuetify offset */
     }
-  }
-
-  .chevron {
-    transition: transform 200ms ease;
-  }
-  .chevron.rotate {
-    transform: rotate(180deg);
   }
 </style>
