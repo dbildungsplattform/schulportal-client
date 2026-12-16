@@ -36,6 +36,7 @@ type OrganisationsbeziehungGetters = object;
 
 type OrganisationsbeziehungActions = {
   loadBeziehungen: (organisationId: string, params?: OrganisationsbeziehungenParams) => Promise<void>;
+  deleteBeziehung: (beziehungId: string) => Promise<string | undefined>;
 };
 
 export type OrganisationsbeziehungStore = Store<
@@ -59,6 +60,15 @@ export const useOrganisationsbeziehungStore: StoreDefinition<
   }),
 
   actions: {
+    async deleteBeziehung(beziehungId: string): Promise<string | undefined> {
+      try {
+        await organisationApi.organisationControllerDeleteOrganisationsbeziehung(beziehungId);
+        return undefined;
+      } catch (error: unknown) {
+        return getResponseErrorCode(error, 'DELETE_RELATIONSHIP_ERROR');
+      }
+    },
+
     async loadBeziehungen(organisationId: string, params?: OrganisationsbeziehungenParams): Promise<void> {
       this.loading = true;
       this.errorCode = '';

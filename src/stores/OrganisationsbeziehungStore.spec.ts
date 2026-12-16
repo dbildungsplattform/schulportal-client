@@ -20,6 +20,35 @@ describe('OrganisationsbeziehungStore', () => {
     mockadapter.reset();
   });
 
+  describe('when deleting an existing relationship', () => {
+    function setup(): string {
+      const url: string = '/api/organisationen/beziehungen/relation-1';
+      mockadapter.onDelete(url).replyOnce(204);
+      return url;
+    }
+
+    it('sends a DELETE by relationship ID and reports success', async () => {
+      const url: string = setup();
+      await expect(store.deleteBeziehung('relation-1')).resolves.toBeUndefined();
+      expect(mockadapter.history.delete).toHaveLength(1);
+      expect(mockadapter.history.delete[0]?.url).toBe(url);
+    });
+  });
+
+  describe('when the server denies deletion', () => {
+    function setup(): void {
+      mockadapter
+        .onDelete('/api/organisationen/beziehungen/relation-1')
+        .replyOnce(404, { i18nKey: 'MISSING_PERMISSIONS' });
+    }
+
+    it('returns the error code without replacing the list error', async () => {
+      setup();
+      await expect(store.deleteBeziehung('relation-1')).resolves.toBe('MISSING_PERMISSIONS');
+      expect(store.errorCode).toBe('');
+    });
+  });
+
   describe('loadBeziehungen', () => {
     it('should load beziehungen and total from the paging header', async () => {
       const beziehungen: Array<OrganisationsbeziehungWithOrganisationenResponse> = [

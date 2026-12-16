@@ -394,12 +394,21 @@
       "creationPartiallyFailed": "Einige Organisationsbeziehungen konnten nicht gespeichert werden.",
       "assignOrganisation": "Organisationsebene zuordnen",
       "beziehungen": {
+        "confirmRemoval": "Möchten Sie die Beziehungen zwischen den Organisationen aufheben?",
         "dienststellennummer": "Dienststellennummer",
         "headlineBehoerde": "Zugeordnete Schulen anzeigen",
         "headlineSchule": "Zugeordnete Beziehungen anzeigen",
         "loadingErrorText": "Die Organisationsbeziehungen konnten nicht geladen werden.",
         "name": "Name",
         "noDataFound": "Keine Organisationsbeziehungen gefunden.",
+        "remove": "Zuordnung entfernen",
+        "removalFailed": "Nicht alle Organisationsbeziehungen konnten aufgehoben werden.",
+        "removalErrors": {
+          "DELETE_RELATIONSHIP_ERROR": "Die Organisationsbeziehung konnte nicht aufgehoben werden.",
+          "ENTITY_NOT_FOUND": "Die Organisationsbeziehung oder eine der Organisationen wurde nicht gefunden.",
+          "MISSING_PERMISSIONS": "Sie verfügen nicht über die nötigen Berechtigungen, um diese Organisationsbeziehung aufzuheben."
+        },
+        "removedSuccessfully": "{count} Beziehung wurde erfolgreich aufgehoben. | {count} Beziehungen wurden erfolgreich aufgehoben.",
         "searchHoverText": "Name oder Dienststellennummer",
         "toggle": "Organisationsbeziehungen ein- oder ausklappen",
         "typ": "Beziehungstyp",
