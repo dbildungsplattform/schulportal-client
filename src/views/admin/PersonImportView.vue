@@ -8,16 +8,27 @@
   import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useOrganisationSelection } from '@/composables/useOrganisationSelection';
-  import {
-    useRollenForImportAutocomplete,
-    type UseRollenForImportAutocompleteReturn,
-  } from '@/composables/useRollenForImportAutocomplete';
   import { ImportStore, useImportStore } from '@/stores/ImportStore';
-  import { RollenSystemRecht } from '@/stores/RolleStore';
+  import {
+    RollenArt,
+    RollenSystemRecht,
+    RolleStore,
+    useRolleStore,
+    type RolleWithServiceProvidersResponse,
+  } from '@/stores/RolleStore';
   import type { SelectedSchulen } from '@/types';
   import { toTypedSchema } from '@vee-validate/yup';
   import { useForm, type BaseFieldProps, type FormContext, type TypedSchema } from 'vee-validate';
-  import { computed, onMounted, onUnmounted, ref, watch, type ComputedRef, type Ref } from 'vue';
+  import {
+    computed,
+    onMounted,
+    onUnmounted,
+    ref,
+    watch,
+    type ComputedRef,
+    type Ref,
+    type WritableComputedRef,
+  } from 'vue';
   import { useI18n, type Composer } from 'vue-i18n';
   import {
     onBeforeRouteLeave,
@@ -30,6 +41,7 @@
   import { mixed, object, string } from 'yup';
 
   const importStore: ImportStore = useImportStore();
+  const rolleStore: RolleStore = useRolleStore();
 
   const router: Router = useRouter();
   const { t }: Composer = useI18n({ useScope: 'global' });
@@ -89,12 +101,39 @@
     Ref<BaseFieldProps & { error: boolean; 'error-messages': Array<string> }>,
   ] = formContext.defineField('selectedFiles', vuetifyConfig);
 
-  const { items, selectedRolleSelection, searchInput }: UseRollenForImportAutocompleteReturn =
-    useRollenForImportAutocomplete(selectedSchule, selectedRolle);
+  const lernRollen: ComputedRef<RolleWithServiceProvidersResponse[] | undefined> = computed(() => {
+    return [...rolleStore.allRollen].sort(
+      (a: RolleWithServiceProvidersResponse, b: RolleWithServiceProvidersResponse) => a.name.localeCompare(b.name),
+    );
+  });
+  const searchInput: Ref<string> = ref('');
+  const selectedRolleSelection: WritableComputedRef<RolleWithServiceProvidersResponse | undefined> = computed({
+    get: (): RolleWithServiceProvidersResponse | undefined =>
+      lernRollen.value?.find((rolle: RolleWithServiceProvidersResponse): boolean => rolle.id === selectedRolle.value),
+    set: (selection: RolleWithServiceProvidersResponse | undefined): void => {
+      selectedRolle.value = selection?.id;
+    },
+  });
 
   watch(
     selectedSchule,
-    (): void => {
+    async (newValue: string | undefined, oldValue: string | undefined) => {
+      if (newValue && newValue !== oldValue) {
+        // Fetch rollen after selecting the organization
+        await rolleStore.getRollenAvailableForImport({
+          organisationId: newValue,
+          rollenarten: [RollenArt.Lern],
+        });
+
+        // Reset the selectedRolle field only if oldValue was not undefined
+        if (oldValue !== undefined) {
+          selectedRolle.value = undefined;
+        }
+      } else if (!newValue) {
+        // If the organization is cleared, reset selectedRolle
+        selectedRolle.value = undefined;
+      }
+
       importStore.uploadResponse = null;
     },
     { immediate: true },
@@ -390,6 +429,9 @@
   });
 
   onMounted(() => {
+    // Rollen are only fetched once a Schule is selected, see the watcher above.
+    rolleStore.allRollen = [];
+    rolleStore.totalRollen = 0;
     importStore.uploadResponse = null;
     importStore.importResponse = null;
     importStore.importProgress = 0;
@@ -647,9 +689,9 @@
               :selected-items-props="selectedRolleProps"
               test-id="rolle-select"
               :allow-multiple-select="false"
-              :items="items"
-              item-value="value"
-              item-title="title"
+              :items="lernRollen"
+              item-value="id"
+              item-title="name"
               :placeholder="$t('admin.rolle.selectRolle')"
               :required="true"
               @clear-selected-items="clearSelectedRolle"
