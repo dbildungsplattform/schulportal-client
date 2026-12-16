@@ -14,9 +14,8 @@ function setup(isRunning: boolean, successMessage: string | null): TestState {
     props: {
       title: 'Operation',
       isRunning,
-      progress: 50,
+      progress: isRunning ? 50 : 100,
       successMessage,
-      failureMessage: 'Operation failed',
       testIdBase: 'operation',
     },
   });
@@ -30,23 +29,25 @@ describe('BulkOperationProgress', (): void => {
 
     expect(wrapper.text()).toContain('Bitte den Browser während der Bearbeitung nicht schließen!');
     expect(wrapper.text()).not.toContain('Operation succeeded');
+    expect(wrapper.find('[data-testid="operation-success-icon"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="operation-progress"]').attributes('aria-valuenow')).toBe('50');
     expect(wrapper.get('[data-testid="operation-progress"]').attributes('aria-label')).toBe('Operation');
     expect(wrapper.find('[data-testid="operation-finish"]').exists()).toBe(false);
   });
 
-  it('shows the success message and emits finish', async (): Promise<void> => {
+  it('shows the success icon and message and emits finish', async (): Promise<void> => {
     const { wrapper }: TestState = setup(false, 'Operation succeeded');
 
     expect(wrapper.get('[data-testid="operation-success"]').text()).toBe('Operation succeeded');
+    expect(wrapper.find('[data-testid="operation-success-icon"]').exists()).toBe(true);
     await wrapper.get('[data-testid="operation-finish"]').trigger('click');
     expect(wrapper.emitted('finish')).toHaveLength(1);
   });
 
-  it('shows the failure message when no operation succeeded', (): void => {
+  it('does not show success or a built-in error at 100% without a success message', (): void => {
     const { wrapper }: TestState = setup(false, null);
 
-    expect(wrapper.text()).toContain('Operation failed');
+    expect(wrapper.get('[data-testid="operation-progress"]').attributes('aria-valuenow')).toBe('100');
     expect(wrapper.find('[data-testid="operation-success"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="operation-finish"]').exists()).toBe(true);
   });

@@ -2,6 +2,7 @@
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import PersonenkontextCreate from '@/components/admin/personen/PersonenkontextCreate.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
   import { type BulkErrorList, useBulkErrors } from '@/composables/useBulkErrors';
   import { type BulkOperationStore, useBulkOperationStore } from '@/stores/BulkOperationStore';
   import { Organisation } from '@/stores/OrganisationStore';
@@ -51,8 +52,8 @@
   const calculatedBefristung: Ref<string | undefined> = ref('');
   const isBefristungRequired: Ref<boolean, boolean> = ref(false);
 
-  const successMessage: ComputedRef<string> = computed(() =>
-    bulkOperationStore.currentOperation?.successMessage ? t(bulkOperationStore.currentOperation.successMessage) : '',
+  const successMessage: ComputedRef<string | null> = computed((): string | null =>
+    bulkOperationStore.currentOperation?.successMessage ? t(bulkOperationStore.currentOperation.successMessage) : null,
   );
 
   // Define the error list for the selected persons using the useBulkErrors composable
@@ -255,7 +256,9 @@
       >
         <v-container>
           <!-- Form Component -->
-          <template v-if="bulkOperationStore.currentOperation?.progress === 0">
+          <template
+            v-if="bulkOperationStore.currentOperation?.progress === 0 && !bulkOperationStore.currentOperation.isRunning"
+          >
             <PersonenkontextCreate
               ref="personenkontext-create"
               v-model:selected-organisation="selectedOrganisation"
@@ -318,60 +321,22 @@
             </v-row>
           </template>
 
-          <!-- Progress Bar -->
-          <div
-            v-if="bulkOperationStore.currentOperation && bulkOperationStore.currentOperation?.progress > 0"
-            class="mt-4"
-          >
-            <v-container v-if="successMessage">
-              <v-row class="justify-center">
-                <v-col cols="auto">
-                  <v-icon
-                    small
-                    color="#1EAE9C"
-                    icon="mdi-check-circle"
-                  />
-                </v-col>
-              </v-row>
-              <p class="mt-2 text-center">
-                {{ successMessage }}
-              </p>
-            </v-container>
-            <v-row
-              class="align-center justify-center"
-              v-if="bulkOperationStore.currentOperation?.progress < 100"
-            >
-              <v-col cols="auto">
-                <v-icon
-                  aria-hidden="true"
-                  class="mr-2"
-                  icon="mdi-alert-circle-outline"
-                  size="small"
-                />
-                <span class="subtitle-2">
-                  {{ t('admin.doNotCloseBrowserNotice') }}
-                </span>
-              </v-col>
-            </v-row>
-            <v-progress-linear
-              class="mt-5"
-              :model-value="bulkOperationStore.currentOperation?.progress"
-              color="primary"
-              height="25"
-            >
-              <template #default="{ value }">
-                <strong class="text-white">{{ Math.ceil(value) }}%</strong>
-              </template>
-            </v-progress-linear>
-          </div>
+          <BulkOperationProgress
+            v-else-if="bulkOperationStore.currentOperation"
+            :title="t('admin.rolle.assignRolle')"
+            :is-running="bulkOperationStore.currentOperation.isRunning"
+            :progress="bulkOperationStore.currentOperation.progress"
+            :success-message="successMessage"
+            test-id-base="rolle-modify"
+            @finish="closeModifyRolleDeleteDialog"
+          />
         </v-container>
 
-        <v-card-actions class="justify-center">
-          <!-- Action Buttons -->
-          <v-row
-            v-if="bulkOperationStore.currentOperation?.progress === 0"
-            class="py-3 px-2 justify-center"
-          >
+        <v-card-actions
+          v-if="bulkOperationStore.currentOperation?.progress === 0 && !bulkOperationStore.currentOperation.isRunning"
+          class="justify-center"
+        >
+          <v-row class="py-3 px-2 justify-center">
             <v-spacer class="hidden-sm-and-down" />
 
             <v-col
@@ -406,25 +371,6 @@
             </v-col>
           </v-row>
 
-          <v-row
-            v-if="bulkOperationStore.currentOperation?.progress === 100"
-            class="py-3 px-2 justify-center"
-          >
-            <v-col
-              cols="12"
-              sm="6"
-              md="auto"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="primary"
-                data-testid="rolle-modify-close-button"
-                @click="closeModifyRolleDeleteDialog"
-              >
-                {{ t('close') }}
-              </v-btn>
-            </v-col>
-          </v-row>
         </v-card-actions>
       </v-form>
     </LayoutCard>

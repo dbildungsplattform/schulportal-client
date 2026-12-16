@@ -133,7 +133,7 @@ describe('OrganisationUnassign', () => {
     }
     await nextTick();
 
-    const progressBar: Element | null = document.body.querySelector('[data-testid="org-unassign-progressbar"]');
+    const progressBar: Element | null = document.body.querySelector('[data-testid="org-unassign-progress"]');
     expect(progressBar).not.toBeNull();
   });
 

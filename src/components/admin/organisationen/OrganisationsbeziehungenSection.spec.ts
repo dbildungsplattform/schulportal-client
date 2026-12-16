@@ -483,7 +483,7 @@ describe('OrganisationsbeziehungenSection', (): void => {
     await wrapper.get(`[data-testid="org-selector-checkbox-${selectedOrganisation.id}"] input`).trigger('click');
     await wrapper.get('[data-testid="org-selector-create-button"]').trigger('click');
     await flushPromises();
-    await wrapper.get('[data-testid="org-selector-finish-button"]').trigger('click');
+    await wrapper.get('[data-testid="org-selector-finish"]').trigger('click');
     await flushPromises();
 
     expect(wrapper.get('[data-testid="organisationsbeziehungen-table"]').isVisible()).toBe(true);

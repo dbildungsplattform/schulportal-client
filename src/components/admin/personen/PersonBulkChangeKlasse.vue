@@ -2,6 +2,7 @@
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
   import KlassenFilter from '@/components/filter/KlassenFilter.vue';
+  import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
   import { type BulkErrorList, useBulkErrors } from '@/composables/useBulkErrors';
   import { type BulkOperationStore, useBulkOperationStore } from '@/stores/BulkOperationStore';
   import { Organisation } from '@/stores/OrganisationStore';
@@ -46,13 +47,6 @@
       return State.PROGRESSING;
     }
     return State.INITIAL;
-  });
-
-  const progress: ComputedRef<number> = computed(() => {
-    if (!bulkOperationStore.currentOperation?.progress) {
-      return 0;
-    }
-    return bulkOperationStore.currentOperation.progress;
   });
 
   const canCommit: ComputedRef<boolean> = computed(() => {
@@ -128,80 +122,39 @@
             </v-col>
           </v-row>
         </template>
-        <template v-else>
-          <v-row class="justify-center">
-            <v-col cols="auto">
-              <v-icon
-                v-if="state === State.PROGRESSING"
-                aria-hidden="true"
-                class="mr-2"
-                icon="mdi-alert-circle-outline"
-                size="small"
-              />
-              <v-icon
-                v-if="state === State.FINISHED"
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
-              <span
-                v-if="state === State.PROGRESSING"
-                class="subtitle-2"
-                data-testid="bulk-change-klasse-progressing-notice"
-              >
-                {{ t('admin.doNotCloseBrowserNotice') }}
-              </span>
-            </v-col>
-          </v-row>
-          <p
-            v-if="state === State.FINISHED"
-            class="mt-2 text-center"
-            data-testid="bulk-change-klasse-success-text"
-          >
-            {{ t('admin.person.bulkChangeKlasse.success') }}
-          </p>
-          <!-- Progress Bar -->
-          <v-progress-linear
-            class="mt-5"
-            :model-value="progress"
-            color="primary"
-            height="25"
-            data-testid="bulk-change-klasse-progressbar"
-          >
-            <template #default="{ value }">
-              <strong class="text-white">{{ Math.ceil(value) }}%</strong>
-            </template>
-          </v-progress-linear>
-        </template>
+        <BulkOperationProgress
+          v-else-if="bulkOperationStore.currentOperation"
+          :title="t('admin.person.bulkChangeKlasse.transfer')"
+          :is-running="state === State.PROGRESSING"
+          :progress="bulkOperationStore.currentOperation.progress"
+          :success-message="
+            bulkOperationStore.currentOperation.errors.size === 0 ? t('admin.person.bulkChangeKlasse.success') : null
+          "
+          test-id-base="bulk-change-klasse"
+          @finish="handleCloseDialog"
+        />
       </v-container>
 
-      <v-card-actions class="justify-center">
+      <v-card-actions
+        v-if="state === State.INITIAL"
+        class="justify-center"
+      >
         <v-row class="py-3 px-2 justify-center">
-          <v-spacer v-if="state === State.INITIAL" />
+          <v-spacer />
           <v-col
             cols="12"
             sm="6"
             md="auto"
           >
             <v-btn
-              v-if="state === State.INITIAL"
               class="secondary"
               data-testid="bulk-change-klasse-discard-button"
               @click="handleCloseDialog"
             >
               {{ t('cancel') }}
             </v-btn>
-            <v-btn
-              v-else-if="state === State.FINISHED"
-              class="primary"
-              data-testid="bulk-change-klasse-close-button"
-              @click="handleCloseDialog"
-            >
-              {{ t('close') }}
-            </v-btn>
           </v-col>
           <v-col
-            v-if="state === State.INITIAL"
             cols="12"
             sm="6"
             md="auto"

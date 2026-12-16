@@ -180,7 +180,7 @@ describe('RolleUnassign.vue', () => {
     };
     await nextTick();
 
-    const progressBar: Element | null = document.body.querySelector('[data-testid="rolle-unassign-progressbar"]');
+    const progressBar: Element | null = document.body.querySelector('[data-testid="rolle-unassign-progress"]');
     expect(progressBar).not.toBeNull();
   });
 

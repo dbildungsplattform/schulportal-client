@@ -13,7 +13,6 @@
   import ExpandableSection from '@/components/layout/ExpandableSection.vue';
   import PrimaryButton from '@/components/ui/PrimaryButton.vue';
   import SecondaryButton from '@/components/ui/SecondaryButton.vue';
-  import i18n from '@/plugins/i18n';
   import {
     useOrganisationsbeziehungStore,
     type OrganisationsbeziehungStore,
@@ -40,7 +39,7 @@
   };
   type RemovalError = { item: BeziehungTableItem; errorCode: string };
 
-  const { t }: Composer = useI18n({ useScope: 'global' });
+  const { t, te }: Composer = useI18n({ useScope: 'global' });
   const { smAndDown }: { smAndDown: Ref<boolean> } = useDisplay();
   const organisationsbeziehungStore: OrganisationsbeziehungStore = useOrganisationsbeziehungStore();
   const organisationStore: OrganisationStore = useOrganisationStore();
@@ -212,7 +211,7 @@
 
   function removalErrorMessage({ errorCode }: RemovalError): string {
     const key: string = `admin.organisation.beziehungen.removalErrors.${errorCode}`;
-    return i18n.te(key) ? t(key) : t('admin.organisation.beziehungen.removalErrors.DELETE_RELATIONSHIP_ERROR');
+    return te(key) ? t(key) : t('admin.organisation.beziehungen.removalErrors.DELETE_RELATIONSHIP_ERROR');
   }
 
   function csvOrganisationLabel(entry: RemovalError): string {
@@ -274,6 +273,14 @@
           @relationships-updated="handleRelationshipsUpdated"
         />
         <v-container v-else-if="removalBatch">
+          <h3 class="subtitle-1 pb-4">{{ t('admin.organisation.beziehungen.remove') }}</h3>
+          <p
+            v-if="!isRemoving && removedCount === 0"
+            class="text-center bold mb-3"
+            role="status"
+          >
+            {{ t('admin.organisation.beziehungen.removalFailed') }}
+          </p>
           <BulkOperationProgress
             :title="t('admin.organisation.beziehungen.remove')"
             :is-running="isRemoving"
@@ -281,7 +288,6 @@
             :success-message="
               removedCount > 0 ? t('admin.organisation.beziehungen.removedSuccessfully', removedCount) : null
             "
-            :failure-message="t('admin.organisation.beziehungen.removalFailed')"
             test-id-base="organisationsbeziehungen-remove"
             @finish="finishRemoval"
           />
