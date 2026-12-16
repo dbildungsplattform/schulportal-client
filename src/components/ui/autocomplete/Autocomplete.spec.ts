@@ -28,7 +28,7 @@ function setup(multiple: boolean, slots?: Slots): Setup {
       itemTitle: 'name',
       placeholder: 'Rolle',
       hideDetails: true,
-      modelValue: [],
+      modelValue: multiple ? [] : undefined,
       search: '',
     },
     slots,
@@ -44,27 +44,29 @@ describe('Autocomplete', () => {
     const selection: RolleResponse | RolleResponse[] = multiple ? [rolle] : rolle;
 
     await autocomplete.setValue(selection);
-    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[rolle]]);
-    expect(wrapper.emitted('selectionChanged')?.at(-1)).toEqual([[rolle]]);
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([selection]);
+    expect(wrapper.emitted('selectionChanged')?.at(-1)).toEqual([selection]);
 
     autocomplete.vm.$emit('update:search', 'Lehrer');
     expect(wrapper.emitted('update:search')?.at(-1)).toEqual(['Lehrer']);
 
-    await wrapper.setProps({ modelValue: [rolle], search: 'Lehrer' });
+    await wrapper.setProps({ modelValue: selection, search: 'Lehrer' });
     expect(autocomplete.props()).toMatchObject({ modelValue: selection, search: 'Lehrer' });
 
-    await wrapper.setProps({ modelValue: [], search: '' });
+    const emptySelection: RolleResponse[] | undefined = multiple ? [] : undefined;
+    await wrapper.setProps({ modelValue: emptySelection, search: '' });
     expect(autocomplete.props()).toMatchObject({ modelValue: multiple ? [] : null, search: '' });
   });
 
   test.each([true, false])('normalizes clearing when multiple is %s', async (multiple: boolean) => {
     const { wrapper, rolle }: Setup = setup(multiple);
     const autocomplete: VueWrapper = wrapper.findComponent({ name: 'v-autocomplete' });
-    await wrapper.setProps({ modelValue: [rolle] });
+    await wrapper.setProps({ modelValue: multiple ? [rolle] : rolle });
 
     await autocomplete.setValue(null);
-    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[]]);
-    expect(wrapper.emitted('selectionChanged')?.at(-1)).toEqual([[]]);
+    const emptySelection: RolleResponse[] | undefined = multiple ? [] : undefined;
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([emptySelection]);
+    expect(wrapper.emitted('selectionChanged')?.at(-1)).toEqual([emptySelection]);
   });
 
   it('updates the displayed selection when multiple mode changes', async () => {
@@ -80,9 +82,10 @@ describe('Autocomplete', () => {
     expect(autocomplete.props()).toMatchObject({ modelValue: [rolle] });
   });
 
-  it('highlights a selected filter only when enabled', async () => {
-    const { wrapper, rolle }: Setup = setup(true);
-    await wrapper.setProps({ modelValue: [rolle] });
+  test.each([true, false])('highlights a selection only when enabled in multiple mode %s', async (multiple: boolean) => {
+    const { wrapper, rolle }: Setup = setup(multiple);
+    const selection: RolleResponse | RolleResponse[] = multiple ? [rolle] : rolle;
+    await wrapper.setProps({ modelValue: selection });
     expect(wrapper.classes()).not.toContain('selected');
 
     await wrapper.setProps({ highlightOnSelection: true });

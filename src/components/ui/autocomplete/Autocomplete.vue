@@ -1,9 +1,10 @@
-<script setup lang="ts" generic="Item extends object">
+<script setup lang="ts" generic="Item extends object, M extends boolean = false">
   import type { BaseFieldProps } from 'vee-validate';
   import { computed, type ComputedRef, type Ref } from 'vue';
+  defineOptions({ name: 'UiAutocomplete' });
 
   type Props = {
-    allowMultipleSelect: boolean;
+    allowMultipleSelect: M;
     disabled?: boolean;
     highlightOnSelection?: boolean;
     hideDetails?: boolean;
@@ -19,41 +20,52 @@
   type Emits = {
     (e: 'clearSelectedItems'): void;
     (e: 'update:focused', value: boolean): void;
-    (e: 'selectionChanged', value: Item[]): void;
+    (e: 'selectionChanged', value: M extends true ? Item[] : Item | undefined): void;
   };
 
   const emits: Emits = defineEmits<Emits>();
 
   const props: Props = withDefaults(defineProps<Props>(), { highlightOnSelection: false, required: false });
-  const selectedItems: Ref<Item[]> = defineModel<Item[]>({ required: true });
+  type Selection = M extends true ? Item[] : Item | undefined;
+  const selectedItems: Ref<Selection> = defineModel<Selection>({ required: true });
   const search: Ref<string> = defineModel<string>('search', { required: true });
-  type VuetifySelection = Item | Item[] | null;
-  const autocompleteSelection: ComputedRef<VuetifySelection> = computed(
-    (): VuetifySelection => (props.allowMultipleSelect ? selectedItems.value : (selectedItems.value[0] ?? null)),
-  );
+  type VuetifySelection = M extends true ? readonly Item[] : Item | null;
+  const autocompleteSelection: ComputedRef<VuetifySelection> = computed((): VuetifySelection => {
+    const selection: unknown = selectedItems.value;
+    const normalizedSelection: unknown = props.allowMultipleSelect
+      ? Array.isArray(selection)
+        ? selection
+        : selection
+          ? [selection]
+          : []
+      : Array.isArray(selection)
+        ? (selection[0] ?? null)
+        : (selection ?? null);
+    return normalizedSelection as VuetifySelection;
+  });
 
   const handleSelectionChanged = (value: VuetifySelection): void => {
-    let selection: Item[];
-    if (Array.isArray(value)) {
-      selection = value;
-    } else if (value !== null) {
-      selection = [value];
-    } else {
-      selection = [];
-    }
+    const updatedSelection: unknown = value;
+    const normalizedSelection: unknown = props.allowMultipleSelect
+      ? Array.isArray(updatedSelection)
+        ? Array.from(updatedSelection)
+        : updatedSelection !== null
+          ? [updatedSelection]
+          : []
+      : Array.isArray(updatedSelection)
+        ? (updatedSelection[0] ?? undefined)
+        : (updatedSelection ?? undefined);
+    const selection: Selection = normalizedSelection as Selection;
     selectedItems.value = selection;
     emits('selectionChanged', selection);
   };
 
   const shouldHighlightSelection: ComputedRef<boolean> = computed(() => {
-    if (
-      props.highlightOnSelection &&
-      Array.isArray(autocompleteSelection.value) &&
-      autocompleteSelection.value.length > 0
-    ) {
-      return true;
+    if (!props.highlightOnSelection) {
+      return false;
     }
-    return false;
+    const selection: unknown = selectedItems.value;
+    return Array.isArray(selection) ? selection.length > 0 : selection !== undefined && selection !== null;
   });
 </script>
 
