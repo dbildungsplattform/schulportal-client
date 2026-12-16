@@ -1,5 +1,6 @@
 <template>
   <v-icon
+    aria-hidden="true"
     small
     class="success-icon"
     icon="mdi-check-circle"

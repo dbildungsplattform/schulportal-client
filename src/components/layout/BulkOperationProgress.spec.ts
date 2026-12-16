@@ -29,6 +29,7 @@ describe('BulkOperationProgress', (): void => {
 
     expect(wrapper.text()).toContain('Bitte den Browser während der Bearbeitung nicht schließen!');
     expect(wrapper.text()).not.toContain('Operation succeeded');
+    expect(wrapper.get('[data-testid="operation-notice"] .mdi-alert-circle-outline').classes()).toContain('mr-2');
     expect(wrapper.find('[data-testid="operation-success-icon"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="operation-progress"]').attributes('aria-valuenow')).toBe('50');
     expect(wrapper.get('[data-testid="operation-progress"]').attributes('aria-label')).toBe('Operation');
@@ -39,7 +40,7 @@ describe('BulkOperationProgress', (): void => {
     const { wrapper }: TestState = setup(false, 'Operation succeeded');
 
     expect(wrapper.get('[data-testid="operation-success"]').text()).toBe('Operation succeeded');
-    expect(wrapper.find('[data-testid="operation-success-icon"]').exists()).toBe(true);
+    expect(wrapper.get('[data-testid="operation-success-icon"]').classes()).toContain('mdi-check-circle');
     await wrapper.get('[data-testid="operation-finish"]').trigger('click');
     expect(wrapper.emitted('finish')).toHaveLength(1);
   });

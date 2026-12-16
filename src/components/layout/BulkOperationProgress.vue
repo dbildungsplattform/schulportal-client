@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
+  import WarningIcon from '@/components/icons/WarningIcon.vue';
   import ProgressLinear from '@/components/ui/ProgressLinear.vue';
   import { useI18n, type Composer } from 'vue-i18n';
 
@@ -26,12 +28,7 @@
       :data-testid="`${props.testIdBase}-notice`"
       role="status"
     >
-      <v-icon
-        aria-hidden="true"
-        class="mr-2"
-        icon="mdi-alert-circle-outline"
-        size="small"
-      />
+      <WarningIcon class="mr-2" />
       {{ t('admin.doNotCloseBrowserNotice') }}
     </p>
     <div
@@ -40,12 +37,7 @@
       :data-testid="`${props.testIdBase}-success`"
       role="status"
     >
-      <v-icon
-        aria-hidden="true"
-        color="success"
-        icon="mdi-check-circle"
-        :data-testid="`${props.testIdBase}-success-icon`"
-      />
+      <SuccessIcon :data-testid="`${props.testIdBase}-success-icon`" />
       <p class="mt-2">{{ props.successMessage }}</p>
     </div>
     <ProgressLinear

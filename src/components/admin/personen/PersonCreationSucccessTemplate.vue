@@ -119,10 +119,7 @@
       <span data-testid="person-success-text">{{ props.successMessage }}</span>
     </template>
     <template #icon>
-      <SuccessIcon
-        aria-hidden="true"
-        data-testid="person-success-icon"
-      />
+      <SuccessIcon data-testid="person-success-icon" />
     </template>
     <template #description>
       <span data-testid="following-data-created-text">{{ t('admin.followingDataCreated') }}</span>
