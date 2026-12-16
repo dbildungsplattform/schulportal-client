@@ -12,11 +12,11 @@
   import OrganisationUnassign from '@/components/admin/schulen/OrganisationUnassign.vue';
   import InfoDialog from '@/components/alert/InfoDialog.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
-  import BaseFilter from '@/components/filter/BaseFilter.vue';
-  import BaseFilterInformation from '@/components/filter/BaseFilterInformation.vue';
-  import BaseFilterSelection from '@/components/filter/BaseFilterSelection.vue';
   import KlassenFilter from '@/components/filter/KlassenFilter.vue';
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
+  import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
+  import AutocompleteInformation from '@/components/ui/autocomplete/AutocompleteInformation.vue';
+  import AutocompleteSelection from '@/components/ui/autocomplete/AutocompleteSelection.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import {
     type UseRollenForPersonAdministrationAutocompleteReturn,
@@ -671,7 +671,7 @@
           md="3"
           class="py-md-0"
         >
-          <BaseFilter
+          <Autocomplete
             id="rollen-select"
             v-model="selectedRollen"
             v-model:search="searchInputRollen"
@@ -687,14 +687,14 @@
             @update:focused="handleFocusChange"
           >
             <template #prepend-item>
-              <BaseFilterInformation
+              <AutocompleteInformation
                 :is-loading="rolleStore.loading"
                 summary-i18n-key="admin.rolle.rollenFound"
                 :count="rolleStore.totalRollenForPersonAdministration"
               />
             </template>
             <template #selection="{ internalItem: item, index }">
-              <BaseFilterSelection
+              <AutocompleteSelection
                 :summarize-selection="true"
                 :index="index"
                 :item-title="item.title"
@@ -702,7 +702,7 @@
                 summary-i18n-key="admin.rolle.rollenSelected"
               />
             </template>
-          </BaseFilter>
+          </Autocomplete>
         </v-col>
         <v-col
           cols="12"

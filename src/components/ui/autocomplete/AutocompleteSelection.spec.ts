@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
-import BaseFilterSelection from './BaseFilterSelection.vue';
+import AutocompleteSelection from './AutocompleteSelection.vue';
 
 type Setup = {
   wrapper: VueWrapper;
@@ -14,7 +14,7 @@ function setup(props: {
   selectedCount: number;
   summaryI18nKey: string;
 }): Setup {
-  const mountedWrapper: unknown = mount(BaseFilterSelection, {
+  const mountedWrapper: unknown = mount(AutocompleteSelection, {
     attachTo: document.getElementById('app') || '',
     props,
   });
@@ -22,7 +22,7 @@ function setup(props: {
   return { wrapper };
 }
 
-describe('BaseFilterSelection', () => {
+describe('AutocompleteSelection', () => {
   it('renders the item title for a single summarized selection', () => {
     const { wrapper }: Setup = setup({
       summarizeSelection: true,

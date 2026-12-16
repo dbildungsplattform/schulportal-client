@@ -37,7 +37,7 @@ async function selectSchule(value: string): Promise<ReturnType<VueWrapper['findC
 }
 
 function findRolleAutocomplete(): VueWrapper {
-  return wrapper!.findComponent({ name: 'BaseFilter' }).findComponent({ name: 'v-autocomplete' });
+  return wrapper!.findComponent({ name: 'Autocomplete' }).findComponent({ name: 'v-autocomplete' });
 }
 
 function getLernRolle(): TranslatedObject {

@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
-import BaseFilterInformation from './BaseFilterInformation.vue';
+import AutocompleteInformation from './AutocompleteInformation.vue';
 
 type Setup = {
   wrapper: VueWrapper;
@@ -8,14 +8,14 @@ type Setup = {
 enableAutoUnmount(afterEach);
 
 function setup(props: { isLoading?: boolean; summaryI18nKey: string; count?: number }): Setup {
-  const mountedWrapper: unknown = mount(BaseFilterInformation, {
+  const mountedWrapper: unknown = mount(AutocompleteInformation, {
     props,
   });
   const wrapper: VueWrapper = mountedWrapper as VueWrapper;
   return { wrapper };
 }
 
-describe('BaseFilterInformation', () => {
+describe('AutocompleteInformation', () => {
   it('renders a loading indicator while loading', () => {
     const { wrapper }: Setup = setup({
       isLoading: true,

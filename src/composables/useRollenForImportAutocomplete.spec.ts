@@ -1,6 +1,6 @@
 import { RollenArt, useRolleStore, type RolleStore, type RolleWithServiceProvidersResponse } from '@/stores/RolleStore';
-import { DoFactory } from 'test/DoFactory';
 import { flushPromises } from '@vue/test-utils';
+import { DoFactory } from 'test/DoFactory';
 import type { MockInstance } from 'vitest';
 import { effectScope, ref, type EffectScope, type Ref } from 'vue';
 import {
@@ -74,7 +74,7 @@ describe('useRollenForImportAutocomplete', (): void => {
     }
   });
 
-  it('clears the selection when the school is cleared and maps role choices for BaseFilter', async (): Promise<void> => {
+  it('clears the selection when the school is cleared and maps role choices for Autocomplete', async (): Promise<void> => {
     const state: TestState = setup(undefined, 'role-id');
     const role: RolleWithServiceProvidersResponse = DoFactory.getRolleWithServiceProviders({ id: 'role-id' });
     state.rolleStore.allRollen = [role];

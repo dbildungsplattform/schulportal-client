@@ -2,10 +2,10 @@
   import { ImportDataItemStatus, ImportedUserResponse, ImportResultResponse } from '@/api-client/generated';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
-  import BaseFilter from '@/components/filter/BaseFilter.vue';
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
   import FormRow from '@/components/form/FormRow.vue';
   import FormWrapper from '@/components/form/FormWrapper.vue';
+  import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useOrganisationSelection } from '@/composables/useOrganisationSelection';
   import {
@@ -639,7 +639,7 @@
             :is-required="true"
             :label="$t('admin.rolle.rolle')"
           >
-            <BaseFilter
+            <Autocomplete
               id="rolle-select"
               ref="rolle-select"
               v-model="selectedRolleSelection"

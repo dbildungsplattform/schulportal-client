@@ -5,10 +5,10 @@
   import VidisInfoDialog from '@/components/admin/service-provider/VidisInfoDialog.vue';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
-  import BaseFilter from '@/components/filter/BaseFilter.vue';
-  import BaseFilterInformation from '@/components/filter/BaseFilterInformation.vue';
-  import BaseFilterSelection from '@/components/filter/BaseFilterSelection.vue';
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
+  import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
+  import AutocompleteInformation from '@/components/ui/autocomplete/AutocompleteInformation.vue';
+  import AutocompleteSelection from '@/components/ui/autocomplete/AutocompleteSelection.vue';
   import { useRollenAutocomplete, type UseRollenAutocompleteReturn } from '@/composables/useRollenAutocomplete';
   import { useAuthStore, type AuthStore } from '@/stores/AuthStore';
   import { useConfigStore, type ConfigStore } from '@/stores/ConfigStore';
@@ -552,7 +552,7 @@
                           md="3"
                           class="py-md-0"
                         >
-                          <BaseFilter
+                          <Autocomplete
                             id="rollen-select"
                             :is-highlighted-on-selection="true"
                             v-model="selectedRollen"
@@ -567,14 +567,14 @@
                             @selection-changed="fetchRollenerweiterungen"
                           >
                             <template #prepend-item>
-                              <BaseFilterInformation
+                              <AutocompleteInformation
                                 :is-loading="rolleStore.loading"
                                 summary-i18n-key="admin.rolle.rollenFound"
                                 :count="rolleStore.totalRollen"
                               />
                             </template>
                             <template #selection="{ internalItem: item, index }">
-                              <BaseFilterSelection
+                              <AutocompleteSelection
                                 :summarize-selection="true"
                                 :index="index"
                                 :item-title="item.title"
@@ -582,7 +582,7 @@
                                 summary-i18n-key="admin.rolle.rollenSelected"
                               />
                             </template>
-                          </BaseFilter>
+                          </Autocomplete>
                         </v-col>
                       </v-row>
                       <v-row class="mx-16 mt-n4 align-center justify-end">

@@ -1,7 +1,7 @@
 import type { RolleResponse } from '@/stores/RolleStore';
 import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
-import BaseFilter from './BaseFilter.vue';
+import Autocomplete from './Autocomplete.vue';
 
 type Setup = {
   wrapper: VueWrapper;
@@ -18,7 +18,7 @@ enableAutoUnmount(afterEach);
 
 function setup(multiple: boolean, slots?: Slots): Setup {
   const rolle: RolleResponse = DoFactory.getRolleResponse();
-  const mountedWrapper: unknown = mount(BaseFilter, {
+  const mountedWrapper: unknown = mount(Autocomplete, {
     attachTo: document.getElementById('app') || '',
     props: {
       id: 'rolle-select',
@@ -38,7 +38,7 @@ function setup(multiple: boolean, slots?: Slots): Setup {
   return { wrapper, rolle };
 }
 
-describe('BaseFilter', () => {
+describe('Autocomplete', () => {
   test.each([true, false])('synchronizes selection and search when multiple is %s', async (multiple: boolean) => {
     const { wrapper, rolle }: Setup = setup(multiple);
     const autocomplete: VueWrapper = wrapper.findComponent({ name: 'v-autocomplete' });
