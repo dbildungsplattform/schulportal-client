@@ -1,5 +1,5 @@
 import SuccessIcon from '@/components/icons/SuccessIcon.vue';
-import SPSHDivider from '@/components/layout/SpshDivider.vue';
+import Divider from '@/components/ui/Divider.vue';
 import { enableAutoUnmount, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { h, type ComponentInstance, type VNode } from 'vue';
 import SuccessTemplate from './SuccessTemplate.vue';
@@ -25,12 +25,12 @@ describe('SuccessTemplate', (): void => {
     const { wrapper }: { wrapper: VueWrapper<ComponentInstance<typeof SuccessTemplate>> } = setup();
 
     expect(wrapper.findComponent(SuccessIcon).exists()).toBe(true);
-    expect(wrapper.findAllComponents(SPSHDivider)).toHaveLength(1);
+    expect(wrapper.findAllComponents(Divider)).toHaveLength(1);
     expect(
       wrapper
         .findAll('[data-testid]')
         .map((element: DOMWrapper<Element>): string | undefined => element.attributes('data-testid')),
-    ).toEqual(['test-message', 'success-icon', 'test-description', 'test-details', 'spsh-divider', 'test-action']);
+    ).toEqual(['test-message', 'success-icon', 'test-description', 'test-details', 'divider', 'test-action']);
     expect(wrapper.get('[data-testid="test-message"]').text()).toBe('Success');
     expect(wrapper.get('[data-testid="test-description"]').text()).toBe('Details');
     expect(wrapper.get('[data-testid="test-details"]').text()).toBe('Individual content');
