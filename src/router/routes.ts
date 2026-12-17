@@ -14,6 +14,16 @@ const routes: readonly RouteRecordRaw[] = [
     },
   },
   {
+    path: '/logout',
+    name: 'logout',
+    component: () => import('../views/LogoutView.vue'),
+    meta: {
+      layout: 'DefaultLayout',
+      requiresAuth: false,
+      requiredStepUpLevel: StepUpLevel.NONE,
+    },
+  },
+  {
     path: '/admin/personen',
     name: 'person-management',
     component: () => import('../views/admin/PersonManagementView.vue'),

@@ -4,13 +4,6 @@
 
   const route: RouteLocationNormalizedLoaded = useRoute();
   const auth: AuthStore = useAuthStore();
-
-  function handleLogout(event: MouseEvent): void {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-      return;
-    }
-    auth.isLoggingOut = true;
-  }
 </script>
 
 <template>
@@ -122,12 +115,11 @@
         </a>
       </v-col>
       <v-col class="align-self-center d-flex">
-        <a
-          :aria-label="$t('nav.logout')"
+        <router-link
+          :to="{ name: 'logout' }"
           class="primary d-flex"
           data-testid="nav-logout-button"
-          href="/api/auth/logout"
-          @click="handleLogout"
+          :aria-label="$t('nav.logout')"
         >
           <v-icon
             class="mr-2"
@@ -135,7 +127,7 @@
             icon="mdi-logout"
           />
           <span class="hidden-sm-and-down">{{ $t('nav.logout') }}</span>
-        </a>
+        </router-link>
       </v-col>
     </v-toolbar-items>
   </v-app-bar>

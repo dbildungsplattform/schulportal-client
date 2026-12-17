@@ -4897,6 +4897,82 @@ export type UpdateServiceProviderBodyParamsRollenartenWhitelistEnum = typeof Upd
 /**
  * 
  * @export
+ * @interface UserExternalDataUserinfoResponse
+ */
+export interface UserExternalDataUserinfoResponse {
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'personId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'vorname': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'nachname': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'rollenart'?: UserExternalDataUserinfoResponseRollenartEnum;
+    /**
+     * 
+     * @type {Array<UserExternalDataV2PersonenkontextResponse>}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'personenkontexte': Array<UserExternalDataV2PersonenkontextResponse>;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'dienststellenNummern': Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'emailAdresse'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'oxLoginId'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UserExternalDataUserinfoResponse
+     */
+    'sub': string;
+}
+
+export const UserExternalDataUserinfoResponseRollenartEnum = {
+    Lern: 'LERN',
+    Lehr: 'LEHR',
+    Extern: 'EXTERN',
+    Orgadmin: 'ORGADMIN',
+    Leit: 'LEIT',
+    Sysadmin: 'SYSADMIN',
+    Sorgber: 'SORGBER',
+    Schb: 'SCHB',
+    Nlehr: 'NLEHR'
+} as const;
+
+export type UserExternalDataUserinfoResponseRollenartEnum = typeof UserExternalDataUserinfoResponseRollenartEnum[keyof typeof UserExternalDataUserinfoResponseRollenartEnum];
+
+/**
+ * 
+ * @export
  * @interface UserExternalDataV2BodyParams
  */
 export interface UserExternalDataV2BodyParams {
@@ -5212,6 +5288,36 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
             };
         },
         /**
+         * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+         * @summary Get the current session CSRF token for logout
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authenticationControllerGetLogoutCsrfToken: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/auth/logout/csrf-token`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Info about logged in user.
          * @param {*} [options] Override http request option.
@@ -5285,7 +5391,7 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
             };
         },
         /**
-         * 
+         * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
          * @summary Used to log out the current user.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -5299,7 +5405,7 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -5387,6 +5493,16 @@ export const AuthApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+         * @summary Get the current session CSRF token for logout
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authenticationControllerGetLogoutCsrfToken(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CsrfTokenResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authenticationControllerGetLogoutCsrfToken(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary Info about logged in user.
          * @param {*} [options] Override http request option.
@@ -5408,7 +5524,7 @@ export const AuthApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
-         * 
+         * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
          * @summary Used to log out the current user.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -5449,6 +5565,15 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
             return localVarFp.authenticationControllerGetCsrfToken(options).then((request) => request(axios, basePath));
         },
         /**
+         * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+         * @summary Get the current session CSRF token for logout
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authenticationControllerGetLogoutCsrfToken(options?: any): AxiosPromise<CsrfTokenResponse> {
+            return localVarFp.authenticationControllerGetLogoutCsrfToken(options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary Info about logged in user.
          * @param {*} [options] Override http request option.
@@ -5468,7 +5593,7 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
             return localVarFp.authenticationControllerLogin(redirectUrl, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
          * @summary Used to log out the current user.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -5506,6 +5631,15 @@ export interface AuthApiInterface {
     authenticationControllerGetCsrfToken(options?: AxiosRequestConfig): AxiosPromise<CsrfTokenResponse>;
 
     /**
+     * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+     * @summary Get the current session CSRF token for logout
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AuthApiInterface
+     */
+    authenticationControllerGetLogoutCsrfToken(options?: AxiosRequestConfig): AxiosPromise<CsrfTokenResponse>;
+
+    /**
      * 
      * @summary Info about logged in user.
      * @param {*} [options] Override http request option.
@@ -5525,7 +5659,7 @@ export interface AuthApiInterface {
     authenticationControllerLogin(redirectUrl?: string, options?: AxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * 
+     * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
      * @summary Used to log out the current user.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -5565,6 +5699,17 @@ export class AuthApi extends BaseAPI implements AuthApiInterface {
     }
 
     /**
+     * Returns the token required by POST /auth/logout, including for unauthenticated sessions that still hold a token.
+     * @summary Get the current session CSRF token for logout
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AuthApi
+     */
+    public authenticationControllerGetLogoutCsrfToken(options?: AxiosRequestConfig) {
+        return AuthApiFp(this.configuration).authenticationControllerGetLogoutCsrfToken(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * 
      * @summary Info about logged in user.
      * @param {*} [options] Override http request option.
@@ -5588,7 +5733,7 @@ export class AuthApi extends BaseAPI implements AuthApiInterface {
     }
 
     /**
-     * 
+     * Authenticated or CSRF-token-bearing sessions require a valid CSRF token in the X-CSRF-Token header or csrfToken form field.
      * @summary Used to log out the current user.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -15012,6 +15157,125 @@ export class StatusApi extends BaseAPI implements StatusApiInterface {
      */
     public statusControllerGetStatus(options?: AxiosRequestConfig) {
         return StatusApiFp(this.configuration).statusControllerGetStatus(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+/**
+ * UserinfoApi - axios parameter creator
+ * @export
+ */
+export const UserinfoApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+         * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        userinfoControllerGetUserinfo: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/userinfo`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * UserinfoApi - functional programming interface
+ * @export
+ */
+export const UserinfoApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = UserinfoApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+         * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async userinfoControllerGetUserinfo(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserExternalDataUserinfoResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userinfoControllerGetUserinfo(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+    }
+};
+
+/**
+ * UserinfoApi - factory interface
+ * @export
+ */
+export const UserinfoApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = UserinfoApiFp(configuration)
+    return {
+        /**
+         * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+         * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        userinfoControllerGetUserinfo(options?: any): AxiosPromise<UserExternalDataUserinfoResponse> {
+            return localVarFp.userinfoControllerGetUserinfo(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * UserinfoApi - interface
+ * @export
+ * @interface UserinfoApi
+ */
+export interface UserinfoApiInterface {
+    /**
+     * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+     * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof UserinfoApiInterface
+     */
+    userinfoControllerGetUserinfo(options?: AxiosRequestConfig): AxiosPromise<UserExternalDataUserinfoResponse>;
+
+}
+
+/**
+ * UserinfoApi - object-oriented interface
+ * @export
+ * @class UserinfoApi
+ * @extends {BaseAPI}
+ */
+export class UserinfoApi extends BaseAPI implements UserinfoApiInterface {
+    /**
+     * Returns the external data of the user, including schools of permitted Behoerden. Requires a valid Bearer access token. The result is cached per access token for the default cache TTL.
+     * @summary OIDC userinfo of the token holder, scoped to the Angebot (azp) of the access token.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof UserinfoApi
+     */
+    public userinfoControllerGetUserinfo(options?: AxiosRequestConfig) {
+        return UserinfoApiFp(this.configuration).userinfoControllerGetUserinfo(options).then((request) => request(this.axios, this.basePath));
     }
 }
 
