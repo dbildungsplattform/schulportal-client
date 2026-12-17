@@ -3,6 +3,7 @@
   import BulkErrorDialog from '@/components/dialog/BulkErrorDialog.vue';
   import SearchField from '@/components/admin/SearchField.vue';
   import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
+  import { useBlockNavigationWhile } from '@/composables/useBlockNavigationWhile';
   import {
     OrganisationsTyp,
     useOrganisationStore,
@@ -49,6 +50,8 @@
   }
 
   const isCreating: ComputedRef<boolean> = computed(() => organisationStore.relationshipBatch.isRunning);
+  useBlockNavigationWhile(isCreating);
+
   const isFinished: ComputedRef<boolean> = computed(() => organisationStore.relationshipBatch.isComplete);
   const errors: ComputedRef<RelationshipError[]> = computed(() =>
     organisationStore.relationshipBatch.failures.map(
