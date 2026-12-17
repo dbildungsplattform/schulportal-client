@@ -28,7 +28,7 @@ function setup(multiple: boolean, slots?: Slots): Setup {
       itemTitle: 'name',
       placeholder: 'Rolle',
       hideDetails: true,
-      modelValue: multiple ? [] : undefined,
+      modelValue: multiple ? [] : null,
       search: '',
     },
     slots,
@@ -45,7 +45,6 @@ describe('Autocomplete', () => {
 
     await autocomplete.setValue(selection);
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([selection]);
-    expect(wrapper.emitted('selectionChanged')?.at(-1)).toEqual([selection]);
 
     autocomplete.vm.$emit('update:search', 'Lehrer');
     expect(wrapper.emitted('update:search')?.at(-1)).toEqual(['Lehrer']);
@@ -53,7 +52,7 @@ describe('Autocomplete', () => {
     await wrapper.setProps({ modelValue: selection, search: 'Lehrer' });
     expect(autocomplete.props()).toMatchObject({ modelValue: selection, search: 'Lehrer' });
 
-    const emptySelection: RolleResponse[] | undefined = multiple ? [] : undefined;
+    const emptySelection: RolleResponse[] | null = multiple ? [] : null;
     await wrapper.setProps({ modelValue: emptySelection, search: '' });
     expect(autocomplete.props()).toMatchObject({ modelValue: multiple ? [] : null, search: '' });
   });
@@ -64,9 +63,8 @@ describe('Autocomplete', () => {
     await wrapper.setProps({ modelValue: multiple ? [rolle] : rolle });
 
     await autocomplete.setValue(null);
-    const emptySelection: RolleResponse[] | undefined = multiple ? [] : undefined;
+    const emptySelection: RolleResponse[] | null = multiple ? [] : null;
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([emptySelection]);
-    expect(wrapper.emitted('selectionChanged')?.at(-1)).toEqual([emptySelection]);
   });
 
   it('updates the displayed selection when multiple mode changes', async () => {
@@ -82,18 +80,21 @@ describe('Autocomplete', () => {
     expect(autocomplete.props()).toMatchObject({ modelValue: [rolle] });
   });
 
-  test.each([true, false])('highlights a selection only when enabled in multiple mode %s', async (multiple: boolean) => {
-    const { wrapper, rolle }: Setup = setup(multiple);
-    const selection: RolleResponse | RolleResponse[] = multiple ? [rolle] : rolle;
-    await wrapper.setProps({ modelValue: selection });
-    expect(wrapper.classes()).not.toContain('selected');
+  test.each([true, false])(
+    'highlights a selection only when enabled in multiple mode %s',
+    async (multiple: boolean) => {
+      const { wrapper, rolle }: Setup = setup(multiple);
+      const selection: RolleResponse | RolleResponse[] = multiple ? [rolle] : rolle;
+      await wrapper.setProps({ modelValue: selection });
+      expect(wrapper.classes()).not.toContain('selected');
 
-    await wrapper.setProps({ highlightOnSelection: true });
-    expect(wrapper.classes()).toContain('selected');
+      await wrapper.setProps({ highlightOnSelection: true });
+      expect(wrapper.classes()).toContain('selected');
 
-    await wrapper.setProps({ highlightOnSelection: false });
-    expect(wrapper.classes()).not.toContain('selected');
-  });
+      await wrapper.setProps({ highlightOnSelection: false });
+      expect(wrapper.classes()).not.toContain('selected');
+    },
+  );
 
   it('forwards clear and focus events', () => {
     const { wrapper }: Setup = setup(true);

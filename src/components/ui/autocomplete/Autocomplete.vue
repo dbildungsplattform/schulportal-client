@@ -25,36 +25,37 @@
   const emits: Emits = defineEmits<Emits>();
 
   const props: Props = withDefaults(defineProps<Props>(), { highlightOnSelection: false, required: false });
-  type Selection = M extends true ? Item[] : Item | undefined;
-  const selectedItems: Ref<Selection> = defineModel<Selection>({ required: true });
+  const selectedItems: Ref<VuetifySelection> = defineModel<VuetifySelection>({ required: true });
   const search: Ref<string> = defineModel<string>('search', { required: true });
   type VuetifySelection = M extends true ? readonly Item[] : Item | null;
+
+  const normalizeSelection = (selection: VuetifySelection, copyMultipleSelection: boolean = false): unknown => {
+    if (props.allowMultipleSelect) {
+      if (Array.isArray(selection)) {
+        if (copyMultipleSelection) {
+          return Array.from(selection);
+        }
+        return selection;
+      }
+      if (selection === null) {
+        return [];
+      }
+      return [selection];
+    }
+    if (Array.isArray(selection)) {
+      return selection[0] ?? null;
+    }
+    return selection ?? null;
+  };
+
   const autocompleteSelection: ComputedRef<VuetifySelection> = computed((): VuetifySelection => {
-    const selection: unknown = selectedItems.value;
-    const normalizedSelection: unknown = props.allowMultipleSelect
-      ? Array.isArray(selection)
-        ? selection
-        : selection
-          ? [selection]
-          : []
-      : Array.isArray(selection)
-        ? (selection[0] ?? null)
-        : (selection ?? null);
+    const normalizedSelection: unknown = normalizeSelection(selectedItems.value);
     return normalizedSelection as VuetifySelection;
   });
 
   const handleSelectionChanged = (value: VuetifySelection): void => {
-    const updatedSelection: unknown = value;
-    const normalizedSelection: unknown = props.allowMultipleSelect
-      ? Array.isArray(updatedSelection)
-        ? Array.from(updatedSelection)
-        : updatedSelection !== null
-          ? [updatedSelection]
-          : []
-      : Array.isArray(updatedSelection)
-        ? (updatedSelection[0] ?? undefined)
-        : (updatedSelection ?? undefined);
-    const selection: Selection = normalizedSelection as Selection;
+    const normalizedSelection: unknown = normalizeSelection(value, true);
+    const selection: VuetifySelection = normalizedSelection as VuetifySelection;
     selectedItems.value = selection;
   };
 
@@ -63,7 +64,7 @@
       return false;
     }
     const selection: unknown = selectedItems.value;
-    return Array.isArray(selection) ? selection.length > 0 : selection !== undefined && selection !== null;
+    return Array.isArray(selection) ? selection.length > 0 : selection !== null;
   });
 </script>
 
