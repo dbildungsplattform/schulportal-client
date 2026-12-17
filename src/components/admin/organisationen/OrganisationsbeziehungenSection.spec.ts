@@ -26,6 +26,7 @@ type TestState = {
 };
 
 function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean = false): TestState {
+  document.body.innerHTML = '<div id="app"></div>';
   const store: OrganisationsbeziehungStore = useOrganisationsbeziehungStore();
   store.$reset();
   store.total = 90;
@@ -55,6 +56,7 @@ function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean 
     },
   );
   const mountedWrapper: unknown = mount(OrganisationsbeziehungenSection, {
+    attachTo: document.getElementById('app') || '',
     props: {
       headline: 'Zugeordnete Beziehungen anzeigen',
       organisationId: organisation.id,
@@ -488,6 +490,9 @@ describe('OrganisationsbeziehungenSection', (): void => {
     await wrapper.get(`[data-testid="org-selector-checkbox-${selectedOrganisation.id}"] input`).trigger('click');
     await wrapper.get('[data-testid="org-selector-create-button"]').trigger('click');
     await flushPromises();
+    expect(organisationStore.createOrganisationRelationships).toHaveBeenCalledExactlyOnceWith(organisation, [
+      selectedOrganisation,
+    ]);
     await wrapper.get('[data-testid="org-selector-finish"]').trigger('click');
     await flushPromises();
 
