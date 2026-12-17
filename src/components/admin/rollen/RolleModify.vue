@@ -370,7 +370,6 @@
               </v-btn>
             </v-col>
           </v-row>
-
         </v-card-actions>
       </v-form>
     </LayoutCard>

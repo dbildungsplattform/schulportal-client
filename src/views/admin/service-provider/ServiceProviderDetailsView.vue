@@ -443,192 +443,191 @@
             >
               <v-row class="align-center justify-end">
                 <v-col cols="12">
-                    <template v-if="serviceProviderStore.currentServiceProvider?.availableForRollenerweiterung">
-                      <v-row
-                        class="ma-3 align-start"
-                        data-testid="filter-section"
+                  <template v-if="serviceProviderStore.currentServiceProvider?.availableForRollenerweiterung">
+                    <v-row
+                      class="ma-3 align-start"
+                      data-testid="filter-section"
+                    >
+                      <v-col
+                        cols="12"
+                        md="2"
+                        class="py-md-0 text-md-right align-self-center"
                       >
-                        <v-col
-                          cols="12"
-                          md="2"
-                          class="py-md-0 text-md-right align-self-center"
+                        <v-btn
+                          class="px-0 reset-filter"
+                          data-testid="reset-filter-button"
+                          :disabled="!selectedOrganisationIds.length && !selectedRollen.length"
+                          size="x-small"
+                          variant="text"
+                          width="auto"
+                          @click="resetSearchAndFilter()"
                         >
-                          <v-btn
-                            class="px-0 reset-filter"
-                            data-testid="reset-filter-button"
-                            :disabled="!selectedOrganisationIds.length && !selectedRollen.length"
-                            size="x-small"
-                            variant="text"
-                            width="auto"
-                            @click="resetSearchAndFilter()"
-                          >
-                            {{ $t('resetFilter') }}
-                          </v-btn>
-                        </v-col>
-                        <v-col
-                          cols="12"
-                          md="3"
-                          class="py-md-0"
+                          {{ $t('resetFilter') }}
+                        </v-btn>
+                      </v-col>
+                      <v-col
+                        cols="12"
+                        md="3"
+                        class="py-md-0"
+                      >
+                        <SchulenFilter
+                          :multiple="true"
+                          includeAll
+                          highlightSelection
+                          storeKey="service-provider-management-by-schule"
+                          ref="schulenFilter"
+                          :systemrechteForSearch="[RollenSystemRecht.AngeboteVerwalten]"
+                          :selectedSchulen="selectedOrganisationen"
+                          @update:selected-schulen="setOrganisationFilter"
+                          :placeholderText="$t('admin.schule.schule')"
+                          hideDetails
                         >
-                          <SchulenFilter
-                            :multiple="true"
-                            includeAll
-                            highlightSelection
-                            storeKey="service-provider-management-by-schule"
-                            ref="schulenFilter"
-                            :systemrechteForSearch="[RollenSystemRecht.AngeboteVerwalten]"
-                            :selectedSchulen="selectedOrganisationen"
-                            @update:selected-schulen="setOrganisationFilter"
-                            :placeholderText="$t('admin.schule.schule')"
-                            hideDetails
-                          >
-                            <template #prepend-item>
-                              <v-list-item>
-                                <v-progress-circular
-                                  v-if="
-                                    organisationStore.organisationenFilters.get('service-provider-management-by-schule')
-                                      ?.loading
-                                  "
-                                  indeterminate
-                                />
-                                <span
-                                  v-else
-                                  class="filter-header"
-                                >
-                                  {{
-                                    $t(
-                                      'admin.schule.schulenFound',
-                                      {
-                                        count: organisationStore.organisationenFilters.get(
-                                          'service-provider-management-by-schule',
-                                        )?.total,
-                                      },
-                                      organisationStore.organisationenFilters.get(
-                                        'service-provider-management-by-schule',
-                                      )?.total ?? 0,
-                                    )
-                                  }}
-                                </span>
-                              </v-list-item>
-                            </template>
-                          </SchulenFilter>
-                        </v-col>
-                        <v-col
-                          cols="12"
-                          md="3"
-                          class="py-md-0"
-                        >
-                          <v-autocomplete
-                            id="rolle-select"
-                            ref="rolle-select"
-                            v-model="selectedRollen"
-                            v-model:search="searchInputRollen"
-                            autocomplete="off"
-                            class="filter-dropdown"
-                            :class="{
-                              selected: selectedRollen.length > 0,
-                            }"
-                            clearable
-                            data-testid="rolle-select"
-                            density="compact"
-                            hide-details
-                            :items="rollenItems"
-                            item-value="id"
-                            item-title="name"
-                            multiple
-                            return-object
-                            :no-data-text="$t('noDataFound')"
-                            :placeholder="$t('admin.rolle.rolle')"
-                            required="true"
-                            variant="outlined"
-                            @update:model-value="fetchRollenerweiterungen"
-                          >
-                            <template #prepend-item>
-                              <v-list-item>
-                                <v-progress-circular
-                                  v-if="rolleStore.loading"
-                                  indeterminate
-                                />
-                                <span
-                                  v-else
-                                  class="filter-header"
-                                  >{{
-                                    $t(
-                                      'admin.rolle.rollenFound',
-                                      {
-                                        count: rolleStore.totalRollen,
-                                      },
-                                      rolleStore.totalRollen,
-                                    )
-                                  }}</span
-                                >
-                              </v-list-item>
-                            </template>
-                            <template #selection="{ internalItem: item, index }">
-                              <v-chip v-if="selectedRollen.length < 2">
-                                <span>{{ item.title }}</span>
-                              </v-chip>
-                              <div v-else-if="index === 0">
+                          <template #prepend-item>
+                            <v-list-item>
+                              <v-progress-circular
+                                v-if="
+                                  organisationStore.organisationenFilters.get('service-provider-management-by-schule')
+                                    ?.loading
+                                "
+                                indeterminate
+                              />
+                              <span
+                                v-else
+                                class="filter-header"
+                              >
                                 {{
-                                  $t('admin.rolle.rollenSelected', {
-                                    count: selectedRollen.length,
-                                  })
+                                  $t(
+                                    'admin.schule.schulenFound',
+                                    {
+                                      count: organisationStore.organisationenFilters.get(
+                                        'service-provider-management-by-schule',
+                                      )?.total,
+                                    },
+                                    organisationStore.organisationenFilters.get('service-provider-management-by-schule')
+                                      ?.total ?? 0,
+                                  )
                                 }}
-                              </div>
-                            </template>
-                          </v-autocomplete>
-                        </v-col>
-                      </v-row>
-                      <v-row class="mx-16 mt-n4 align-center justify-end">
-                        <v-col cols="12">
-                          <ResultTable
-                            ref="result-table"
-                            :current-page="rollenerweiterungPage"
-                            data-testid="rollenerweiterungen-table"
-                            :items="serviceProviderStore.rollenerweiterungenUebersicht || []"
-                            :loading="serviceProviderStore.loading"
-                            :headers="headers"
-                            :hide-select="true"
-                            item-value-path="id"
-                            :total-items="serviceProviderStore.rollenerweiterungen?.total || 0"
-                            :items-per-page="rollenerweiterungPerPage"
-                            :noDataText="$t('noSchulenFound')"
-                            @on-items-per-page-update="getPaginatedRollenerweiterungenWithLimit"
-                            @on-page-update="getPaginatedRollenerweiterungen"
-                          >
-                            <template #[`item.schule`]="{ item }">
-                              <div
-                                class="ellipsis-wrapper"
-                                :title="item.schule"
+                              </span>
+                            </v-list-item>
+                          </template>
+                        </SchulenFilter>
+                      </v-col>
+                      <v-col
+                        cols="12"
+                        md="3"
+                        class="py-md-0"
+                      >
+                        <v-autocomplete
+                          id="rolle-select"
+                          ref="rolle-select"
+                          v-model="selectedRollen"
+                          v-model:search="searchInputRollen"
+                          autocomplete="off"
+                          class="filter-dropdown"
+                          :class="{
+                            selected: selectedRollen.length > 0,
+                          }"
+                          clearable
+                          data-testid="rolle-select"
+                          density="compact"
+                          hide-details
+                          :items="rollenItems"
+                          item-value="id"
+                          item-title="name"
+                          multiple
+                          return-object
+                          :no-data-text="$t('noDataFound')"
+                          :placeholder="$t('admin.rolle.rolle')"
+                          required="true"
+                          variant="outlined"
+                          @update:model-value="fetchRollenerweiterungen"
+                        >
+                          <template #prepend-item>
+                            <v-list-item>
+                              <v-progress-circular
+                                v-if="rolleStore.loading"
+                                indeterminate
+                              />
+                              <span
+                                v-else
+                                class="filter-header"
+                                >{{
+                                  $t(
+                                    'admin.rolle.rollenFound',
+                                    {
+                                      count: rolleStore.totalRollen,
+                                    },
+                                    rolleStore.totalRollen,
+                                  )
+                                }}</span
                               >
-                                {{ item.schule }}
-                              </div>
-                            </template>
+                            </v-list-item>
+                          </template>
+                          <template #selection="{ internalItem: item, index }">
+                            <v-chip v-if="selectedRollen.length < 2">
+                              <span>{{ item.title }}</span>
+                            </v-chip>
+                            <div v-else-if="index === 0">
+                              {{
+                                $t('admin.rolle.rollenSelected', {
+                                  count: selectedRollen.length,
+                                })
+                              }}
+                            </div>
+                          </template>
+                        </v-autocomplete>
+                      </v-col>
+                    </v-row>
+                    <v-row class="mx-16 mt-n4 align-center justify-end">
+                      <v-col cols="12">
+                        <ResultTable
+                          ref="result-table"
+                          :current-page="rollenerweiterungPage"
+                          data-testid="rollenerweiterungen-table"
+                          :items="serviceProviderStore.rollenerweiterungenUebersicht || []"
+                          :loading="serviceProviderStore.loading"
+                          :headers="headers"
+                          :hide-select="true"
+                          item-value-path="id"
+                          :total-items="serviceProviderStore.rollenerweiterungen?.total || 0"
+                          :items-per-page="rollenerweiterungPerPage"
+                          :noDataText="$t('noSchulenFound')"
+                          @on-items-per-page-update="getPaginatedRollenerweiterungenWithLimit"
+                          @on-page-update="getPaginatedRollenerweiterungen"
+                        >
+                          <template #[`item.schule`]="{ item }">
+                            <div
+                              class="ellipsis-wrapper"
+                              :title="item.schule"
+                            >
+                              {{ item.schule }}
+                            </div>
+                          </template>
 
-                            <template #[`item.rollenerweiterungen`]="{ item }">
-                              <div
-                                class="ellipsis-wrapper"
-                                :title="item.rollenerweiterungen"
-                              >
-                                {{ item.rollenerweiterungen }}
-                              </div>
-                            </template>
-                          </ResultTable>
-                        </v-col>
-                      </v-row>
-                    </template>
-                    <template v-else>
-                      <v-row>
-                        <v-col cols="12">
-                          <span
-                            class="text-body"
-                            data-testid="rollenerweiterungen-not-available-hint"
-                          >
-                            {{ t('angebot.notForSchulspezifischeRollenerweiterungenAvailable') }}</span
-                          >
-                        </v-col>
-                      </v-row>
-                    </template>
+                          <template #[`item.rollenerweiterungen`]="{ item }">
+                            <div
+                              class="ellipsis-wrapper"
+                              :title="item.rollenerweiterungen"
+                            >
+                              {{ item.rollenerweiterungen }}
+                            </div>
+                          </template>
+                        </ResultTable>
+                      </v-col>
+                    </v-row>
+                  </template>
+                  <template v-else>
+                    <v-row>
+                      <v-col cols="12">
+                        <span
+                          class="text-body"
+                          data-testid="rollenerweiterungen-not-available-hint"
+                        >
+                          {{ t('angebot.notForSchulspezifischeRollenerweiterungenAvailable') }}</span
+                        >
+                      </v-col>
+                    </v-row>
+                  </template>
                 </v-col>
               </v-row>
             </ExpandableSection>
