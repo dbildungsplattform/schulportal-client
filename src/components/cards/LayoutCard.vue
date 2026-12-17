@@ -40,6 +40,7 @@
         class="text-right mr-md-3 mr-8"
       >
         <v-btn
+          :aria-label="$t('close')"
           class="hidden-sm-and-down"
           data-testid="close-layout-card-button"
           :ripple="false"
