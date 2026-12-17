@@ -281,8 +281,8 @@
     selectedKlassen.value = newValue;
   }
 
-  function setRolleFilter(newValue: RolleResponse[] | undefined): void {
-    searchFilterStore.setRolleFilterForPersonen(newValue ?? []);
+  function setRolleFilter(newValue: readonly RolleResponse[]): void {
+    searchFilterStore.setRolleFilterForPersonen([...(newValue ?? [])]);
     applySearchAndFilters();
   }
 
@@ -683,7 +683,7 @@
             item-title="name"
             :allow-multiple-select="true"
             :placeholder="$t('admin.rolle.rolle')"
-            @update:model-value="setRolleFilter ?? null"
+            @update:model-value="setRolleFilter"
             @update:focused="handleFocusChange"
           >
             <template #prepend-item>
