@@ -27,6 +27,21 @@ describe('ScreenreaderOutput', (): void => {
     expect(wrapper.text()).toBe('');
   });
 
+  test('toggles visual visibility without replacing the output', async (): Promise<void> => {
+    const { wrapper }: { wrapper: OutputWrapper } = setup();
+    const outputElement: Element = wrapper.get('output').element;
+
+    await wrapper.setProps({ visible: true });
+
+    expect(wrapper.get('output').classes()).not.toContain('d-sr-only');
+    expect(wrapper.get('output').element).toBe(outputElement);
+
+    await wrapper.setProps({ visible: false });
+
+    expect(wrapper.get('output').classes()).toContain('d-sr-only');
+    expect(wrapper.get('output').element).toBe(outputElement);
+  });
+
   test('updates slot text without replacing the output', async (): Promise<void> => {
     const { wrapper, message }: { wrapper: OutputWrapper; message: Ref<string> } = setup();
 

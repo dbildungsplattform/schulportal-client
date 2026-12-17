@@ -135,6 +135,26 @@ describe('Removing organisation relationships', (): void => {
     };
   }
 
+  it('updates the same live region when selecting the first row and clearing the last row', async (): Promise<void> => {
+    const { wrapper }: RemovalSetup = await setupRemoval(true);
+    const status: Omit<DOMWrapper<Element>, 'exists'> = wrapper.get(selectionCount);
+    const checkbox: Omit<DOMWrapper<Element>, 'exists'> = wrapper.get('tbody input[type="checkbox"]');
+
+    expect(status.element.localName).toBe('output');
+    expect(status.text()).toBe('0 ausgewählt');
+    expect(status.classes()).toContain('d-sr-only');
+
+    await checkbox.trigger('click');
+    expect(wrapper.get(selectionCount).element).toBe(status.element);
+    expect(status.text()).toBe('1 ausgewählt');
+    expect(status.classes()).not.toContain('d-sr-only');
+
+    await checkbox.trigger('click');
+    expect(wrapper.get(selectionCount).element).toBe(status.element);
+    expect(status.text()).toBe('0 ausgewählt');
+    expect(status.classes()).toContain('d-sr-only');
+  });
+
   it('blocks leaving or updating the route and warns before unloading only while removal is running', async (): Promise<void> => {
     const router: Router = createRouter({
       history: createMemoryHistory(),
@@ -336,7 +356,7 @@ describe('Removing organisation relationships', (): void => {
       expect(wrapper.get(selectionCount).text()).toBe('2 ausgewählt');
       emit(wrapper, 'ResultTable', 'onPageUpdate', 2);
       await flushPromises();
-      expect(wrapper.find(selectionCount).exists()).toBe(false);
+      expect(wrapper.get(selectionCount).text()).toBe('0 ausgewählt');
       expect(wrapper.get(removeButton).attributes()).toHaveProperty('disabled');
     });
   });
@@ -349,7 +369,7 @@ describe('Removing organisation relationships', (): void => {
       await selectAll();
       emit(wrapper, 'OrganisationsbeziehungenFilter', 'onApplySearchFilter', 'Schule');
       await flushPromises();
-      expect(wrapper.find(selectionCount).exists()).toBe(false);
+      expect(wrapper.get(selectionCount).text()).toBe('0 ausgewählt');
       expect(wrapper.get(removeButton).attributes()).toHaveProperty('disabled');
     });
   });

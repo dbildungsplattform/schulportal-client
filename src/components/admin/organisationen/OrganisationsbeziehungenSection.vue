@@ -6,6 +6,7 @@
   } from '@/api-client/generated/api';
   import OrganisationRelationshipSelector from '@/components/admin/organisationen/OrganisationRelationshipSelector.vue';
   import ResultTable, { type Headers } from '@/components/admin/ResultTable.vue';
+  import ScreenreaderOutput from '@/components/alert/ScreenreaderOutput.vue';
   import BulkErrorDialog from '@/components/dialog/BulkErrorDialog.vue';
   import OrganisationsbeziehungenFilter from '@/components/filter/OrganisationsbeziehungenFilter.vue';
   import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
@@ -355,13 +356,12 @@
                 >
                   {{ t('admin.organisation.beziehungen.remove') }}
                 </SecondaryButton>
-                <span
-                  v-if="selectedRelationships.length > 0"
+                <ScreenreaderOutput
                   data-testid="organisationsbeziehungen-selection-count"
-                  role="status"
+                  :visible="selectedRelationships.length > 0"
                 >
                   {{ selectedRelationships.length }} {{ t('selected') }}
-                </span>
+                </ScreenreaderOutput>
               </template>
             </OrganisationsbeziehungenFilter>
             <v-row class="ma-3">
