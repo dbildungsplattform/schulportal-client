@@ -17,19 +17,19 @@ vi.mock('@/services/ApiService', async () => ({
 }));
 
 describe('AuthStore', () => {
-  let authStore: AuthStore;
-  let mockAdapter: MockAdapter;
-
-  beforeEach(() => {
+  function setup(): { authStore: AuthStore; mockAdapter: MockAdapter } {
     setActivePinia(createPinia());
-    authStore = useAuthStore();
+    const authStore: AuthStore = useAuthStore();
     authStore.$reset();
-    mockAdapter = new MockAdapter(axiosApiInstance);
+    authStore.setLoggingOut(false);
+    const mockAdapter: MockAdapter = new MockAdapter(axiosApiInstance);
     mockAdapter.reset();
     vi.restoreAllMocks();
-  });
+    return { authStore, mockAdapter };
+  }
 
   it('should initialize state correctly', () => {
+    const { authStore }: { authStore: AuthStore } = setup();
     expect(authStore.isAuthenticated).toBe(false);
     expect(authStore.currentUser).toBe(null);
     expect(authStore.currentUserPermissions).toEqual([]);
@@ -77,6 +77,7 @@ describe('AuthStore', () => {
     ])(
       'should submit a POST logout form with $name',
       async ({ status, expectedToken }: { status: number; expectedToken: string | null }): Promise<void> => {
+        const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
         mockAdapter.onGet(logoutTokenUrl).replyOnce(status, expectedToken ? { csrfToken: expectedToken } : undefined);
         const logoutRequest: RequestArgs = await AuthApiAxiosParamCreator().authenticationControllerLogout();
         const submit: MockInstance = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(function (
@@ -100,6 +101,7 @@ describe('AuthStore', () => {
     it.each([401, 500, 200])(
       'should not submit logout when token retrieval returns %s without a token',
       async (status: number): Promise<void> => {
+        const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
         mockAdapter.onGet(logoutTokenUrl).replyOnce(status, {});
         const submit: MockInstance = vi
           .spyOn(HTMLFormElement.prototype, 'submit')
@@ -114,6 +116,7 @@ describe('AuthStore', () => {
     );
 
     it('should not submit logout after leaving the view while the token request is pending', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const request: AbortController = new AbortController();
       mockAdapter.onGet(logoutTokenUrl).replyOnce(() => {
         request.abort();
@@ -132,6 +135,7 @@ describe('AuthStore', () => {
 
   describe('initializeAuthStatus', () => {
     it('should get login status', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
 
       mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
@@ -164,6 +168,7 @@ describe('AuthStore', () => {
     });
 
     it('should replace permissions when authentication is initialized again', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const initialInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
       initialInfo.personenkontexte[0]!.rolle.systemrechte = [
         RollenSystemRecht.RollenErweitern,
@@ -190,6 +195,7 @@ describe('AuthStore', () => {
     });
 
     it('should include the MPT right in granted gated rights when present', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
       mockInfo.personenkontexte[0]!.rolle.systemrechte = ['MPT_ROLLEN_ZUORDNEN'];
 
@@ -202,6 +208,7 @@ describe('AuthStore', () => {
     });
 
     it('should not include the MPT right in granted gated rights when absent', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
 
       mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
@@ -213,6 +220,7 @@ describe('AuthStore', () => {
     });
 
     it('should collect all granted gated Rollen systemrechte (MPT and Pilot)', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
       mockInfo.personenkontexte[0]!.rolle.systemrechte = [
         'MPT_ROLLEN_ZUORDNEN',
@@ -233,6 +241,7 @@ describe('AuthStore', () => {
     });
 
     it('should set behoerdenverwaltung permission when present', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
       mockInfo.personenkontexte[0]!.rolle.systemrechte = ['BEHOERDEN_VERWALTEN'];
 
@@ -245,6 +254,7 @@ describe('AuthStore', () => {
     });
 
     it('should save no system permissions if none are present', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockResponse: UserinfoResponse = DoFactory.getUserinfoResponse({ personenkontexte: [] });
 
       mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, mockResponse);
@@ -261,8 +271,9 @@ describe('AuthStore', () => {
     });
 
     it('should not authenticate on server error', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       authStore.hasRollenerweiternPermission = true;
-      authStore.isLoggingOut = true;
+      authStore.setLoggingOut(true);
       mockAdapter.onGet('/api/auth/logininfo').replyOnce(401, 'unauthorized error');
 
       expect(authStore.isAuthenticated).toBe(false);
@@ -278,6 +289,7 @@ describe('AuthStore', () => {
 
   describe('getCsrfToken', () => {
     it('should call setCsrfToken on success', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
       await authStore.getCsrfToken();
@@ -286,6 +298,7 @@ describe('AuthStore', () => {
     });
 
     it('should not call setCsrfToken on failure', async () => {
+      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       mockAdapter.onGet('/api/auth/csrf-token').replyOnce(500);
 
       await authStore.getCsrfToken();

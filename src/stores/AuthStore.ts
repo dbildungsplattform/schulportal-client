@@ -1,4 +1,4 @@
-import axiosApiInstance, { setCsrfToken } from '@/services/ApiService';
+import axiosApiInstance, { setCsrfToken, setLoggingOut } from '@/services/ApiService';
 import type { AxiosResponse } from 'axios';
 import { getResponseErrorCode } from '@/utils/errorHandlers';
 import { defineStore, type Store, type StoreDefinition } from 'pinia';
@@ -83,6 +83,7 @@ type AuthActions = {
   logout: (signal?: AbortSignal) => Promise<void>;
   initializeAuthStatus: () => Promise<void>;
   getCsrfToken: () => Promise<void>;
+  setLoggingOut: (isLoggingOut: boolean) => void;
 };
 
 type AuthGetters = object;
@@ -162,17 +163,16 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
     }),
     actions: {
       async logout(signal?: AbortSignal): Promise<void> {
-        this.isLoggingOut = true;
+        this.setLoggingOut(true);
         this.logoutErrorCode = '';
         try {
           const csrfToken: string | null = await requestLogoutCsrfToken(signal);
           signal?.throwIfAborted();
-          this.csrfToken = csrfToken;
           submitLogoutForm(csrfToken);
         } catch (error: unknown) {
           if (!signal?.aborted) {
             this.logoutErrorCode = getResponseErrorCode(error, 'LOGOUT_FAILED');
-            this.isLoggingOut = false;
+            this.setLoggingOut(false);
           }
         }
       },
@@ -297,6 +297,11 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
           // eslint-disable-next-line no-console
           console.error('Failed to retrieve CSRF token.');
         }
+      },
+
+      setLoggingOut(isLoggingOut: boolean) {
+        this.isLoggingOut = isLoggingOut;
+        setLoggingOut(isLoggingOut);
       },
     },
   },
