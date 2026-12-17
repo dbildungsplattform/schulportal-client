@@ -26,7 +26,6 @@ type TestState = {
 };
 
 function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean = false): TestState {
-  document.body.innerHTML = '<div id="app"></div>';
   const store: OrganisationsbeziehungStore = useOrganisationsbeziehungStore();
   store.$reset();
   store.total = 90;
@@ -56,7 +55,6 @@ function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean 
     },
   );
   const mountedWrapper: unknown = mount(OrganisationsbeziehungenSection, {
-    attachTo: document.getElementById('app') || '',
     props: {
       headline: 'Zugeordnete Beziehungen anzeigen',
       organisationId: organisation.id,
@@ -72,6 +70,7 @@ function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean 
     const resultTable: unknown = wrapper.findComponent({ name: 'ResultTable' });
     return resultTable as VueWrapper;
   }
+
   return { wrapper, store, organisationStore, organisation, openSection, table };
 }
 
@@ -115,6 +114,7 @@ describe('Removing organisation relationships', (): void => {
       }),
     ];
     await state.openSection();
+
     return {
       ...state,
       body: new DOMWrapper(document.body),
@@ -130,6 +130,7 @@ describe('Removing organisation relationships', (): void => {
       authStore.hasSchulverwaltungPermission = true;
       authStore.hasBehoerdenverwaltungPermission = false;
       authStore.hasSchultraegerverwaltungPermission = false;
+
       return setupRemoval(false);
     }
 
@@ -180,6 +181,7 @@ describe('Removing organisation relationships', (): void => {
       expect(body.get(confirmButton).text()).toBe('Weiter');
       expect(body.get(cancelButton).text()).toBe('Abbrechen');
       await body.get(cancelButton).trigger('click');
+
       expect(wrapper.get(selectionCount).text()).toBe('1 ausgewählt');
       expect(store.deleteBeziehung).not.toHaveBeenCalled();
     });
@@ -190,6 +192,7 @@ describe('Removing organisation relationships', (): void => {
       await wrapper.get('tbody input[type="checkbox"]').trigger('click');
       await wrapper.get(removeButton).trigger('click');
       await body.get('[data-testid="close-layout-card-button"]').trigger('click');
+
       expect(wrapper.get(selectionCount).text()).toBe('1 ausgewählt');
       expect(store.deleteBeziehung).not.toHaveBeenCalled();
     });
@@ -209,6 +212,7 @@ describe('Removing organisation relationships', (): void => {
       await state.selectAll();
       await state.wrapper.get(removeButton).trigger('click');
       await state.body.get(confirmButton).trigger('click');
+
       return { ...state, finishFirst: (errorCode: string): void => finishFirst?.(errorCode) };
     }
 
@@ -258,6 +262,7 @@ describe('Removing organisation relationships', (): void => {
       await body.get('[data-testid="organisationsbeziehungen-remove-errors-discard-button"]').trigger('click');
       await body.get('[data-testid="confirm-close-bulk-error-dialog-button"]').trigger('click');
       await wrapper.get('[data-testid="organisationsbeziehungen-remove-finish"]').trigger('click');
+
       expect(store.loadBeziehungen).toHaveBeenCalledTimes(2);
       expect(store.loadBeziehungen).toHaveBeenLastCalledWith(organisation.id, expect.objectContaining({ offset: 0 }));
       expect(wrapper.get(removeButton).attributes()).toHaveProperty('disabled');
