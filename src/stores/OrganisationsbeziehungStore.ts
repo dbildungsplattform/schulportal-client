@@ -11,6 +11,7 @@ import {
 } from '../api-client/generated/api';
 
 const organisationApi: OrganisationenApiInterface = OrganisationenApiFactory(undefined, '', axiosApiInstance);
+const relationshipListRequestTokens: WeakMap<object, symbol> = new WeakMap<object, symbol>();
 
 export type OrganisationsbeziehungenParams = {
   offset?: number;
@@ -70,6 +71,9 @@ export const useOrganisationsbeziehungStore: StoreDefinition<
     },
 
     async loadBeziehungen(organisationId: string, params?: OrganisationsbeziehungenParams): Promise<void> {
+      const requestToken: symbol = Symbol();
+      relationshipListRequestTokens.set(this, requestToken);
+      const isLatestRequest: () => boolean = (): boolean => relationshipListRequestTokens.get(this) === requestToken;
       this.loading = true;
       this.errorCode = '';
       try {
@@ -83,6 +87,9 @@ export const useOrganisationsbeziehungStore: StoreDefinition<
           params?.sortOrder,
           params?.sortField,
         );
+        if (!isLatestRequest()) {
+          return;
+        }
         if (Array.isArray(response.data)) {
           this.beziehungen = response.data;
           this.total = +response.headers['x-paging-total'];
@@ -91,9 +98,13 @@ export const useOrganisationsbeziehungStore: StoreDefinition<
           this.total = response.data.total;
         }
       } catch (error: unknown) {
-        this.errorCode = getResponseErrorCode(error, 'UNSPECIFIED_ERROR');
+        if (isLatestRequest()) {
+          this.errorCode = getResponseErrorCode(error, 'UNSPECIFIED_ERROR');
+        }
       } finally {
-        this.loading = false;
+        if (isLatestRequest()) {
+          this.loading = false;
+        }
       }
     },
   },
