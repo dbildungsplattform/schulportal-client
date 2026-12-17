@@ -121,6 +121,7 @@
   );
 
   async function fetchBeziehungen(): Promise<void> {
+    showRemoveConfirmation.value = false;
     selectedIds.value = [];
     await organisationsbeziehungStore.loadBeziehungen(props.organisationId, {
       offset: (page.value - 1) * perPage.value,
