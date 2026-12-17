@@ -63,7 +63,7 @@ describe('PersonBulkDelete', () => {
     await nextTick();
     const confirmation: Element | null = document.body.querySelector('[data-testid="person-delete-confirmation-text"]');
     const submitButton: Element | null = document.body.querySelector('[data-testid="person-delete-submit-button"]');
-    const success: Element | null = document.body.querySelector('[data-testid="person-delete-success-text"]');
+    const success: Element | null = document.body.querySelector('[data-testid="person-delete-success"]');
 
     await nextTick();
     await nextTick();
@@ -94,7 +94,7 @@ describe('PersonBulkDelete', () => {
     await nextTick();
     const confirmation: Element | null = document.body.querySelector('[data-testid="person-delete-confirmation-text"]');
     const submitButton: Element | null = document.body.querySelector('[data-testid="person-delete-submit-button"]');
-    const success: Element | null = document.body.querySelector('[data-testid="person-delete-success-text"]');
+    const success: Element | null = document.body.querySelector('[data-testid="person-delete-success"]');
 
     await nextTick();
     await nextTick();

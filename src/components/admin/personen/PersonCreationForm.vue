@@ -1,9 +1,11 @@
 <script setup lang="ts">
   import KopersInput from '@/components/admin/personen/KopersInput.vue';
   import PersonenkontextCreate from '@/components/admin/personen/PersonenkontextCreate.vue';
-  import LayoutCard from '@/components/cards/LayoutCard.vue';
   import FormRow from '@/components/form/FormRow.vue';
   import FormWrapper from '@/components/form/FormWrapper.vue';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
+  import PrimaryButton from '@/components/ui/PrimaryButton.vue';
+  import SecondaryButton from '@/components/ui/SecondaryButton.vue';
   import type { Organisation } from '@/stores/OrganisationStore';
   import { OperationContext } from '@/stores/PersonenkontextStore';
   import { RollenMerkmal, type RollenSystemRecht, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
@@ -13,7 +15,6 @@
   import { type BaseFieldProps, type FormContext, useForm } from 'vee-validate';
   import { computed, type ComputedRef, ref, type Ref, type ShallowRef, useTemplateRef, watch, watchEffect } from 'vue';
   import { type Composer, useI18n } from 'vue-i18n';
-  import { useDisplay } from 'vuetify';
 
   type Props = {
     createButtonLabel: string;
@@ -30,7 +31,6 @@
   const props: Props = defineProps<Props>();
   const showUnsavedChangesDialog: Ref<boolean> = defineModel('showUnsavedChangesDialog', { required: true });
   const { t }: Composer = useI18n({ useScope: 'global' });
-  const { mdAndDown }: { mdAndDown: Ref<boolean> } = useDisplay();
   const hasNoKopersNr: Ref<boolean | undefined> = ref(false);
   const showNoKopersNrConfirmationDialog: Ref<boolean> = ref(false);
   const isUnbefristetButtonDisabled: Ref<boolean> = ref(false);
@@ -274,64 +274,31 @@
     </template>
   </FormWrapper>
 
-  <v-dialog
+  <DialogLayout
     v-model="showNoKopersNrConfirmationDialog"
-    persistent
+    title-id="person-creation-no-kopersnr-title"
+    hide-close-button
   >
-    <LayoutCard
-      v-if="showNoKopersNrConfirmationDialog"
-      :closable="false"
-      :header="t('admin.person.noKopersNr')"
-    >
-      <v-card-text>
-        <v-container>
-          <v-row class="text-body bold px-md-16">
-            <v-col
-              offset="1"
-              cols="10"
-            >
-              <span data-testid="no-kopersnr-confirmation-text">
-                {{ t('admin.person.noKopersNrConfirmationDialogMessage') }}
-              </span>
-            </v-col>
-          </v-row>
-        </v-container>
-      </v-card-text>
-      <v-card-actions class="justify-center">
-        <v-row class="justify-center">
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <v-btn
-              :block="mdAndDown"
-              class="secondary"
-              data-testid="cancel-no-kopersnr-button"
-              @click.stop="
-                showNoKopersNrConfirmationDialog = false;
-                hasNoKopersNr = false;
-              "
-            >
-              {{ t('cancel') }}
-            </v-btn>
-          </v-col>
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <v-btn
-              :block="mdAndDown"
-              class="primary"
-              data-testid="confirm-no-kopersnr-button"
-              @click.stop="showNoKopersNrConfirmationDialog = false"
-            >
-              {{ t('proceed') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-actions>
-    </LayoutCard>
-  </v-dialog>
+    <template #title>{{ t('admin.person.noKopersNr') }}</template>
+    <span data-testid="no-kopersnr-confirmation-text">
+      {{ t('admin.person.noKopersNrConfirmationDialogMessage') }}
+    </span>
+    <template #actions>
+      <SecondaryButton
+        data-testid="cancel-no-kopersnr-button"
+        @click.stop="
+          showNoKopersNrConfirmationDialog = false;
+          hasNoKopersNr = false;
+        "
+      >
+        {{ t('cancel') }}
+      </SecondaryButton>
+      <PrimaryButton
+        data-testid="confirm-no-kopersnr-button"
+        @click.stop="showNoKopersNrConfirmationDialog = false"
+      >
+        {{ t('proceed') }}
+      </PrimaryButton>
+    </template>
+  </DialogLayout>
 </template>

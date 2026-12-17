@@ -1,5 +1,6 @@
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { nextTick } from 'vue';
+import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router';
 import { VTreeview } from 'vuetify/components';
 import { DoFactory } from 'test/DoFactory';
 import SearchField from '@/components/admin/SearchField.vue';
@@ -22,7 +23,7 @@ type TestState = {
   store: OrganisationStore;
   schule: Organisation;
   behoerden: Organisation[];
-  mountSelector: (organisationId?: string, showComponent?: boolean) => Promise<VueWrapper>;
+  mountSelector: (organisationId?: string, showComponent?: boolean, router?: Router) => Promise<VueWrapper>;
 };
 
 function setup(): TestState {
@@ -56,11 +57,16 @@ function setup(): TestState {
       return Promise.resolve();
     },
   );
-  async function mountSelector(organisationId: string = schule.id, showComponent: boolean = true): Promise<VueWrapper> {
-    const mountedWrapper: unknown = mount(OrganisationRelationshipSelector, {
-      attachTo: document.getElementById('app') || '',
-      props: { organisationId, showComponent },
-    });
+  async function mountSelector(
+    organisationId: string = schule.id,
+    showComponent: boolean = true,
+    router?: Router,
+  ): Promise<VueWrapper> {
+    const attachTo: HTMLElement | string = document.getElementById('app') || '';
+    const props: { organisationId: string; showComponent: boolean } = { organisationId, showComponent };
+    const mountedWrapper: unknown = router
+      ? mount(RouterView, { attachTo, attrs: props, global: { plugins: [router] } })
+      : mount(OrganisationRelationshipSelector, { attachTo, props });
     const wrapper: VueWrapper = mountedWrapper as VueWrapper;
     await flushPromises();
     return wrapper;
@@ -241,6 +247,30 @@ describe('OrganisationRelationshipSelector', (): void => {
     expect(wrapper.find('[data-testid="org-selector-error-alert"]').exists()).toBe(false);
   });
 
+  it('should block navigation and warn before unloading only while relationships are being created', async (): Promise<void> => {
+    const { store, schule, mountSelector }: TestState = setup();
+    const router: Router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/details', component: OrganisationRelationshipSelector },
+        { path: '/other', component: { render: (): null => null } },
+      ],
+    });
+    await router.push('/details');
+    await mountSelector(schule.id, true, router);
+
+    store.relationshipBatch.isRunning = true;
+    await router.push('/other');
+    expect(router.currentRoute.value.path).toBe('/details');
+    expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(false);
+
+    store.relationshipBatch.isRunning = false;
+    store.relationshipBatch.isComplete = true;
+    expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
+    await router.push('/other');
+    expect(router.currentRoute.value.path).toBe('/other');
+  });
+
   it('should show store progress and count three successful saves', async (): Promise<void> => {
     const { store, schule, behoerden, mountSelector }: TestState = setup();
     let finishBatch: (() => void) | undefined;
@@ -286,7 +316,7 @@ describe('OrganisationRelationshipSelector', (): void => {
     expect(wrapper.get('[data-testid="org-selector-success"]').text()).toContain(
       '3 Beziehungen wurden erfolgreich gespeichert.',
     );
-    await wrapper.get('[data-testid="org-selector-finish-button"]').trigger('click');
+    await wrapper.get('[data-testid="org-selector-finish"]').trigger('click');
     expect(wrapper.emitted('relationships-updated')).toEqual([[]]);
   });
 
@@ -351,6 +381,7 @@ describe('OrganisationRelationshipSelector', (): void => {
       expect.any(Array),
     );
     expect(store.errorCode).toBe('DETAIL_LOADING_ERROR');
+    expect(wrapper.find('[data-testid="org-selector-success-icon"]').exists()).toBe(true);
     expect(wrapper.get('[data-testid="org-selector-success"]').text()).toContain(
       '2 Beziehungen wurden erfolgreich gespeichert.',
     );
@@ -394,11 +425,12 @@ describe('OrganisationRelationshipSelector', (): void => {
 
     expect(store.createOrganisationRelationships).toHaveBeenCalledTimes(1);
     expect(wrapper.find('[data-testid="org-selector-success"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="org-selector-success-icon"]').exists()).toBe(false);
     expect(document.body.textContent).toContain('Die Organisationsbeziehung konnte nicht gespeichert werden.');
     await new DOMWrapper(document.body).get('[data-testid="org-selector-bulk-error-discard-button"]').trigger('click');
     await new DOMWrapper(document.body).get('[data-testid="confirm-close-bulk-error-dialog-button"]').trigger('click');
     await flushPromises();
-    await wrapper.get('[data-testid="org-selector-finish-button"]').trigger('click');
+    await wrapper.get('[data-testid="org-selector-finish"]').trigger('click');
     expect(wrapper.emitted('relationships-updated')).toEqual([[]]);
   });
 

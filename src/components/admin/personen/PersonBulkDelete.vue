@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
   import { useBulkErrors, type BulkErrorList } from '@/composables/useBulkErrors';
   import { useBulkOperationStore, type BulkOperationStore } from '@/stores/BulkOperationStore';
   import { usePersonStore, type PersonStore } from '@/stores/PersonStore';
@@ -15,8 +16,8 @@
   const bulkOperationStore: BulkOperationStore = useBulkOperationStore();
   const personStore: PersonStore = usePersonStore();
 
-  const successMessage: ComputedRef<string> = computed(() =>
-    bulkOperationStore.currentOperation?.successMessage ? t(bulkOperationStore.currentOperation.successMessage) : '',
+  const successMessage: ComputedRef<string | null> = computed((): string | null =>
+    bulkOperationStore.currentOperation?.successMessage ? t(bulkOperationStore.currentOperation.successMessage) : null,
   );
 
   const showErrorDialog: Ref<boolean, boolean> = ref(false);
@@ -66,7 +67,7 @@
       :header="$t('admin.person.deletePerson')"
     >
       <v-container
-        v-if="bulkOperationStore.currentOperation?.progress == 0"
+        v-if="bulkOperationStore.currentOperation?.progress === 0 && !bulkOperationStore.currentOperation.isRunning"
         class="mt-8 mb-4"
       >
         <v-row class="text-body bold justify-center">
@@ -77,60 +78,24 @@
       </v-container>
 
       <v-container
-        v-if="bulkOperationStore.currentOperation && bulkOperationStore.currentOperation?.progress > 0"
+        v-else-if="bulkOperationStore.currentOperation"
         class="mt-4"
       >
-        <!-- Progress Bar -->
-        <v-container
-          v-if="successMessage"
-          data-testid="person-delete-success-text"
-        >
-          <v-row class="justify-center">
-            <v-col cols="auto">
-              <v-icon
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
-            </v-col>
-          </v-row>
-          <p class="mt-2 text-center">
-            {{ successMessage }}
-          </p>
-        </v-container>
-        <v-row
-          class="align-center justify-center"
-          v-if="bulkOperationStore.currentOperation?.progress < 100"
-        >
-          <v-col cols="auto">
-            <v-icon
-              aria-hidden="true"
-              class="mr-2"
-              icon="mdi-alert-circle-outline"
-              size="small"
-            />
-            <span class="subtitle-2">
-              {{ $t('admin.doNotCloseBrowserNotice') }}
-            </span>
-          </v-col>
-        </v-row>
-        <v-progress-linear
-          class="mt-5"
-          :model-value="bulkOperationStore.currentOperation?.progress"
-          color="primary"
-          height="25"
-        >
-          <template #default="{ value }">
-            <strong class="text-white">{{ Math.ceil(value) }}%</strong>
-          </template>
-        </v-progress-linear>
+        <BulkOperationProgress
+          :title="t('admin.person.deletePerson')"
+          :is-running="bulkOperationStore.currentOperation.isRunning"
+          :progress="bulkOperationStore.currentOperation.progress"
+          :success-message="successMessage"
+          test-id-base="person-delete"
+          @finish="closeDeletePersonDialog(true)"
+        />
       </v-container>
 
-      <v-card-actions class="justify-center">
-        <v-row
-          v-if="bulkOperationStore.currentOperation?.progress === 0"
-          class="py-3 px-2 justify-center"
-        >
+      <v-card-actions
+        v-if="bulkOperationStore.currentOperation?.progress === 0 && !bulkOperationStore.currentOperation.isRunning"
+        class="justify-center"
+      >
+        <v-row class="py-3 px-2 justify-center">
           <v-col
             cols="12"
             sm="6"
@@ -159,25 +124,6 @@
               @click="handleDeletePerson(Array.from(props.selectedPersonen.keys()))"
             >
               {{ $t('admin.person.deletePerson') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-        <v-row
-          v-if="bulkOperationStore.currentOperation?.progress === 100"
-          class="py-3 px-2 justify-center"
-        >
-          <v-col
-            cols="12"
-            sm="6"
-            md="auto"
-          >
-            <v-btn
-              :block="mdAndDown"
-              class="primary"
-              data-testid="person-delete-close-button"
-              @click="closeDeletePersonDialog(true)"
-            >
-              {{ $t('close') }}
             </v-btn>
           </v-col>
         </v-row>

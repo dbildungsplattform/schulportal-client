@@ -2,6 +2,7 @@
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import PersonenkontextCreate from '@/components/admin/personen/PersonenkontextCreate.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
   import { type BulkErrorList, useBulkErrors } from '@/composables/useBulkErrors';
   import { type BulkOperationStore, useBulkOperationStore } from '@/stores/BulkOperationStore';
   import { type Organisation } from '@/stores/OrganisationStore';
@@ -129,7 +130,7 @@
     >
       <!-- Initial block -->
       <v-container
-        v-if="bulkOperationStore.currentOperation?.progress === 0"
+        v-if="bulkOperationStore.currentOperation?.progress === 0 && !bulkOperationStore.currentOperation.isRunning"
         class="mt-8 mb-4"
       >
         <template v-if="bulkOperationStore.currentOperation?.progress === 0">
@@ -150,114 +151,58 @@
         </template>
       </v-container>
 
-      <!-- In progress -->
       <v-container
-        v-if="
-          bulkOperationStore.currentOperation?.progress !== undefined &&
-          bulkOperationStore.currentOperation?.progress > 0
-        "
+        v-else-if="bulkOperationStore.currentOperation"
         class="mt-4"
       >
-        <v-container v-if="bulkOperationStore.currentOperation?.progress === 100">
-          <v-row class="justify-center">
-            <v-col cols="auto">
-              <v-icon
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
-            </v-col>
-          </v-row>
-          <p class="mt-2 text-center">
-            {{ $t('admin.rolle.bulkRollenzuordnung.success') }}
-          </p>
-        </v-container>
-        <v-row
-          class="align-center justify-center"
-          v-if="bulkOperationStore.currentOperation?.progress < 100"
-        >
-          <v-col cols="auto">
-            <v-icon
-              aria-hidden="true"
-              class="mr-2"
-              icon="mdi-alert-circle-outline"
-              size="small"
-            />
-            <span
-              class="subtitle-2"
-              data-testid="rolle-unassign-progressing-notice"
-            >
-              {{ t('admin.doNotCloseBrowserNotice') }}
-            </span>
-          </v-col>
-        </v-row>
-        <!-- Progress Bar -->
-        <v-progress-linear
-          class="mt-5"
-          :model-value="bulkOperationStore.currentOperation?.progress"
-          color="primary"
-          height="25"
-          data-testid="rolle-unassign-progressbar"
-        >
-          <template #default="{ value }">
-            <strong class="text-white">{{ Math.ceil(value) }}%</strong>
-          </template>
-        </v-progress-linear>
+        <BulkOperationProgress
+          :title="t('admin.rolle.bulkRollenzuordnung.unassignRolleZuordnung')"
+          :is-running="bulkOperationStore.currentOperation.isRunning"
+          :progress="bulkOperationStore.currentOperation.progress"
+          :success-message="
+            bulkOperationStore.currentOperation.complete && bulkOperationStore.currentOperation.errors.size === 0
+              ? t('admin.rolle.bulkRollenzuordnung.success')
+              : null
+          "
+          test-id-base="rolle-unassign"
+          @finish="closeDialog(true)"
+        />
       </v-container>
 
-      <v-card-actions>
+      <v-card-actions
+        v-if="bulkOperationStore.currentOperation?.progress === 0 && !bulkOperationStore.currentOperation.isRunning"
+      >
         <v-row class="py-3 px-2 justify-end">
-          <!-- Success state: -->
-          <template v-if="bulkOperationStore.currentOperation?.progress === 100">
-            <v-col
-              cols="12"
-              class="d-flex justify-center"
+          <v-col
+            cols="12"
+            sm="6"
+            md="auto"
+          >
+            <v-btn
+              :block="mdAndDown"
+              class="secondary"
+              data-testid="rolle-unassign-discard-button"
+              @click="closeDialog(false)"
             >
-              <v-btn
-                :block="mdAndDown"
-                class="primary"
-                data-testid="rolle-unassign-close-button"
-                @click="closeDialog(true)"
-              >
-                {{ t('close') }}
-              </v-btn>
-            </v-col>
-          </template>
+              {{ t('cancel') }}
+            </v-btn>
+          </v-col>
 
-          <!-- In-progress or initial state -->
-          <template v-else-if="bulkOperationStore.currentOperation?.progress === 0">
-            <v-col
-              cols="12"
-              sm="6"
-              md="auto"
+          <v-col
+            cols="12"
+            sm="6"
+            md="auto"
+          >
+            <v-btn
+              :block="mdAndDown"
+              class="primary"
+              data-testid="rolle-unassign-submit-button"
+              type="submit"
+              @click="handleRolleUnassign()"
             >
-              <v-btn
-                :block="mdAndDown"
-                class="secondary"
-                data-testid="rolle-unassign-discard-button"
-                @click="closeDialog(false)"
-              >
-                {{ t('cancel') }}
-              </v-btn>
-            </v-col>
-
-            <v-col
-              cols="12"
-              sm="6"
-              md="auto"
-            >
-              <v-btn
-                :block="mdAndDown"
-                :disabled="bulkOperationStore.currentOperation?.isRunning"
-                class="primary"
-                data-testid="rolle-unassign-submit-button"
-                type="submit"
-                @click="handleRolleUnassign()"
-              >
-                {{ t('admin.rolle.bulkRollenzuordnung.unassignRolleZuordnung') }}
-              </v-btn>
-            </v-col>
-          </template>
+              {{ t('admin.rolle.bulkRollenzuordnung.unassignRolleZuordnung') }}
+            </v-btn>
+          </v-col>
         </v-row>
       </v-card-actions>
     </LayoutCard>

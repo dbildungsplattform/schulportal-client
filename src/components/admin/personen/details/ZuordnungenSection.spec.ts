@@ -14,7 +14,7 @@ import {
 } from '@/stores/RolleStore';
 import type { Person } from '@/stores/types/Person';
 import type { Zuordnung } from '@/stores/types/Zuordnung';
-import { enableAutoUnmount, flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
+import { DOMWrapper, enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
 import { nextTick } from 'vue';
 import { createRouter, createWebHistory, type Router } from 'vue-router';
@@ -477,12 +477,14 @@ describe('ZuordnungenSection', () => {
       kopersInput.vm.$emit('update:hasNoKopersNr', true);
       await flushPromises();
 
-      expect(document.body.querySelector('[data-testid="no-kopersnr-confirmation-text"]')).not.toBeNull();
+      const body: DOMWrapper<HTMLElement> = new DOMWrapper(document.body);
+      const messageSelector: string = '[data-testid="no-kopersnr-confirmation-text"]';
+      expect(body.get(messageSelector).isVisible()).toBe(true);
       const button: Element = await vi.waitUntil(() => document.body.querySelector(`[data-testid="${buttonTestId}"]`));
       button.dispatchEvent(new Event('click'));
-      await flushPromises();
 
-      expect(document.body.querySelector('[data-testid="no-kopersnr-confirmation-text"]')).toBeNull();
+      await flushPromises();
+      expect(body.find(messageSelector).isVisible()).toBe(false);
     };
 
     describe('when the user cancels', () => {

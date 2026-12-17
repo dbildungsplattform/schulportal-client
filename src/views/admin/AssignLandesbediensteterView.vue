@@ -4,6 +4,7 @@
   import PersonenkontextCreate from '@/components/admin/personen/PersonenkontextCreate.vue';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
   import FormRow from '@/components/form/FormRow.vue';
   import FormWrapper from '@/components/form/FormWrapper.vue';
   import type { Organisation } from '@/stores/OrganisationStore';
@@ -518,57 +519,62 @@
       />
     </LayoutCard>
 
-    <v-dialog
+    <DialogLayout
       :model-value="!!pending"
-      persistent
+      title-id="add-person-confirmation-title"
+      hide-close-button
     >
-      <LayoutCard
+      <template #title>
+        <span data-testid="add-person-confirmation-dialog-headline">
+          {{ t('admin.person.stateEmployeeSearch.addStateEmployee') }}
+        </span>
+      </template>
+      <template
         v-if="pending"
-        :closable="false"
-        :header="t('admin.person.stateEmployeeSearch.addStateEmployee')"
-        headline-test-id="add-person-confirmation-dialog-headline"
+        #message
       >
-        <v-card-text>
-          <v-container>
-            <v-row class="text-body bold justify-center">
-              <v-col class="text-center"
-                ><span data-testid="add-person-confirmation-text">{{ confirmationText }}</span></v-col
-              >
-            </v-row>
-          </v-container>
-        </v-card-text>
-        <v-card-actions class="justify-center">
-          <v-row class="justify-center">
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="secondary"
-                data-testid="cancel-add-person-confirmation-button"
-                @click.stop="pending = undefined"
-                >{{ t('cancel') }}</v-btn
-              >
-            </v-col>
-            <v-col
-              class="text-center"
-              cols="12"
-              sm="6"
-              md="auto"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="primary"
-                data-testid="confirm-add-person-button"
-                @click.stop="confirmAssignment"
-                >{{ t('admin.person.stateEmployeeSearch.addStateEmployee') }}</v-btn
-              >
+        <v-container>
+          <v-row class="text-body bold justify-center">
+            <v-col class="text-center">
+              <span data-testid="add-person-confirmation-text">{{ confirmationText }}</span>
             </v-col>
           </v-row>
-        </v-card-actions>
-      </LayoutCard>
-    </v-dialog>
+        </v-container>
+      </template>
+      <template
+        v-if="pending"
+        #actions
+      >
+        <v-col
+          cols="12"
+          sm="6"
+          md="4"
+        >
+          <v-btn
+            :block="mdAndDown"
+            class="secondary"
+            data-testid="cancel-add-person-confirmation-button"
+            @click.stop="pending = undefined"
+          >
+            {{ t('cancel') }}
+          </v-btn>
+        </v-col>
+        <v-col
+          class="text-center"
+          cols="12"
+          sm="6"
+          md="auto"
+        >
+          <v-btn
+            :block="mdAndDown"
+            class="primary"
+            data-testid="confirm-add-person-button"
+            @click.stop="confirmAssignment"
+          >
+            {{ t('admin.person.stateEmployeeSearch.addStateEmployee') }}
+          </v-btn>
+        </v-col>
+      </template>
+    </DialogLayout>
   </div>
 </template>

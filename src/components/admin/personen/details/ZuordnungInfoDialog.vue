@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import LayoutCard from '@/components/cards/LayoutCard.vue';
-  import type { ModelRef, Ref } from 'vue';
-  import { useDisplay } from 'vuetify';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
+  import PrimaryButton from '@/components/ui/PrimaryButton.vue';
+  import { useId, type ModelRef } from 'vue';
 
   type Props = {
     header: string;
@@ -10,47 +10,30 @@
 
   const props: Props = defineProps<Props>();
   const isVisible: ModelRef<boolean> = defineModel<boolean>({ required: true });
+  const titleId: string = useId();
 
   type Emits = {
     (event: 'close'): void;
   };
   const emit: Emits = defineEmits<Emits>();
-
-  const { mdAndDown }: { mdAndDown: Ref<boolean> } = useDisplay();
 </script>
 
 <template>
-  <v-dialog
-    v-model="isVisible"
-    persistent
+  <DialogLayout
+    :model-value="isVisible"
+    :title-id="titleId"
     max-width="600px"
+    @update:model-value="!$event && emit('close')"
   >
-    <LayoutCard
-      :closable="true"
-      :header="props.header"
-      @on-close-clicked="emit('close')"
-    >
-      <v-card-text>
-        <slot name="message" />
-      </v-card-text>
-      <v-card-actions class="justify-center">
-        <v-row class="justify-center">
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <v-btn
-              :block="mdAndDown"
-              class="primary"
-              :data-testid="props.closeButtonTestId"
-              @click.stop="emit('close')"
-            >
-              {{ $t('close') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-actions>
-    </LayoutCard>
-  </v-dialog>
+    <template #title>{{ props.header }}</template>
+    <slot name="message" />
+    <template #actions>
+      <PrimaryButton
+        :data-testid="props.closeButtonTestId"
+        @click.stop="emit('close')"
+      >
+        {{ $t('close') }}
+      </PrimaryButton>
+    </template>
+  </DialogLayout>
 </template>

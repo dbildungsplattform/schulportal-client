@@ -26,10 +26,7 @@
       <span data-testid="state-employee-success-text">{{ props.successMessage }}</span>
     </template>
     <template #icon>
-      <SuccessIcon
-        aria-hidden="true"
-        data-testid="state-employee-success-icon"
-      />
+      <SuccessIcon data-testid="state-employee-success-icon" />
     </template>
     <template #description>
       <span data-testid="following-data-added-text">{{ t('admin.followingDataCreated') }}</span>

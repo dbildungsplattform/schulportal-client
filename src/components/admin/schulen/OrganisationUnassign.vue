@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
   import { useBulkErrors, type BulkErrorList } from '@/composables/useBulkErrors';
   import { useBulkOperationStore, type BulkOperationStore } from '@/stores/BulkOperationStore';
   import { type Organisation } from '@/stores/OrganisationStore';
@@ -59,7 +60,7 @@
     >
       <!-- Initial block -->
       <v-container
-        v-if="bulkOperationStore.currentOperation?.progress === 0"
+        v-if="bulkOperationStore.currentOperation?.progress === 0 && !bulkOperationStore.currentOperation.isRunning"
         class="mt-8 mb-4"
       >
         <v-row class="text-body bold justify-center">
@@ -81,65 +82,28 @@
         </v-row>
       </v-container>
 
-      <!-- In progress -->
       <v-container
-        v-if="
-          bulkOperationStore.currentOperation?.progress !== undefined &&
-          bulkOperationStore.currentOperation?.progress > 0
-        "
+        v-else-if="bulkOperationStore.currentOperation"
         class="mt-4"
       >
-        <v-container v-if="bulkOperationStore.currentOperation?.progress === 100">
-          <v-row class="justify-center">
-            <v-col cols="auto">
-              <v-icon
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
-            </v-col>
-          </v-row>
-          <p class="mt-2 text-center">
-            {{ $t('admin.person.bulkUnassignOrganisation.success') }}
-          </p>
-        </v-container>
-        <v-row
-          class="align-center justify-center"
-          v-if="
-            bulkOperationStore.currentOperation?.progress !== undefined &&
-            bulkOperationStore.currentOperation?.progress < 100
+        <BulkOperationProgress
+          :title="t('admin.person.bulkUnassignOrganisation.cancelZuordnung')"
+          :is-running="bulkOperationStore.currentOperation.isRunning"
+          :progress="bulkOperationStore.currentOperation.progress"
+          :success-message="
+            bulkOperationStore.currentOperation.complete && bulkOperationStore.currentOperation.errors.size === 0
+              ? t('admin.person.bulkUnassignOrganisation.success')
+              : null
           "
-        >
-          <v-col cols="auto">
-            <v-icon
-              aria-hidden="true"
-              class="mr-2"
-              icon="mdi-alert-circle-outline"
-              size="small"
-            />
-            <span
-              class="subtitle-2"
-              data-testid="org-unassign-progressing-notice"
-            >
-              {{ t('admin.doNotCloseBrowserNotice') }}
-            </span>
-          </v-col>
-        </v-row>
-        <!-- Progress Bar -->
-        <v-progress-linear
-          class="mt-5"
-          :model-value="bulkOperationStore.currentOperation?.progress"
-          color="primary"
-          height="25"
-          data-testid="org-unassign-progressbar"
-        >
-          <template #default="{ value }">
-            <strong class="text-white">{{ Math.ceil(value) }}%</strong>
-          </template>
-        </v-progress-linear>
+          test-id-base="org-unassign"
+          @finish="closeDialog(true)"
+        />
       </v-container>
 
-      <v-card-actions class="justify-center">
+      <v-card-actions
+        v-if="bulkOperationStore.currentOperation?.progress === 0 && !bulkOperationStore.currentOperation.isRunning"
+        class="justify-center"
+      >
         <v-row class="py-3 px-2 justify-center">
           <v-col
             cols="12"
@@ -147,16 +111,6 @@
             md="auto"
           >
             <v-btn
-              v-if="bulkOperationStore.currentOperation?.progress === 100"
-              :block="mdAndDown"
-              class="secondary"
-              data-testid="org-unassign-close-button"
-              @click="closeDialog(true)"
-            >
-              {{ t('close') }}
-            </v-btn>
-            <v-btn
-              v-else-if="bulkOperationStore.currentOperation?.progress === 0"
               :block="mdAndDown"
               class="secondary"
               data-testid="org-unassign-discard-button"
@@ -171,7 +125,6 @@
             md="auto"
           >
             <v-btn
-              v-if="bulkOperationStore.currentOperation?.progress === 0"
               :block="mdAndDown"
               :disabled="bulkOperationStore.currentOperation?.isRunning"
               class="primary"

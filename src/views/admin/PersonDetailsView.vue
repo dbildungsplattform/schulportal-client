@@ -9,8 +9,11 @@
   import ZuordnungenSection from '@/components/admin/personen/details/ZuordnungenSection.vue';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
   import TokenReset from '@/components/two-factor-authentication/TokenReset.vue';
   import TwoFactorAuthenticationSetUp from '@/components/two-factor-authentication/TwoFactorAuthenticationSetUp.vue';
+  import PrimaryButton from '@/components/ui/PrimaryButton.vue';
+  import SecondaryButton from '@/components/ui/SecondaryButton.vue';
   import { useAuthStore, type AuthStore, type PersonenkontextRolleFields } from '@/stores/AuthStore';
   import { useOrganisationStore, type Organisation, type OrganisationStore } from '@/stores/OrganisationStore';
   import { EmailStatus, usePersonStore, type PersonStore } from '@/stores/PersonStore';
@@ -1415,101 +1418,51 @@
       </template>
     </LayoutCard>
     <!-- Success Dialog after changing the Person Infos-->
-    <v-dialog
-      v-model="changePersonMetadataSuccessVisible"
-      persistent
+    <DialogLayout
+      :model-value="changePersonMetadataSuccessVisible"
+      title-id="person-details-metadata-success-title"
       max-width="600px"
+      @update:model-value="!$event && closeChangePersonMetadataSuccessDialog()"
     >
-      <LayoutCard
-        :closable="true"
-        :header="$t('admin.person.personalInfo')"
-        @on-close-clicked="closeChangePersonMetadataSuccessDialog"
-      >
-        <v-card-text>
-          <v-container>
-            <v-row class="text-body bold px-md-12">
-              <v-col
-                offset="1"
-                cols="10"
-              >
-                <span class="metadata-success-message">{{ changePersonMetadataSuccessMessage }}</span>
-              </v-col>
-            </v-row>
-          </v-container>
-        </v-card-text>
-        <v-card-actions class="justify-center">
-          <v-row class="justify-center">
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="primary"
-                @click.stop="closeChangePersonMetadataSuccessDialog"
-              >
-                {{ $t('close') }}
-              </v-btn>
-            </v-col>
-          </v-row>
-        </v-card-actions>
-      </LayoutCard>
-    </v-dialog>
+      <template #title>{{ $t('admin.person.personalInfo') }}</template>
+      <span class="metadata-success-message">{{ changePersonMetadataSuccessMessage }}</span>
+      <template #actions>
+        <PrimaryButton
+          data-testid="person-details-metadata-success-close-button"
+          @click.stop="closeChangePersonMetadataSuccessDialog"
+        >
+          {{ $t('close') }}
+        </PrimaryButton>
+      </template>
+    </DialogLayout>
 
     <!-- Warning dialog for unsaved changes -->
-    <v-dialog
+    <DialogLayout
       ref="unsaved-changes-dialog"
       v-model="showUnsavedChangesDialog"
       data-testid="unsaved-changes-dialog"
-      persistent
+      title-id="person-details-unsaved-changes-title"
+      hide-close-button
     >
-      <LayoutCard :header="$t('unsavedChanges.title')">
-        <v-card-text>
-          <v-container>
-            <v-row class="text-body bold px-md-16">
-              <v-col>
-                <p data-testid="unsaved-changes-warning-text">
-                  {{ $t('unsavedChanges.message') }}
-                </p>
-              </v-col>
-            </v-row>
-          </v-container>
-        </v-card-text>
-        <v-card-actions class="justify-center">
-          <v-row class="justify-center">
-            <v-col
-              cols="12"
-              sm="6"
-              md="auto"
-            >
-              <v-btn
-                class="secondary button"
-                data-testid="confirm-unsaved-changes-button"
-                :block="mdAndDown"
-                @click.stop="handleConfirmUnsavedChanges"
-              >
-                {{ $t('yes') }}
-              </v-btn>
-            </v-col>
-            <v-col
-              cols="12"
-              sm="6"
-              md="auto"
-            >
-              <v-btn
-                class="primary button"
-                data-testid="close-unsaved-changes-dialog-button"
-                :block="mdAndDown"
-                @click.stop="showUnsavedChangesDialog = false"
-              >
-                {{ $t('no') }}
-              </v-btn>
-            </v-col>
-          </v-row>
-        </v-card-actions>
-      </LayoutCard>
-    </v-dialog>
+      <template #title>{{ $t('unsavedChanges.title') }}</template>
+      <p data-testid="unsaved-changes-warning-text">
+        {{ $t('unsavedChanges.message') }}
+      </p>
+      <template #actions>
+        <SecondaryButton
+          data-testid="confirm-unsaved-changes-button"
+          @click.stop="handleConfirmUnsavedChanges"
+        >
+          {{ $t('yes') }}
+        </SecondaryButton>
+        <PrimaryButton
+          data-testid="close-unsaved-changes-dialog-button"
+          @click.stop="showUnsavedChangesDialog = false"
+        >
+          {{ $t('no') }}
+        </PrimaryButton>
+      </template>
+    </DialogLayout>
   </div>
 </template>
 

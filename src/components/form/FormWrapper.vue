@@ -1,7 +1,9 @@
 <script setup lang="ts">
-  import { computed, type Ref, type WritableComputedRef } from 'vue';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
+  import PrimaryButton from '@/components/ui/PrimaryButton.vue';
+  import SecondaryButton from '@/components/ui/SecondaryButton.vue';
+  import { computed, useId, type Ref, type WritableComputedRef } from 'vue';
   import { useDisplay } from 'vuetify';
-  import LayoutCard from '../cards/LayoutCard.vue';
 
   // Define the type for the props
   type Props = {
@@ -31,12 +33,13 @@
   const emit: (event: 'onShowDialogChange', value?: boolean) => void = defineEmits(['onShowDialogChange']);
 
   const { mdAndDown }: { mdAndDown: Ref<boolean> } = useDisplay();
+  const unsavedChangesTitleId: string = useId();
 
-  const showDialogValue: WritableComputedRef<boolean | undefined> = computed({
-    get() {
-      return props.showUnsavedChangesDialog;
+  const showDialogValue: WritableComputedRef<boolean> = computed({
+    get(): boolean {
+      return props.showUnsavedChangesDialog ?? false;
     },
-    set(newValue: boolean | undefined) {
+    set(newValue: boolean): void {
       emit('onShowDialogChange', newValue);
     },
   });
@@ -116,58 +119,32 @@
   </v-form>
 
   <!-- Warning dialog for unsaved changes -->
-  <v-dialog
+  <DialogLayout
     ref="unsaved-changes-dialog"
     v-model="showDialogValue"
     data-testid="unsaved-changes-dialog"
-    persistent
+    :title-id="unsavedChangesTitleId"
+    hide-close-button
   >
-    <LayoutCard :header="$t('unsavedChanges.title')">
-      <v-card-text>
-        <v-container>
-          <v-row class="text-body bold justify-center">
-            <v-col class="text-center">
-              <p data-testid="unsaved-changes-warning-text">
-                {{ $t('unsavedChanges.message') }}
-              </p>
-            </v-col>
-          </v-row>
-        </v-container>
-      </v-card-text>
-      <v-card-actions class="justify-center">
-        <v-row class="justify-center">
-          <v-col
-            cols="12"
-            sm="6"
-            md="auto"
-          >
-            <v-btn
-              class="secondary button"
-              data-testid="confirm-unsaved-changes-button"
-              :block="mdAndDown"
-              @click.stop="confirmUnsavedChangesAction"
-            >
-              {{ $t('yes') }}
-            </v-btn>
-          </v-col>
-          <v-col
-            cols="12"
-            sm="6"
-            md="auto"
-          >
-            <v-btn
-              class="primary button"
-              data-testid="close-unsaved-changes-dialog-button"
-              :block="mdAndDown"
-              @click.stop="showDialogValue = false"
-            >
-              {{ $t('no') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-actions>
-    </LayoutCard>
-  </v-dialog>
+    <template #title>{{ $t('unsavedChanges.title') }}</template>
+    <p data-testid="unsaved-changes-warning-text">
+      {{ $t('unsavedChanges.message') }}
+    </p>
+    <template #actions>
+      <SecondaryButton
+        data-testid="confirm-unsaved-changes-button"
+        @click.stop="confirmUnsavedChangesAction"
+      >
+        {{ $t('yes') }}
+      </SecondaryButton>
+      <PrimaryButton
+        data-testid="close-unsaved-changes-dialog-button"
+        @click.stop="showDialogValue = false"
+      >
+        {{ $t('no') }}
+      </PrimaryButton>
+    </template>
+  </DialogLayout>
 </template>
 
 <style></style>
