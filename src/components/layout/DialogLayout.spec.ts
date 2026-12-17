@@ -1,7 +1,7 @@
 import { DOMWrapper, enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
 import type { Mock } from 'vitest';
 import { h } from 'vue';
-import ConfirmationDialog from './ConfirmationDialog.vue';
+import DialogLayout from './DialogLayout.vue';
 
 enableAutoUnmount(afterEach);
 
@@ -12,15 +12,16 @@ type TestState = {
   onConfirm: Mock;
 };
 
-function setup(): TestState {
+function setup(hideCloseButton?: boolean): TestState {
   document.body.innerHTML = '<div id="app"></div>';
   const onCancel: Mock = vi.fn();
   const onConfirm: Mock = vi.fn();
-  const mountedWrapper: unknown = mount(ConfirmationDialog, {
+  const mountedWrapper: unknown = mount(DialogLayout, {
     attachTo: document.getElementById('app') || '',
     props: {
       modelValue: true,
       titleId: 'operation-confirmation-title',
+      hideCloseButton,
     },
     slots: {
       title: '<span>Confirm operation</span>',
@@ -35,7 +36,7 @@ function setup(): TestState {
   return { wrapper, body: new DOMWrapper(document.body), onCancel, onConfirm };
 }
 
-describe('ConfirmationDialog', (): void => {
+describe('DialogLayout', (): void => {
   it('renders the title, content and actions slots with an accessible title', (): void => {
     const { body }: TestState = setup();
 
@@ -64,5 +65,14 @@ describe('ConfirmationDialog', (): void => {
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]]);
     expect(onCancel).not.toHaveBeenCalled();
     expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('hides both header close buttons without hiding the dialog actions', (): void => {
+    const { body }: TestState = setup(true);
+
+    expect(body.find('[data-testid="close-layout-card-button"]').exists()).toBe(false);
+    expect(body.find('[data-testid="close-layout-card-icon-button"]').exists()).toBe(false);
+    expect(body.get('[data-testid="operation-cancel"]').text()).toBe('Cancel');
+    expect(body.get('[data-testid="operation-confirm"]').text()).toBe('Continue');
   });
 });

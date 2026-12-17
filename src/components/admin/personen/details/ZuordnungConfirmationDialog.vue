@@ -1,104 +1,44 @@
 <script setup lang="ts">
-  import LayoutCard from '@/components/cards/LayoutCard.vue';
-  import type { ModelRef, Ref } from 'vue';
-  import { useDisplay } from 'vuetify';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
+  import PrimaryButton from '@/components/ui/PrimaryButton.vue';
+  import SecondaryButton from '@/components/ui/SecondaryButton.vue';
+  import { useId, type ModelRef } from 'vue';
 
   type Props = {
     header: string;
     confirmButtonTestId: string;
-    confirmFirst?: boolean;
   };
 
-  const props: Props = withDefaults(defineProps<Props>(), { confirmFirst: false });
+  const props: Props = defineProps<Props>();
   const isVisible: ModelRef<boolean> = defineModel<boolean>({ required: true });
+  const titleId: string = useId();
 
   type Emits = {
     (event: 'confirm'): void;
     (event: 'cancel'): void;
   };
   const emit: Emits = defineEmits<Emits>();
-
-  const { mdAndDown }: { mdAndDown: Ref<boolean> } = useDisplay();
 </script>
 
 <template>
-  <v-dialog
-    v-model="isVisible"
-    persistent
+  <DialogLayout
+    :model-value="isVisible"
+    :title-id="titleId"
     max-width="600px"
+    @update:model-value="emit('cancel')"
   >
-    <LayoutCard
-      :closable="true"
-      :header="props.header"
-      @on-close-clicked="emit('cancel')"
-    >
-      <v-card-text>
-        <v-container>
-          <slot name="message" />
-        </v-container>
-      </v-card-text>
-      <v-card-actions class="justify-center">
-        <v-row class="justify-center">
-          <template v-if="props.confirmFirst">
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="primary"
-                :data-testid="props.confirmButtonTestId"
-                @click.stop="emit('confirm')"
-              >
-                {{ $t('yes') }}
-              </v-btn>
-            </v-col>
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="secondary"
-                @click.stop="emit('cancel')"
-              >
-                {{ $t('no') }}
-              </v-btn>
-            </v-col>
-          </template>
-          <template v-else>
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="secondary"
-                @click.stop="emit('cancel')"
-              >
-                {{ $t('no') }}
-              </v-btn>
-            </v-col>
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="primary"
-                :data-testid="props.confirmButtonTestId"
-                @click.stop="emit('confirm')"
-              >
-                {{ $t('yes') }}
-              </v-btn>
-            </v-col>
-          </template>
-        </v-row>
-      </v-card-actions>
-    </LayoutCard>
-  </v-dialog>
+    <template #title>{{ props.header }}</template>
+    <slot name="message" />
+    <template #actions>
+      <SecondaryButton @click.stop="emit('cancel')">
+        {{ $t('no') }}
+      </SecondaryButton>
+      <PrimaryButton
+        :data-testid="props.confirmButtonTestId"
+        @click.stop="emit('confirm')"
+      >
+        {{ $t('yes') }}
+      </PrimaryButton>
+    </template>
+  </DialogLayout>
 </template>

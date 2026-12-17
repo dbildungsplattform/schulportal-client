@@ -9,7 +9,7 @@
   import BulkErrorDialog from '@/components/dialog/BulkErrorDialog.vue';
   import OrganisationsbeziehungenFilter from '@/components/filter/OrganisationsbeziehungenFilter.vue';
   import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
-  import ConfirmationDialog from '@/components/layout/ConfirmationDialog.vue';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
   import ExpandableSection from '@/components/layout/ExpandableSection.vue';
   import PrimaryButton from '@/components/ui/PrimaryButton.vue';
   import SecondaryButton from '@/components/ui/SecondaryButton.vue';
@@ -394,7 +394,7 @@
         </template>
       </template>
     </ExpandableSection>
-    <ConfirmationDialog
+    <DialogLayout
       v-model="showRemoveConfirmation"
       title-id="organisationsbeziehungen-remove-confirmation-title"
     >
@@ -415,6 +415,6 @@
           {{ t('proceed') }}
         </PrimaryButton>
       </template>
-    </ConfirmationDialog>
+    </DialogLayout>
   </div>
 </template>
