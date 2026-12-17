@@ -683,7 +683,7 @@
             item-title="name"
             :allow-multiple-select="true"
             :placeholder="$t('admin.rolle.rolle')"
-            @update:model-value="setRolleFilter"
+            @update:model-value="setRolleFilter ?? null"
             @update:focused="handleFocusChange"
           >
             <template #prepend-item>

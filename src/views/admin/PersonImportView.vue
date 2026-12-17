@@ -83,16 +83,16 @@
   });
 
   const [selectedSchule, selectedSchuleProps]: [
-    Ref<string | undefined>,
+    Ref<string | null>,
     Ref<BaseFieldProps & { error: boolean; 'error-messages': Array<string> }>,
   ] = formContext.defineField('selectedSchule', vuetifyConfig);
   const selectedOrganisation: ReturnType<typeof useOrganisationSelection> = useOrganisationSelection(
-    selectedSchule,
+    selectedSchule as Ref<string>,
     () => autoselectedSchule.value,
   );
 
   const [selectedRolle, selectedRolleProps]: [
-    Ref<string | undefined>,
+    Ref<string | null>,
     Ref<BaseFieldProps & { error: boolean; 'error-messages': Array<string> }>,
   ] = formContext.defineField('selectedRolle', vuetifyConfig);
 
@@ -107,17 +107,18 @@
     );
   });
   const searchInput: Ref<string> = ref('');
-  const selectedRolleSelection: WritableComputedRef<RolleWithServiceProvidersResponse | undefined> = computed({
-    get: (): RolleWithServiceProvidersResponse | undefined =>
-      lernRollen.value?.find((rolle: RolleWithServiceProvidersResponse): boolean => rolle.id === selectedRolle.value),
-    set: (selection: RolleWithServiceProvidersResponse | undefined): void => {
-      selectedRolle.value = selection?.id;
+  const selectedRolleSelection: WritableComputedRef<RolleWithServiceProvidersResponse | null> = computed({
+    get: (): RolleWithServiceProvidersResponse | null =>
+      lernRollen.value?.find((rolle: RolleWithServiceProvidersResponse): boolean => rolle.id === selectedRolle.value) ??
+      null,
+    set: (selection: RolleWithServiceProvidersResponse | null): void => {
+      selectedRolle.value = selection?.id ?? null;
     },
   });
 
   watch(
     selectedSchule,
-    async (newValue: string | undefined, oldValue: string | undefined) => {
+    async (newValue: string | null, oldValue: string | null | undefined) => {
       if (newValue && newValue !== oldValue) {
         // Fetch rollen after selecting the organization
         await rolleStore.getRollenAvailableForImport({
@@ -127,11 +128,11 @@
 
         // Reset the selectedRolle field only if oldValue was not undefined
         if (oldValue !== undefined) {
-          selectedRolle.value = undefined;
+          selectedRolle.value = null;
         }
       } else if (!newValue) {
         // If the organization is cleared, reset selectedRolle
-        selectedRolle.value = undefined;
+        selectedRolle.value = null;
       }
 
       importStore.uploadResponse = null;
@@ -161,7 +162,7 @@
   });
 
   function clearSelectedRolle(): void {
-    selectedRolle.value = undefined;
+    selectedRolle.value = null;
   }
 
   function navigateToPersonTable(): void {
@@ -246,7 +247,7 @@
     // Update selected files with the UTF-8 version
     selectedFile.value = utf8File;
     // Perform the upload with the UTF-8 encoded file
-    await importStore.uploadPersonenImportFile(selectedSchule.value, selectedRolle.value, utf8File);
+    await importStore.uploadPersonenImportFile(selectedSchule.value as string, selectedRolle.value as string, utf8File);
   }
 
   function anotherImport(): void {
@@ -689,7 +690,7 @@
               :selected-items-props="selectedRolleProps"
               test-id="rolle-select"
               :allow-multiple-select="false"
-              :items="lernRollen"
+              :items="lernRollen ?? []"
               item-value="id"
               item-title="name"
               :placeholder="$t('admin.rolle.selectRolle')"
