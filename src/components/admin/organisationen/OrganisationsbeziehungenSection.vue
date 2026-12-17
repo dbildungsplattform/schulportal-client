@@ -39,7 +39,8 @@
   };
   type RemovalError = { item: BeziehungTableItem; errorCode: string };
 
-  const { t, te }: Composer = useI18n({ useScope: 'global' });
+  const i18n: Composer = useI18n({ useScope: 'global' });
+  const { t }: { t: Composer['t'] } = i18n;
   const { smAndDown }: { smAndDown: Ref<boolean> } = useDisplay();
   const organisationsbeziehungStore: OrganisationsbeziehungStore = useOrganisationsbeziehungStore();
   const organisationStore: OrganisationStore = useOrganisationStore();
@@ -211,7 +212,7 @@
 
   function removalErrorMessage({ errorCode }: RemovalError): string {
     const key: string = `admin.organisation.beziehungen.removalErrors.${errorCode}`;
-    return te(key) ? t(key) : t('admin.organisation.beziehungen.removalErrors.DELETE_RELATIONSHIP_ERROR');
+    return i18n.te(key) ? t(key) : t('admin.organisation.beziehungen.removalErrors.DELETE_RELATIONSHIP_ERROR');
   }
 
   function csvOrganisationLabel(entry: RemovalError): string {
