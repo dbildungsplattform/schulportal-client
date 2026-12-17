@@ -37,6 +37,7 @@
 
 <template>
   <v-dialog
+    :aria-label="props.dialogTitle"
     :model-value="props.isDialogVisible"
     persistent
   >
