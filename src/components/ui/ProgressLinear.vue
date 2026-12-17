@@ -8,6 +8,7 @@
 <template>
   <v-progress-linear
     :model-value="props.modelValue"
+    :bg-opacity="0.65"
     color="primary"
     height="25"
   >
