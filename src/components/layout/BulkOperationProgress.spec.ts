@@ -36,9 +36,15 @@ describe('BulkOperationProgress', (): void => {
     expect(wrapper.find('[data-testid="operation-finish"]').exists()).toBe(false);
   });
 
-  it('shows the success icon and message and emits finish', async (): Promise<void> => {
-    const { wrapper }: TestState = setup(false, 'Operation succeeded');
+  it('updates the running status in place on success and emits finish', async (): Promise<void> => {
+    const { wrapper }: TestState = setup(true, 'Operation succeeded');
+    const status: string = 'output[data-testid="operation-status"]';
+    const output: Element = wrapper.get(status).element;
 
+    await wrapper.setProps({ isRunning: false, progress: 100 });
+
+    expect(wrapper.get(status).element).toBe(output);
+    expect(wrapper.get(status).text()).toBe('Operation succeeded');
     expect(wrapper.get('[data-testid="operation-success"]').text()).toBe('Operation succeeded');
     expect(wrapper.get('[data-testid="operation-success-icon"]').classes()).toContain('mdi-check-circle');
     await wrapper.get('[data-testid="operation-finish"]').trigger('click');

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import ScreenreaderOutput from '@/components/alert/ScreenreaderOutput.vue';
   import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import WarningIcon from '@/components/icons/WarningIcon.vue';
   import ProgressLinear from '@/components/ui/ProgressLinear.vue';
@@ -22,24 +23,28 @@
 
 <template>
   <div>
-    <p
-      v-if="props.isRunning"
-      class="text-center subtitle-2 mb-3"
-      :data-testid="`${props.testIdBase}-notice`"
-      role="status"
+    <ScreenreaderOutput
+      class="d-block"
+      :data-testid="`${props.testIdBase}-status`"
+      :visible="props.isRunning || props.successMessage !== null"
     >
-      <WarningIcon class="mr-2" />
-      {{ t('admin.doNotCloseBrowserNotice') }}
-    </p>
-    <div
-      v-else-if="props.successMessage !== null"
-      class="text-center bold mb-3"
-      :data-testid="`${props.testIdBase}-success`"
-      role="status"
-    >
-      <SuccessIcon :data-testid="`${props.testIdBase}-success-icon`" />
-      <p class="mt-2">{{ props.successMessage }}</p>
-    </div>
+      <span
+        v-if="props.isRunning"
+        class="d-block text-center subtitle-2 mb-3"
+        :data-testid="`${props.testIdBase}-notice`"
+      >
+        <WarningIcon class="mr-2" />
+        {{ t('admin.doNotCloseBrowserNotice') }}
+      </span>
+      <span
+        v-else-if="props.successMessage !== null"
+        class="d-block text-center bold mb-3"
+        :data-testid="`${props.testIdBase}-success`"
+      >
+        <SuccessIcon :data-testid="`${props.testIdBase}-success-icon`" />
+        <span class="d-block mt-2">{{ props.successMessage }}</span>
+      </span>
+    </ScreenreaderOutput>
     <ProgressLinear
       :aria-label="props.title"
       :model-value="props.progress"

@@ -280,13 +280,13 @@
         />
         <v-container v-else-if="removalBatch">
           <h3 class="subtitle-1 pb-4">{{ t('admin.organisation.beziehungen.remove') }}</h3>
-          <p
-            v-if="!isRemoving && removedCount === 0"
-            class="text-center bold mb-3"
-            role="status"
+          <ScreenreaderOutput
+            class="d-block text-center bold mb-3"
+            data-testid="organisationsbeziehungen-remove-failure"
+            :visible="!isRemoving && removedCount === 0"
           >
-            {{ t('admin.organisation.beziehungen.removalFailed') }}
-          </p>
+            {{ !isRemoving && removedCount === 0 ? t('admin.organisation.beziehungen.removalFailed') : '' }}
+          </ScreenreaderOutput>
           <BulkOperationProgress
             :title="t('admin.organisation.beziehungen.remove')"
             :is-running="isRemoving"

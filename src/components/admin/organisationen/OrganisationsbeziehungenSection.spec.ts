@@ -347,6 +347,31 @@ describe('Removing organisation relationships', (): void => {
     });
   });
 
+  it('updates the existing failure live region when no relationships were removed', async (): Promise<void> => {
+    const { wrapper, store, body }: RemovalSetup = await setupRemoval(true);
+    let finishRemoval: ((errorCode: string) => void) | undefined;
+    const pendingRemoval: Promise<string> = new Promise((resolve: (errorCode: string) => void) => {
+      finishRemoval = resolve;
+    });
+    vi.mocked(store.deleteBeziehung).mockReturnValueOnce(pendingRemoval);
+
+    await wrapper.get('tbody input[type="checkbox"]').trigger('click');
+    await wrapper.get(removeButton).trigger('click');
+    await body.get(confirmButton).trigger('click');
+    const status: string = 'output[data-testid="organisationsbeziehungen-remove-failure"]';
+    const output: Element = wrapper.get(status).element;
+    expect(wrapper.get(status).text()).toBe('');
+
+    finishRemoval?.('MISSING_PERMISSIONS');
+    await flushPromises();
+
+    expect(wrapper.get(status).element).toBe(output);
+    expect(wrapper.get(status).text()).toBe('Nicht alle Organisationsbeziehungen konnten aufgehoben werden.');
+    expect(body.get('[data-testid="organisationsbeziehungen-remove-errors-error-list-item-0"]').text()).toContain(
+      'nötigen Berechtigungen',
+    );
+  });
+
   describe('when switching pages', (): void => {
     const setup = (): Promise<RemovalSetup> => setupRemoval(true);
 
