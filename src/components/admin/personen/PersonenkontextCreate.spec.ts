@@ -1,26 +1,20 @@
-import { RollenArt, RollenMerkmal } from '@/api-client/generated';
+import { RollenArt, RollenMerkmal, RollenSystemRechtEnum } from '@/api-client/generated';
 import { useOrganisationStore, type Organisation, type OrganisationStore } from '@/stores/OrganisationStore';
-import {
-  CreationType,
-  OperationContext,
-  RolleDialogMode,
-  usePersonenkontextStore,
-  type PersonenkontextStore,
-} from '@/stores/PersonenkontextStore';
+import { OperationContext, RolleDialogMode } from '@/stores/PersonenkontextStore';
 import { usePersonStore, type PersonStore } from '@/stores/PersonStore';
 import { useRolleStore, type RolleStore, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
 import { PersonenUebersicht } from '@/stores/types/PersonenUebersicht';
 import { enableAutoUnmount, flushPromises, mount, VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
+import { BaseFieldProps } from 'vee-validate';
 import { expect, test, type MockInstance } from 'vitest';
 import { nextTick, type Component } from 'vue';
 import type { BefristungProps } from './BefristungInput.vue';
 import PersonenkontextCreate from './PersonenkontextCreate.vue';
-import { BaseFieldProps } from 'vee-validate';
 
 interface MountComponentProps {
   rollen: TranslatedRolleWithAttrs[];
-  createType?: CreationType;
+  organisationSearchPermission?: RollenSystemRechtEnum;
   showHeadline: boolean;
   personId?: string;
   operationContext: OperationContext;
@@ -48,7 +42,6 @@ interface MountComponentProps {
 }
 
 let wrapper: VueWrapper | null = null;
-let personenkontextStore: PersonenkontextStore;
 let organisationStore: OrganisationStore;
 let rolleStore: RolleStore;
 const personStore: PersonStore = usePersonStore();
@@ -63,6 +56,8 @@ const mountComponent = (
     attachTo: document.getElementById('app') || '',
     props: {
       operationContext: OperationContext.PERSON_ANLEGEN,
+      organisationSearchPermission: RollenSystemRechtEnum.PersonenVerwalten,
+      existingZuordnungen: personStore.personenuebersicht?.zuordnungen,
       errorCode: '',
       disabled: false,
       rollen: [
@@ -140,35 +135,8 @@ beforeEach(() => {
       <div id="app"></div>
     </div>
   `;
-  personenkontextStore = usePersonenkontextStore();
   organisationStore = useOrganisationStore();
   rolleStore = useRolleStore();
-
-  personenkontextStore.workflowStepResponse = {
-    organisations: [
-      {
-        id: '1133',
-        administriertVon: 'string',
-        kennung: 'string',
-        name: 'orga',
-        namensergaenzung: 'string',
-        kuerzel: 'string',
-        typ: 'ROOT',
-      },
-      {
-        id: '1134',
-        administriertVon: 'string',
-        kennung: 'string',
-        name: 'orga1',
-        namensergaenzung: 'string',
-        kuerzel: 'string',
-        typ: 'ROOT',
-      },
-    ],
-    selectedOrganisation: null,
-    selectedRollen: null,
-    canCommit: true,
-  };
 
   const mockPersonenuebersicht: PersonenUebersicht = new PersonenUebersicht(
     '1',
@@ -187,7 +155,7 @@ describe('PersonenkontextCreate', () => {
     wrapper = mountComponent({
       operationContext: OperationContext.PERSON_ANLEGEN,
       allowMultipleRollen: true,
-      createType: CreationType.AddPersonToOwnSchule,
+      organisationSearchPermission: RollenSystemRechtEnum.LandesbediensteteSuchenUndHinzufuegen,
       personId: '1',
       rollenartForPerson: RollenArt.Lehr,
       selectedOrganisation: DoFactory.getOrganisation({ id: '1133' }),
@@ -225,6 +193,7 @@ describe('PersonenkontextCreate', () => {
       const result: TranslatedRolleWithAttrs = DoFactory.getTranslatedRolleWithAttrs();
       wrapper = mountComponent({
         allowMultipleRollen,
+        operationContext: OperationContext.PERSON_BEARBEITEN,
         selectedOrganisation: DoFactory.getOrganisation({ id: '1133' }),
         rollen: [selected],
       });
@@ -238,9 +207,6 @@ describe('PersonenkontextCreate', () => {
       expect(wrapper.emitted(allowMultipleRollen ? 'update:selectedRollen' : 'update:selectedRolle')?.at(-1)).toEqual([
         allowMultipleRollen ? [selected] : selected,
       ]);
-      expect(personenkontextStore.processWorkflowStep).toHaveBeenLastCalledWith(
-        expect.objectContaining({ rollenIds: [selected.value] }),
-      );
 
       await wrapper.setProps({ rollen: [result] });
       await flushPromises();
@@ -466,7 +432,7 @@ describe('PersonenkontextCreate', () => {
           expect(rolleAutocomplete?.text()).toEqual('Lern');
         });
 
-        test('it sends a request if the newValue is empty and the selectedRolle is not defined', async () => {
+        test('should clear the displayed role after deselection', async () => {
           const organisationAutocomplete: VueWrapper | undefined = wrapper
             ?.findComponent({ ref: 'schulenFilter' })
             .findComponent({ ref: 'personenkontext-create-organisation-select' });
@@ -492,13 +458,6 @@ describe('PersonenkontextCreate', () => {
           await nextTick();
 
           expect(rolleAutocomplete?.text()).toEqual('');
-          expect(personenkontextStore.processWorkflowStep).toHaveBeenCalledWith({
-            operationContext,
-            organisationId: '1133',
-            personId: undefined,
-            rollenIds: ['54321'],
-            limit: 25,
-          });
         });
 
         test('it sends a request if the newValue is empty and the selected Organisation is not defined', async () => {
@@ -599,44 +558,32 @@ describe('PersonenkontextCreate', () => {
           );
         });
 
-        test.each([
-          [undefined, undefined, RollenArt.Lehr],
-          [CreationType.Limited, undefined, RollenArt.Lehr],
-          [CreationType.AddPersonToOwnSchule, undefined, RollenArt.Lehr],
-          [undefined, '1', RollenArt.Lehr],
-          [undefined, undefined, undefined],
-          [CreationType.AddPersonToOwnSchule, '1', undefined],
-        ])(
-          'it passes rollenartForPerson to the Rollen query whenever it is set (%s, personId: %s, rollenartForPerson: %s)',
-          async (
-            createType: CreationType | undefined,
-            personId: string | undefined,
-            rollenartForPerson: RollenArt | undefined,
-          ) => {
+        describe('Rollenart supplied for a person', () => {
+          async function setup(rollenartForPerson?: RollenArt): Promise<void> {
             wrapper = mountComponent({
               operationContext,
               allowMultipleRollen,
-              createType,
-              personId,
+              personId: '1',
               rollenartForPerson,
               selectedOrganisation: DoFactory.getOrganisation({ id: '1133' }),
             });
             await flushPromises();
+          }
 
-            const getRollenForPersonenkontextCreationSpy: MockInstance = vi.mocked(
-              rolleStore.getRollenForPersonenkontextCreation,
+          test('passes the provided Rollenart to the Rollen query', async (): Promise<void> => {
+            await setup(RollenArt.Lehr);
+            expect(rolleStore.getRollenForPersonenkontextCreation).toHaveBeenLastCalledWith(
+              expect.objectContaining({ rollenartForPerson: RollenArt.Lehr }),
             );
-            if (rollenartForPerson) {
-              expect(getRollenForPersonenkontextCreationSpy).toHaveBeenLastCalledWith(
-                expect.objectContaining({ rollenartForPerson }),
-              );
-            } else {
-              expect(getRollenForPersonenkontextCreationSpy).toHaveBeenLastCalledWith(
-                expect.not.objectContaining({ rollenartForPerson: expect.anything() as unknown }),
-              );
-            }
-          },
-        );
+          });
+
+          test('does not infer a Rollenart from the person id', async (): Promise<void> => {
+            await setup();
+            expect(rolleStore.getRollenForPersonenkontextCreation).toHaveBeenLastCalledWith(
+              expect.objectContaining({ rollenartForPerson: undefined }),
+            );
+          });
+        });
 
         test('it refetches Rollen when rollenartForPerson becomes available', async () => {
           wrapper = mountComponent({
@@ -665,7 +612,7 @@ describe('PersonenkontextCreate', () => {
           wrapper = mountComponent({
             operationContext,
             allowMultipleRollen,
-            createType: CreationType.AddPersonToOwnSchule,
+            organisationSearchPermission: RollenSystemRechtEnum.LandesbediensteteSuchenUndHinzufuegen,
             rollenartForPerson: RollenArt.Lehr,
             selectedOrganisation: DoFactory.getOrganisation({ id: '1133' }),
           });
