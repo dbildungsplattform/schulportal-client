@@ -11,6 +11,14 @@ import * as fileUtils from '@/utils/file';
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
 import type { MockInstance } from 'vitest';
+import {
+  createMemoryHistory,
+  createRouter,
+  isNavigationFailure,
+  NavigationFailureType,
+  RouterView,
+  type Router,
+} from 'vue-router';
 import OrganisationRelationshipSelector from './OrganisationRelationshipSelector.vue';
 import OrganisationsbeziehungenSection from './OrganisationsbeziehungenSection.vue';
 
@@ -25,7 +33,7 @@ type TestState = {
   table: () => VueWrapper;
 };
 
-function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean = false): TestState {
+function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean = false, router?: Router): TestState {
   document.body.innerHTML = '<div id="app"></div>';
   const store: OrganisationsbeziehungStore = useOrganisationsbeziehungStore();
   store.$reset();
@@ -55,14 +63,15 @@ function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean 
       return Promise.resolve();
     },
   );
-  const mountedWrapper: unknown = mount(OrganisationsbeziehungenSection, {
-    attachTo: document.getElementById('app') || '',
-    props: {
-      headline: 'Zugeordnete Beziehungen anzeigen',
-      organisationId: organisation.id,
-      showDienststellennummerColumn,
-    },
-  });
+  const attachTo: HTMLElement | string = document.getElementById('app') || '';
+  const props: { headline: string; organisationId: string; showDienststellennummerColumn: boolean } = {
+    headline: 'Zugeordnete Beziehungen anzeigen',
+    organisationId: organisation.id,
+    showDienststellennummerColumn,
+  };
+  const mountedWrapper: unknown = router
+    ? mount(RouterView, { attachTo, attrs: props, global: { plugins: [router] } })
+    : mount(OrganisationsbeziehungenSection, { attachTo, props });
   const wrapper: VueWrapper = mountedWrapper as VueWrapper;
   async function openSection(): Promise<void> {
     await wrapper.get('[data-testid="organisationsbeziehungen-toggle-button"]').trigger('click');
@@ -98,8 +107,8 @@ describe('Removing organisation relationships', (): void => {
     selectAll: () => Promise<void>;
   };
 
-  async function setupRemoval(behoerde: boolean): Promise<RemovalSetup> {
-    const state: TestState = setup(!behoerde, behoerde);
+  async function setupRemoval(behoerde: boolean, router?: Router): Promise<RemovalSetup> {
+    const state: TestState = setup(!behoerde, behoerde, router);
     state.store.deleteBeziehung = vi.fn().mockResolvedValue(undefined);
     state.store.beziehungen = [
       DoFactory.getOrganisationsbeziehung({
@@ -125,6 +134,47 @@ describe('Removing organisation relationships', (): void => {
       },
     };
   }
+
+  it('blocks leaving or updating the route and warns before unloading only while removal is running', async (): Promise<void> => {
+    const router: Router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/details/:id', component: OrganisationsbeziehungenSection },
+        { path: '/other', component: { render: (): null => null } },
+      ],
+    });
+    await router.push('/details/1');
+    const { wrapper, store, body, selectAll }: RemovalSetup = await setupRemoval(false, router);
+    const deletion: PromiseWithResolvers<undefined> = Promise.withResolvers();
+    vi.mocked(store.deleteBeziehung).mockReturnValueOnce(deletion.promise);
+    function dispatchBeforeUnload(): boolean {
+      return window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    }
+
+    await selectAll();
+    await wrapper.get(removeButton).trigger('click');
+    expect(dispatchBeforeUnload()).toBe(true);
+    await body.get(confirmButton).trigger('click');
+
+    expect(isNavigationFailure(await router.push('/other'), NavigationFailureType.aborted)).toBe(true);
+    expect(isNavigationFailure(await router.push('/details/2'), NavigationFailureType.aborted)).toBe(true);
+    expect(router.currentRoute.value.path).toBe('/details/1');
+    expect(dispatchBeforeUnload()).toBe(false);
+    expect(store.deleteBeziehung).toHaveBeenCalledExactlyOnceWith('aufsicht-1');
+
+    deletion.resolve(undefined);
+    await flushPromises();
+
+    expect(store.deleteBeziehung).toHaveBeenNthCalledWith(2, 'traeger-1');
+    expect(wrapper.get('[data-testid="organisationsbeziehungen-remove-success"]').text()).toContain(
+      '2 Beziehungen wurden erfolgreich aufgehoben.',
+    );
+    expect(dispatchBeforeUnload()).toBe(true);
+    await router.push('/details/2');
+    expect(router.currentRoute.value.path).toBe('/details/2');
+    await router.push('/other');
+    expect(router.currentRoute.value.path).toBe('/other');
+  });
 
   describe('when a school has both relationship types but the client only knows the school right', (): void => {
     function setup(): Promise<RemovalSetup> {

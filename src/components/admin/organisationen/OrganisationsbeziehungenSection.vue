@@ -13,6 +13,7 @@
   import ExpandableSection from '@/components/layout/ExpandableSection.vue';
   import PrimaryButton from '@/components/ui/PrimaryButton.vue';
   import SecondaryButton from '@/components/ui/SecondaryButton.vue';
+  import { useBlockNavigationWhile } from '@/composables/useBlockNavigationWhile';
   import {
     useOrganisationsbeziehungStore,
     type OrganisationsbeziehungStore,
@@ -119,6 +120,8 @@
   const removedCount: ComputedRef<number> = computed(() =>
     removalBatch.value ? removalBatch.value.completed - removalBatch.value.errors.length : 0,
   );
+
+  useBlockNavigationWhile(isRemoving);
 
   async function fetchBeziehungen(): Promise<void> {
     showRemoveConfirmation.value = false;
