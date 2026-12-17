@@ -286,7 +286,7 @@
           <BulkOperationProgress
             :title="t('admin.organisation.beziehungen.remove')"
             :is-running="isRemoving"
-            :progress="(removalBatch.completed / removalBatch.total) * 100"
+            :progress="Math.floor((removalBatch.completed * 100) / removalBatch.total)"
             :success-message="
               removedCount > 0 ? t('admin.organisation.beziehungen.removedSuccessfully', removedCount) : null
             "
