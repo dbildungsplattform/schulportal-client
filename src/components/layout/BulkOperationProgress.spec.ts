@@ -8,9 +8,7 @@ type TestState = {
 };
 
 function setup(isRunning: boolean, successMessage: string | null): TestState {
-  document.body.innerHTML = '<div id="app"></div>';
   const mountedWrapper: unknown = mount(BulkOperationProgress, {
-    attachTo: document.getElementById('app') || '',
     props: {
       title: 'Operation',
       isRunning,

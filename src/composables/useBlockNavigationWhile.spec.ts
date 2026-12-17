@@ -19,7 +19,6 @@ type TestState = {
 };
 
 async function setup(initiallyActive: boolean): Promise<TestState> {
-  document.body.innerHTML = '<div id="app"></div>';
   const active: Ref<boolean> = ref(initiallyActive);
   const router: Router = createRouter({
     history: createMemoryHistory(),
@@ -38,7 +37,6 @@ async function setup(initiallyActive: boolean): Promise<TestState> {
   });
   await router.push('/details/1');
   const wrapper: VueWrapper = mount(RouterView, {
-    attachTo: document.getElementById('app') || '',
     global: { plugins: [router] },
   });
   return { active, router, wrapper };

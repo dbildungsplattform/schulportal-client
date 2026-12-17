@@ -13,11 +13,9 @@ type TestState = {
 };
 
 function setup(hideCloseButton?: boolean): TestState {
-  document.body.innerHTML = '<div id="app"></div>';
   const onCancel: Mock = vi.fn();
   const onConfirm: Mock = vi.fn();
   const mountedWrapper: unknown = mount(DialogLayout, {
-    attachTo: document.getElementById('app') || '',
     props: {
       modelValue: true,
       titleId: 'operation-confirmation-title',

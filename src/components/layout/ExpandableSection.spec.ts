@@ -8,9 +8,7 @@ type TestState = {
 };
 
 function setup(isOpen: boolean, disabled: boolean = false): TestState {
-  document.body.innerHTML = '<div id="app"></div>';
   const mountedWrapper: unknown = mount(ExpandableSection, {
-    attachTo: document.getElementById('app') || '',
     props: {
       modelValue: isOpen,
       title: 'Section title',

@@ -10,10 +10,8 @@ type TestState = {
 };
 
 function setup(disabled: boolean = false): TestState {
-  document.body.innerHTML = '<div id="app"></div>';
   const onClick: Mock = vi.fn();
   const mountedWrapper: unknown = mount(SecondaryButton, {
-    attachTo: document.getElementById('app') || '',
     attrs: { disabled, 'data-testid': 'action', onClick },
     slots: { default: 'Cancel' },
   });

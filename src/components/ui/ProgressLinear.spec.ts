@@ -8,9 +8,7 @@ type TestState = {
 };
 
 function setup(modelValue: number): TestState {
-  document.body.innerHTML = '<div id="app"></div>';
   const mountedWrapper: unknown = mount(ProgressLinear, {
-    attachTo: document.getElementById('app') || '',
     attrs: {
       'aria-label': 'Bulk operation progress',
       'data-testid': 'bulk-operation-progress',
