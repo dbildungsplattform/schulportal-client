@@ -139,14 +139,17 @@ describe('Removing organisation relationships', (): void => {
     const router: Router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        { path: '/details/:id', component: OrganisationsbeziehungenSection },
+        { path: '/details/:id', component: () => import('./OrganisationsbeziehungenSection.vue') },
         { path: '/other', component: { render: (): null => null } },
       ],
     });
     await router.push('/details/1');
     const { wrapper, store, body, selectAll }: RemovalSetup = await setupRemoval(false, router);
-    const deletion: PromiseWithResolvers<undefined> = Promise.withResolvers();
-    vi.mocked(store.deleteBeziehung).mockReturnValueOnce(deletion.promise);
+    let finishDeletion: ((value: undefined) => void) | undefined;
+    const deletion: Promise<undefined> = new Promise((resolve: (value: undefined) => void): void => {
+      finishDeletion = resolve;
+    });
+    vi.mocked(store.deleteBeziehung).mockReturnValueOnce(deletion);
     function dispatchBeforeUnload(): boolean {
       return window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
     }
@@ -162,7 +165,10 @@ describe('Removing organisation relationships', (): void => {
     expect(dispatchBeforeUnload()).toBe(false);
     expect(store.deleteBeziehung).toHaveBeenCalledExactlyOnceWith('aufsicht-1');
 
-    deletion.resolve(undefined);
+    if (!finishDeletion) {
+      throw new Error('Deletion promise resolver was not initialized.');
+    }
+    finishDeletion(undefined);
     await flushPromises();
 
     expect(store.deleteBeziehung).toHaveBeenNthCalledWith(2, 'traeger-1');
