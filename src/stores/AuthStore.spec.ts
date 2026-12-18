@@ -31,7 +31,7 @@ describe('AuthStore', () => {
   it('should initialize state correctly', () => {
     const { authStore }: { authStore: AuthStore } = setup();
     expect(authStore.isAuthenticated).toBe(false);
-    expect(authStore.currentUser).toBe(null);
+    expect(authStore.currentUser).toBeNull();
     expect(authStore.currentUserPermissions).toEqual([]);
     expect(authStore.hasImportPermission).toBe(false);
     expect(authStore.hasKlassenverwaltungPermission).toBe(false);
