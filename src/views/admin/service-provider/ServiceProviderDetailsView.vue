@@ -6,6 +6,9 @@
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
+  import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
+  import AutocompleteInformation from '@/components/ui/autocomplete/AutocompleteInformation.vue';
+  import AutocompleteSelection from '@/components/ui/autocomplete/AutocompleteSelection.vue';
   import { useRollenAutocomplete, type UseRollenAutocompleteReturn } from '@/composables/useRollenAutocomplete';
   import { useAuthStore, type AuthStore } from '@/stores/AuthStore';
   import { useConfigStore, type ConfigStore } from '@/stores/ConfigStore';
@@ -53,7 +56,7 @@
   );
   const {
     selectedRollen,
-    searchInput: searchInputRollen,
+    searchInput,
     items: rollenItems,
     init: initRollen,
   }: UseRollenAutocompleteReturn = useRollenAutocomplete({
@@ -162,7 +165,7 @@
   function resetSearchAndFilter(): void {
     selectedOrganisationen.value = [];
     selectedRollen.value = [];
-    searchInputRollen.value = '';
+    searchInput.value = '';
     fetchRollenerweiterungen();
   }
 
@@ -549,65 +552,36 @@
                           md="3"
                           class="py-md-0"
                         >
-                          <v-autocomplete
-                            id="rolle-select"
-                            ref="rolle-select"
+                          <Autocomplete
+                            id="rollen-select"
+                            :is-highlighted-on-selection="true"
                             v-model="selectedRollen"
-                            v-model:search="searchInputRollen"
-                            autocomplete="off"
-                            class="filter-dropdown"
-                            :class="{
-                              selected: selectedRollen.length > 0,
-                            }"
-                            clearable
-                            data-testid="rolle-select"
-                            density="compact"
-                            hide-details
+                            v-model:search="searchInput"
+                            test-id="rollen-select1"
+                            :allow-multiple-select="true"
                             :items="rollenItems"
-                            item-value="id"
                             item-title="name"
-                            multiple
-                            return-object
-                            :no-data-text="$t('noDataFound')"
                             :placeholder="$t('admin.rolle.rolle')"
-                            required="true"
-                            variant="outlined"
+                            :hide-details="true"
                             @update:model-value="fetchRollenerweiterungen"
                           >
                             <template #prepend-item>
-                              <v-list-item>
-                                <v-progress-circular
-                                  v-if="rolleStore.loading"
-                                  indeterminate
-                                />
-                                <span
-                                  v-else
-                                  class="filter-header"
-                                  >{{
-                                    $t(
-                                      'admin.rolle.rollenFound',
-                                      {
-                                        count: rolleStore.totalRollen,
-                                      },
-                                      rolleStore.totalRollen,
-                                    )
-                                  }}</span
-                                >
-                              </v-list-item>
+                              <AutocompleteInformation
+                                :is-loading="rolleStore.loading"
+                                summary-i18n-key="admin.rolle.rollenFound"
+                                :count="rolleStore.totalRollen"
+                              />
                             </template>
                             <template #selection="{ internalItem: item, index }">
-                              <v-chip v-if="selectedRollen.length < 2">
-                                <span>{{ item.title }}</span>
-                              </v-chip>
-                              <div v-else-if="index === 0">
-                                {{
-                                  $t('admin.rolle.rollenSelected', {
-                                    count: selectedRollen.length,
-                                  })
-                                }}
-                              </div>
+                              <AutocompleteSelection
+                                :summarize-selection="true"
+                                :index="index"
+                                :item-title="item.title"
+                                :selected-count="selectedRollen.length"
+                                summary-i18n-key="admin.rolle.rollenSelected"
+                              />
                             </template>
-                          </v-autocomplete>
+                          </Autocomplete>
                         </v-col>
                       </v-row>
                       <v-row class="mx-16 mt-n4 align-center justify-end">

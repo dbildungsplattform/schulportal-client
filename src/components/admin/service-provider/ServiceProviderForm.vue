@@ -5,6 +5,7 @@
   import FormRow from '@/components/form/FormRow.vue';
   import FormWrapper from '@/components/form/FormWrapper.vue';
   import LogoSelector from '@/components/form/LogoSelector.vue';
+  import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
   import { useOrganisationSelection } from '@/composables/useOrganisationSelection';
   import { RollenArt, RollenSystemRecht } from '@/stores/RolleStore';
   import { ServiceProviderKategorie, ServiceProviderMerkmal } from '@/stores/ServiceProviderStore';
@@ -13,7 +14,16 @@
   import { DIN_91379A_EXT, NO_LEADING_TRAILING_SPACES } from '@/utils/validation';
   import { toTypedSchema } from '@vee-validate/yup';
   import { useForm, type BaseFieldProps, type FormContext, type FormMeta, type TypedSchema } from 'vee-validate';
-  import { computed, onMounted, ref, watch, watchEffect, type ComputedRef, type Ref } from 'vue';
+  import {
+    computed,
+    onMounted,
+    ref,
+    watch,
+    watchEffect,
+    type ComputedRef,
+    type Ref,
+    type WritableComputedRef,
+  } from 'vue';
   import { useI18n, type Composer } from 'vue-i18n';
   import { useDisplay } from 'vuetify';
   import { array, boolean, number, object, string } from 'yup';
@@ -125,12 +135,28 @@
 
   const canCommit: ComputedRef<boolean> = computed(() => formContext.meta.value.valid && formContext.meta.value.dirty);
 
-  const rollenartenWhitelistItems: ComputedRef<TranslatedObject[]> = computed(() =>
+  type RollenartenWhitelistItem = {
+    title: string;
+    value: RollenArt;
+  };
+
+  const rollenartenWhitelistItems: ComputedRef<RollenartenWhitelistItem[]> = computed(() =>
     Object.values(RollenArt).map((rollenart: RollenArt) => ({
       title: t(`admin.rolle.mappingFrontBackEnd.rollenarten.${rollenart}`),
       value: rollenart,
     })),
   );
+  const allowMultipleRollenartenWhitelist: boolean = true;
+  const rollenartenWhitelistSearch: Ref<string> = ref('');
+  const rollenartenWhitelistSelection: WritableComputedRef<RollenartenWhitelistItem[]> = computed({
+    get: (): RollenartenWhitelistItem[] =>
+      rollenartenWhitelistItems.value.filter((item: RollenartenWhitelistItem) =>
+        rollenartenWhitelist.value.includes(item.value),
+      ),
+    set: (selection: RollenartenWhitelistItem[]): void => {
+      rollenartenWhitelist.value = selection.map((item: RollenartenWhitelistItem) => item.value);
+    },
+  });
 
   const kategorieItems: ComputedRef<TranslatedObject[]> = computed(() =>
     Object.values(ServiceProviderKategorie).map((k: string) => ({
@@ -573,24 +599,20 @@
           label-for-id="rollenarten-whitelist-select"
           :label="$t('angebot.rollenartenWhitelistLabel')"
         >
-          <v-autocomplete
+          <Autocomplete
             @update:focused="onRollenartenWhitelistFocus"
             id="rollenarten-whitelist-select"
             ref="rollenarten-whitelist-select"
-            v-bind="rollenartenWhitelistProps"
-            v-model="rollenartenWhitelist"
-            chips
-            clearable
-            data-testid="rollenarten-whitelist-select"
-            density="compact"
-            :disabled="!hasAngeboteVerwalten"
-            :items="rollenartenWhitelistItems"
-            item-value="value"
+            :selected-items-props="rollenartenWhitelistProps"
+            v-model="rollenartenWhitelistSelection"
+            v-model:search="rollenartenWhitelistSearch"
+            :allow-multiple-select="allowMultipleRollenartenWhitelist"
             item-title="title"
-            multiple
-            :no-data-text="$t('noDataFound')"
+            :items="rollenartenWhitelistItems"
             :placeholder="$t('angebot.noRestrictions')"
-            variant="outlined"
+            test-id="rollenarten-whitelist-select"
+            :disabled="!hasAngeboteVerwalten"
+            chips
           />
         </FormRow>
         <!-- 2FA -->

@@ -1,5 +1,5 @@
 import SuccessIcon from '@/components/icons/SuccessIcon.vue';
-import SPSHDivider from '@/components/layout/SpshDivider.vue';
+import Divider from '@/components/ui/Divider.vue';
 import { VueWrapper, enableAutoUnmount, mount, type DOMWrapper } from '@vue/test-utils';
 import { expect, test } from 'vitest';
 import type { ComponentInstance } from 'vue';
@@ -28,7 +28,7 @@ describe('BehoerdeSuccessTemplate', () => {
     );
     expect(wrapper.get('[data-testid="created-behoerde-name"]').text()).toBe('Test Behörde');
     expect(wrapper.findComponent(SuccessIcon).exists()).toBe(true);
-    expect(wrapper.findComponent(SPSHDivider).exists()).toBe(true);
+    expect(wrapper.findComponent(Divider).exists()).toBe(true);
   });
 
   test('it emits onCreateAnotherBehoerde when the create another button is clicked', async () => {

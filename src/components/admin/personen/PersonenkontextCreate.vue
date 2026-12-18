@@ -3,6 +3,7 @@
   import KlassenFilter from '@/components/filter/KlassenFilter.vue';
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
   import FormRow from '@/components/form/FormRow.vue';
+  import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
   import { OrganisationsTyp, type Organisation } from '@/stores/OrganisationStore';
@@ -20,7 +21,7 @@
   import { dedup } from '@/utils/arrays';
   import { blurActiveElement } from '@/utils/focus';
   import type { BaseFieldProps } from 'vee-validate';
-  import { computed, onMounted, ref, watch, type ComputedRef, type Ref } from 'vue';
+  import { computed, onMounted, ref, watch, type ComputedRef, type Ref, type WritableComputedRef } from 'vue';
   import { useI18n } from 'vue-i18n';
 
   useI18n({ useScope: 'global' });
@@ -96,6 +97,32 @@
     defineModel<TranslatedRolleWithAttrs>('selectedRolle');
   const selectedRollen: Ref<TranslatedRolleWithAttrs[] | undefined> =
     defineModel<TranslatedRolleWithAttrs[]>('selectedRollen');
+  type RolleSelection = TranslatedRolleWithAttrs | readonly TranslatedRolleWithAttrs[] | null;
+  function isRolleArray(selection: RolleSelection): selection is readonly TranslatedRolleWithAttrs[] {
+    return Array.isArray(selection);
+  }
+
+  const selectedRolleSelection: WritableComputedRef<RolleSelection> = computed({
+    get: (): RolleSelection =>
+      props.allowMultipleRollen ? (selectedRollen.value ?? []) : (selectedRolle.value ?? null),
+    set: (selection: RolleSelection): void => {
+      if (props.allowMultipleRollen) {
+        selectedRollen.value = isRolleArray(selection) ? [...selection] : selection ? [selection] : [];
+      } else {
+        selectedRolle.value = isRolleArray(selection) ? selection[0] : (selection ?? undefined);
+      }
+    },
+  });
+  const searchInputSelection: WritableComputedRef<string> = computed({
+    get: (): string => (props.allowMultipleRollen ? searchInputRollen.value : searchInputRolle.value),
+    set: (value: string): void => {
+      if (props.allowMultipleRollen) {
+        searchInputRollen.value = value;
+      } else {
+        searchInputRolle.value = value;
+      }
+    },
+  });
   const selectedKlasse: Ref<Organisation | undefined> = ref(props.selectedKlasse);
   const selectedKlasseForRadio: Ref<Organisation | undefined> = ref(props.selectedKlasseForRadio);
   // we need to cast the selectedSchule into an array
@@ -166,7 +193,7 @@
   }
 
   const handleFocusChange = (focused: boolean): void => {
-    if (!focused) {
+    if (props.allowMultipleRollen && !focused) {
       searchInputRollen.value = '';
       searchInputRolle.value = '';
     }
@@ -191,6 +218,14 @@
   function clearSelectedRollen(): void {
     selectedRollen.value = [];
     emits('fieldReset', 'selectedRollen');
+  }
+
+  function clearSelectedRolleSelection(): void {
+    if (props.allowMultipleRollen) {
+      clearSelectedRollen();
+    } else {
+      clearSelectedRolle();
+    }
   }
 
   const handleBefristungChange = (value: string | undefined): void => {
@@ -360,53 +395,24 @@
         :error-label="
           allowMultipleRollen ? (selectedRollenProps?.['error'] ?? false) : (selectedRolleProps?.['error'] ?? false)
         "
-        label-for-id="rolle-select"
+        :label-for-id="allowMultipleRollen ? 'rollen-select' : 'rolle-select'"
         :is-required="true"
         :label="$t('admin.rolle.rolle')"
       >
-        <v-autocomplete
-          v-if="allowMultipleRollen"
-          id="rollen-select"
-          ref="rollen-select"
-          v-bind="selectedRollenProps"
-          v-model="selectedRollen"
-          v-model:search="searchInputRollen"
-          autocomplete="off"
-          clearable
-          data-testid="rollen-select"
-          density="compact"
+        <Autocomplete
+          :id="allowMultipleRollen ? 'rollen-select' : 'rolle-select'"
+          :ref="allowMultipleRollen ? 'rollen-select' : 'rolle-select'"
+          v-model="selectedRolleSelection"
+          v-model:search="searchInputSelection"
+          :selected-items-props="allowMultipleRollen ? selectedRollenProps : selectedRolleProps"
+          :test-id="allowMultipleRollen ? 'rollen-select' : 'rolle-select'"
+          :allow-multiple-select="!!allowMultipleRollen"
           :items="rollenItems"
-          return-object
-          item-value="value"
-          item-text="title"
-          :multiple="allowMultipleRollen"
-          :no-data-text="$t('noDataFound')"
+          item-title="title"
           :placeholder="$t('admin.rolle.selectRolle')"
-          required="true"
-          variant="outlined"
-          @clear="clearSelectedRollen"
+          :required="true"
+          @clear-selected-items="clearSelectedRolleSelection"
           @update:focused="handleFocusChange"
-        />
-        <v-autocomplete
-          v-else-if="!allowMultipleRollen"
-          id="rolle-select"
-          ref="rolle-select"
-          v-bind="selectedRolleProps"
-          v-model="selectedRolle"
-          v-model:search="searchInputRolle"
-          autocomplete="off"
-          clearable
-          data-testid="rolle-select"
-          density="compact"
-          :items="rollenItems"
-          return-object
-          item-value="value"
-          item-text="title"
-          :no-data-text="$t('noDataFound')"
-          :placeholder="$t('admin.rolle.selectRolle')"
-          required="true"
-          variant="outlined"
-          @clear="clearSelectedRolle"
         />
       </FormRow>
 

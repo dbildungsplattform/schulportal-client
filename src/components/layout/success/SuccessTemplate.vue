@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import SuccessIcon from '@/components/icons/SuccessIcon.vue';
-  import SPSHDivider from '@/components/layout/SpshDivider.vue';
+  import Divider from '@/components/ui/Divider.vue';
   import { type VNode } from 'vue';
 
   defineSlots<{
@@ -42,7 +42,7 @@
         <slot />
       </v-col>
     </v-row>
-    <SPSHDivider />
+    <Divider />
     <v-row class="justify-end">
       <v-col
         class="success-actions text-center"

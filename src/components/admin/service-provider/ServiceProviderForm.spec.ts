@@ -2,6 +2,7 @@ import { OrganisationsTyp } from '@/api-client/generated';
 import { useOrganisationStore, type Organisation, type OrganisationStore } from '@/stores/OrganisationStore';
 import { RollenArt, RollenSystemRecht } from '@/stores/RolleStore';
 import { ServiceProviderKategorie, ServiceProviderMerkmal } from '@/stores/ServiceProviderStore';
+import type { TranslatedObject } from '@/types';
 import { extractAnbietenInMerkmale } from '@/utils/serviceProvider.helper.js';
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount, VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
@@ -453,10 +454,16 @@ describe('ServiceProviderForm', () => {
     const rollenartenWhitelistSelect: VueWrapper = wrapper.findComponent({
       ref: 'rollenarten-whitelist-select',
     });
+    const rollenartenWhitelistItems: TranslatedObject[] = (
+      rollenartenWhitelistSelect.props() as { items: TranslatedObject[] }
+    ).items;
+    const selectedRollenarten: TranslatedObject[] = rollenartenWhitelistItems.filter(
+      (item: TranslatedObject) => item.value === RollenArt.Nlehr,
+    );
 
     rollenartenWhitelistSelect.vm.$emit('update:focused', true);
-    await rollenartenWhitelistSelect.setValue([RollenArt.Nlehr]);
-    rollenartenWhitelistSelect.vm.$emit('update:modelValue', [RollenArt.Nlehr]);
+    await rollenartenWhitelistSelect.setValue(selectedRollenarten);
+    rollenartenWhitelistSelect.vm.$emit('update:modelValue', selectedRollenarten);
     rollenartenWhitelistSelect.vm.$emit('update:focused', false);
     await flushPromises();
 
