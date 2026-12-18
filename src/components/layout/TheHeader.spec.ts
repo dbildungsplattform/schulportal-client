@@ -8,7 +8,7 @@ import { RouterView, type RouteRecordRaw } from 'vue-router';
 import routes from '@/router/routes';
 import { StepUpLevel, useAuthStore, type AuthStore } from '@/stores/AuthStore';
 import { useMasterDataStore } from '@/stores/MasterDataStore';
-import axiosApiInstance, { setLoggingOut } from '@/services/ApiService';
+import axiosApiInstance from '@/services/ApiService';
 import MockAdapter from 'axios-mock-adapter';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { useOrganisationStore, type OrganisationStore } from '@/stores/OrganisationStore';
@@ -26,17 +26,11 @@ beforeEach(async () => {
     mockAdapter.restore();
     vi.restoreAllMocks();
   });
-  setLoggingOut(false);
 
   vi.spyOn(window, 'scrollTo').mockImplementation((): void => undefined);
   authStore = useAuthStore();
   authStore.$reset();
   vi.mocked(authStore.logout).mockReset();
-  vi.mocked(authStore.setLoggingOut).mockImplementation((loggingOut: boolean): void => {
-    authStore.isLoggingOut = loggingOut;
-    setLoggingOut(loggingOut);
-  });
-  authStore.setLoggingOut(false);
   vi.mocked(useMasterDataStore().isInitialized).mockReturnValue(true);
   mockAdapter = new MockAdapter(axiosApiInstance);
 

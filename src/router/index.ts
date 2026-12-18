@@ -78,7 +78,7 @@ let pendingLogoutNavigation: RouteLocationNormalized | undefined;
 function cancelPendingLogout(to: RouteLocationNormalized): void {
   if (to === pendingLogoutNavigation) {
     pendingLogoutNavigation = undefined;
-    useAuthStore().setLoggingOut(false);
+    useAuthStore().isLoggingOut = false;
   }
 }
 
@@ -90,7 +90,7 @@ router.afterEach(
       pendingLogoutNavigation = undefined;
     } else if (to.name !== 'logout' && (from.name === 'logout' || pendingLogoutNavigation)) {
       pendingLogoutNavigation = undefined;
-      useAuthStore().setLoggingOut(false);
+      useAuthStore().isLoggingOut = false;
     }
   },
 );
@@ -109,7 +109,7 @@ function prepareLogoutNavigation(to: RouteLocationNormalized, from: RouteLocatio
   // Leave guards have accepted the navigation; a direct visit still needs confirmation.
   if (from !== START_LOCATION) {
     pendingLogoutNavigation = to;
-    authStore.setLoggingOut(true);
+    authStore.isLoggingOut = true;
   }
 }
 

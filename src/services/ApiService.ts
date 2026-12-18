@@ -1,4 +1,5 @@
 /* this is used as a base class for all API based services */
+import { useAuthStore, type AuthStore } from '@/stores/AuthStore';
 import axios, {
   AxiosError,
   HttpStatusCode,
@@ -16,13 +17,14 @@ const axiosApiInstance: AxiosInstance = axios.create({
   withCredentials: false,
 });
 
-let csrfInterceptorId: number | null = null;
-let isLoggingOut: boolean = false;
-
 axiosApiInstance.interceptors.response.use(
   (res: AxiosResponse) => res,
   async (error: unknown) => {
-    if (error instanceof AxiosError && error.response?.status === HttpStatusCode.Unauthorized && !isLoggingOut) {
+    if (
+      error instanceof AxiosError &&
+      error.response?.status === HttpStatusCode.Unauthorized &&
+      !useAuthStore().isLoggingOut
+    ) {
       window.location.href = `/api/auth/login?redirectUrl=${location.href}`;
     }
     // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
@@ -30,18 +32,12 @@ axiosApiInstance.interceptors.response.use(
   },
 );
 
-export function setCsrfToken(token: string): void {
-  if (csrfInterceptorId !== null) {
-    axiosApiInstance.interceptors.request.eject(csrfInterceptorId);
+axiosApiInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  const authStore: AuthStore = useAuthStore();
+  if (authStore.csrfToken) {
+    config.headers['X-CSRF-Token'] = authStore.csrfToken;
   }
-  csrfInterceptorId = axiosApiInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-    config.headers['X-CSRF-Token'] = token;
-    return config;
-  });
-}
-
-export function setLoggingOut(loggingOut: boolean): void {
-  isLoggingOut = loggingOut;
-}
+  return config;
+});
 
 export default axiosApiInstance;
