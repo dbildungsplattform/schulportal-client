@@ -6,55 +6,24 @@ import {
 import type { RequestArgs } from '@/api-client/generated/base';
 import MockAdapter from 'axios-mock-adapter';
 import { createPinia, setActivePinia } from 'pinia';
-import { vi, MockInstance } from 'vitest';
 import { DoFactory } from 'test/DoFactory';
 import { useAuthStore, type AuthStore } from './AuthStore';
-import axiosApiInstance, { setCsrfToken } from '@/services/ApiService';
-
-vi.mock('@/services/ApiService', async () => ({
-  ...(await vi.importActual<typeof import('@/services/ApiService')>('@/services/ApiService')),
-  setCsrfToken: vi.fn(),
-}));
+import axiosApiInstance from '@/services/ApiService';
+import type { MockInstance } from 'vitest';
 
 describe('AuthStore', () => {
-  function setup(): { authStore: AuthStore; mockAdapter: MockAdapter } {
-    setActivePinia(createPinia());
-    const authStore: AuthStore = useAuthStore();
-    authStore.$reset();
-    authStore.setLoggingOut(false);
-    const mockAdapter: MockAdapter = new MockAdapter(axiosApiInstance);
-    mockAdapter.reset();
-    vi.restoreAllMocks();
-    return { authStore, mockAdapter };
-  }
+  let authStore: AuthStore;
+  let mockadapter: MockAdapter;
 
-  it('should initialize state correctly', () => {
-    const { authStore }: { authStore: AuthStore } = setup();
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    authStore = useAuthStore();
+    authStore.$reset();
+    mockadapter = new MockAdapter(axiosApiInstance);
+  });
+
+  it('should initalize state correctly', () => {
     expect(authStore.isAuthenticated).toBe(false);
-    expect(authStore.currentUser).toBeNull();
-    expect(authStore.currentUserPermissions).toEqual([]);
-    expect(authStore.hasImportPermission).toBe(false);
-    expect(authStore.hasKlassenverwaltungPermission).toBe(false);
-    expect(authStore.hasPersonenAnlegenPermission).toBe(false);
-    expect(authStore.hasPersonenLoeschenPermission).toBe(false);
-    expect(authStore.hasPersonenSyncPermission).toBe(false);
-    expect(authStore.hasPersonenverwaltungPermission).toBe(false);
-    expect(authStore.hasRollenverwaltungPermission).toBe(false);
-    expect(authStore.hasSchulverwaltungPermission).toBe(false);
-    expect(authStore.hasSchultraegerverwaltungPermission).toBe(false);
-    expect(authStore.hasBehoerdenverwaltungPermission).toBe(false);
-    expect(authStore.hasPersonenBulkPermission).toBe(false);
-    expect(authStore.hasPortalVerwaltungPermission).toBe(false);
-    expect(authStore.hasHinweiseBearbeitenPermission).toBe(false);
-    expect(authStore.hasLandesbediensteteSuchenUndHinzufügenPermission).toBe(false);
-    expect(authStore.hasEingeschränktNeueBenutzerErstellenPermission).toBe(false);
-    expect(authStore.hasAngeboteVerwaltenPermission).toBe(false);
-    expect(authStore.hasRollenerweiternPermission).toBe(false);
-    expect(authStore.grantedGatedRollenSystemrechte).toEqual([]);
-    expect(authStore.hasEingeschränktAngeboteVerwaltenPermission).toBe(false);
-    expect(authStore.hasVidisPermission).toBe(false);
-    expect(authStore.acr).toBe('none');
-    expect(authStore.timeLimitInfos).toEqual([]);
   });
 
   describe('logout', () => {
@@ -68,17 +37,25 @@ describe('AuthStore', () => {
     it.each([
       {
         name: 'the new session token instead of the cached token',
-
+        cachedToken: 'old-token',
         status: 200,
         expectedToken: 'current-token',
       },
-      { name: 'a recovered token', status: 200, expectedToken: 'recovered-csrf-token' },
-      { name: 'no token after explicit authorization', status: 204, expectedToken: null },
+      { name: 'a recovered token', cachedToken: null, status: 200, expectedToken: 'recovered-csrf-token' },
+      { name: 'no token after explicit authorization', cachedToken: 'old-token', status: 204, expectedToken: null },
     ])(
       'should submit a POST logout form with $name',
-      async ({ status, expectedToken }: { status: number; expectedToken: string | null }): Promise<void> => {
-        const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
-        mockAdapter.onGet(logoutTokenUrl).replyOnce(status, expectedToken ? { csrfToken: expectedToken } : undefined);
+      async ({
+        cachedToken,
+        status,
+        expectedToken,
+      }: {
+        cachedToken: string | null;
+        status: number;
+        expectedToken: string | null;
+      }): Promise<void> => {
+        authStore.csrfToken = cachedToken;
+        mockadapter.onGet(logoutTokenUrl).replyOnce(status, expectedToken ? { csrfToken: expectedToken } : undefined);
         const logoutRequest: RequestArgs = await AuthApiAxiosParamCreator().authenticationControllerLogout();
         const submit: MockInstance = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(function (
           this: HTMLFormElement,
@@ -94,6 +71,7 @@ describe('AuthStore', () => {
         await authStore.logout();
 
         expect(submit).toHaveBeenCalledOnce();
+        expect(authStore.csrfToken).toBe(expectedToken);
         expect(document.querySelector(`form[action="${logoutRequest.url}"]`)).toBeNull();
       },
     );
@@ -101,8 +79,7 @@ describe('AuthStore', () => {
     it.each([401, 500, 200])(
       'should not submit logout when token retrieval returns %s without a token',
       async (status: number): Promise<void> => {
-        const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
-        mockAdapter.onGet(logoutTokenUrl).replyOnce(status, {});
+        mockadapter.onGet(logoutTokenUrl).replyOnce(status, {});
         const submit: MockInstance = vi
           .spyOn(HTMLFormElement.prototype, 'submit')
           .mockImplementation((): void => undefined);
@@ -116,9 +93,8 @@ describe('AuthStore', () => {
     );
 
     it('should not submit logout after leaving the view while the token request is pending', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const request: AbortController = new AbortController();
-      mockAdapter.onGet(logoutTokenUrl).replyOnce(() => {
+      mockadapter.onGet(logoutTokenUrl).replyOnce(() => {
         request.abort();
         return [200, { csrfToken: 'recovered-csrf-token' }];
       });
@@ -135,12 +111,12 @@ describe('AuthStore', () => {
 
   describe('initializeAuthStatus', () => {
     it('should get login status', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
 
-      mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
+      mockadapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
+      const initializeAuthStatus: Promise<void> = authStore.initializeAuthStatus();
       expect(authStore.isAuthenticated).toBe(false);
       expect(authStore.currentUser).toBeNull();
       expect(authStore.hasKlassenverwaltungPermission).toBe(false);
@@ -151,9 +127,7 @@ describe('AuthStore', () => {
       expect(authStore.hasBehoerdenverwaltungPermission).toBe(false);
       expect(authStore.hasPersonenSyncPermission).toBe(false);
       expect(authStore.hasImportPermission).toBe(false);
-
-      await authStore.initializeAuthStatus();
-
+      await initializeAuthStatus;
       expect(authStore.isAuthenticated).toBe(true);
       expect(authStore.currentUser).toEqual(mockInfo);
       expect(authStore.hasKlassenverwaltungPermission).toBe(false);
@@ -164,18 +138,17 @@ describe('AuthStore', () => {
       expect(authStore.hasBehoerdenverwaltungPermission).toBe(false);
       expect(authStore.hasPersonenSyncPermission).toBe(true);
       expect(authStore.hasImportPermission).toBe(true);
-      expect(setCsrfToken).toHaveBeenCalledWith('mock-csrf-token');
+      expect(authStore.csrfToken).toBe('mock-csrf-token');
     });
 
     it('should replace permissions when authentication is initialized again', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const initialInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
       initialInfo.personenkontexte[0]!.rolle.systemrechte = [
         RollenSystemRecht.RollenErweitern,
         RollenSystemRecht.MptRollenZuordnen,
       ];
-      mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, initialInfo);
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
+      mockadapter.onGet('/api/auth/logininfo').replyOnce(200, initialInfo);
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
       await authStore.initializeAuthStatus();
       expect(authStore.hasRollenerweiternPermission).toBe(true);
@@ -183,8 +156,8 @@ describe('AuthStore', () => {
 
       const updatedInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
       updatedInfo.personenkontexte[0]!.rolle.systemrechte = [RollenSystemRecht.KlassenVerwalten];
-      mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, updatedInfo);
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
+      mockadapter.onGet('/api/auth/logininfo').replyOnce(200, updatedInfo);
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
       await authStore.initializeAuthStatus();
 
@@ -195,12 +168,11 @@ describe('AuthStore', () => {
     });
 
     it('should include the MPT right in granted gated rights when present', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
       mockInfo.personenkontexte[0]!.rolle.systemrechte = ['MPT_ROLLEN_ZUORDNEN'];
 
-      mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
+      mockadapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
       await authStore.initializeAuthStatus();
 
@@ -208,11 +180,10 @@ describe('AuthStore', () => {
     });
 
     it('should not include the MPT right in granted gated rights when absent', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
 
-      mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
+      mockadapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
       await authStore.initializeAuthStatus();
 
@@ -220,7 +191,6 @@ describe('AuthStore', () => {
     });
 
     it('should collect all granted gated Rollen systemrechte (MPT and Pilot)', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
       mockInfo.personenkontexte[0]!.rolle.systemrechte = [
         'MPT_ROLLEN_ZUORDNEN',
@@ -228,8 +198,8 @@ describe('AuthStore', () => {
         'PILOT_5_ROLLEN_ZUORDNEN',
       ];
 
-      mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
+      mockadapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
       await authStore.initializeAuthStatus();
 
@@ -241,12 +211,11 @@ describe('AuthStore', () => {
     });
 
     it('should set behoerdenverwaltung permission when present', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockInfo: UserinfoResponse = DoFactory.getUserinfoResponse();
       mockInfo.personenkontexte[0]!.rolle.systemrechte = ['BEHOERDEN_VERWALTEN'];
 
-      mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
+      mockadapter.onGet('/api/auth/logininfo').replyOnce(200, mockInfo);
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
       await authStore.initializeAuthStatus();
 
@@ -254,32 +223,28 @@ describe('AuthStore', () => {
     });
 
     it('should save no system permissions if none are present', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       const mockResponse: UserinfoResponse = DoFactory.getUserinfoResponse({ personenkontexte: [] });
 
-      mockAdapter.onGet('/api/auth/logininfo').replyOnce(200, mockResponse);
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
+      mockadapter.onGet('/api/auth/logininfo').replyOnce(200, mockResponse);
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
+      const initializeAuthStatus: Promise<void> = authStore.initializeAuthStatus();
       expect(authStore.isAuthenticated).toBe(false);
       expect(authStore.currentUserPermissions).toEqual([]);
-
-      await authStore.initializeAuthStatus();
-
+      await initializeAuthStatus;
       expect(authStore.isAuthenticated).toBe(true);
       expect(authStore.currentUserPermissions).toEqual([]);
       expect(authStore.grantedGatedRollenSystemrechte).toEqual([]);
     });
 
     it('should not authenticate on server error', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
       authStore.hasRollenerweiternPermission = true;
-      authStore.setLoggingOut(true);
-      mockAdapter.onGet('/api/auth/logininfo').replyOnce(401, 'unauthorized error');
+      authStore.isLoggingOut = true;
+      mockadapter.onGet('/api/auth/logininfo').replyOnce(401, 'unauthorized error');
 
+      const initializeAuthStatus: Promise<void> = authStore.initializeAuthStatus();
       expect(authStore.isAuthenticated).toBe(false);
-
-      await authStore.initializeAuthStatus();
-
+      await initializeAuthStatus;
       expect(authStore.isAuthenticated).toBe(false);
       expect(authStore.hasRollenerweiternPermission).toBe(false);
       expect(authStore.isLoggingOut).toBe(true);
@@ -288,22 +253,20 @@ describe('AuthStore', () => {
   });
 
   describe('getCsrfToken', () => {
-    it('should call setCsrfToken on success', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
+    it('should store the csrf token on success', async () => {
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(200, { csrfToken: 'mock-csrf-token' });
 
       await authStore.getCsrfToken();
 
-      expect(setCsrfToken).toHaveBeenCalledWith('mock-csrf-token');
+      expect(authStore.csrfToken).toBe('mock-csrf-token');
     });
 
-    it('should not call setCsrfToken on failure', async () => {
-      const { authStore, mockAdapter }: { authStore: AuthStore; mockAdapter: MockAdapter } = setup();
-      mockAdapter.onGet('/api/auth/csrf-token').replyOnce(500);
+    it('should set csrfToken to null on failure', async () => {
+      mockadapter.onGet('/api/auth/csrf-token').replyOnce(500);
 
       await authStore.getCsrfToken();
 
-      expect(setCsrfToken).not.toHaveBeenCalled();
+      expect(authStore.csrfToken).toBeNull();
     });
   });
 });

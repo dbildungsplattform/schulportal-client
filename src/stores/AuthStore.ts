@@ -1,4 +1,4 @@
-import axiosApiInstance, { setCsrfToken, setLoggingOut } from '@/services/ApiService';
+import axiosApiInstance from '@/services/ApiService';
 import type { AxiosResponse } from 'axios';
 import { getResponseErrorCode } from '@/utils/errorHandlers';
 import { defineStore, type Store, type StoreDefinition } from 'pinia';
@@ -77,13 +77,13 @@ type AuthState = {
   logoutErrorCode: string;
   acr: StepUpLevel;
   timeLimitInfos: PersonTimeLimitInfoResponse[];
+  csrfToken: string | null;
 };
 
 type AuthActions = {
   logout: (signal?: AbortSignal) => Promise<void>;
   initializeAuthStatus: () => Promise<void>;
   getCsrfToken: () => Promise<void>;
-  setLoggingOut: (isLoggingOut: boolean) => void;
 };
 
 type AuthGetters = object;
@@ -159,20 +159,22 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
       logoutErrorCode: '',
       acr: StepUpLevel.NONE,
       timeLimitInfos: [],
+      csrfToken: null,
       hasVidisPermission: false,
     }),
     actions: {
       async logout(signal?: AbortSignal): Promise<void> {
-        this.setLoggingOut(true);
+        this.isLoggingOut = true;
         this.logoutErrorCode = '';
         try {
           const csrfToken: string | null = await requestLogoutCsrfToken(signal);
           signal?.throwIfAborted();
+          this.csrfToken = csrfToken;
           submitLogoutForm(csrfToken);
         } catch (error: unknown) {
           if (!signal?.aborted) {
             this.logoutErrorCode = getResponseErrorCode(error, 'LOGOUT_FAILED');
-            this.setLoggingOut(false);
+            this.isLoggingOut = false;
           }
         }
       },
@@ -286,22 +288,17 @@ export const useAuthStore: StoreDefinition<'authStore', AuthState, AuthGetters, 
           this.isAuthenticated = false;
           this.acr = StepUpLevel.NONE;
           this.timeLimitInfos = [];
+          this.csrfToken = null;
         }
       },
 
       async getCsrfToken(): Promise<void> {
         try {
           const response: AxiosResponse<CsrfTokenResponse> = await authApi.authenticationControllerGetCsrfToken();
-          setCsrfToken(response.data.csrfToken);
+          this.csrfToken = response.data.csrfToken;
         } catch {
-          // eslint-disable-next-line no-console
-          console.error('Failed to retrieve CSRF token.');
+          this.csrfToken = null;
         }
-      },
-
-      setLoggingOut(isLoggingOut: boolean) {
-        this.isLoggingOut = isLoggingOut;
-        setLoggingOut(isLoggingOut);
       },
     },
   },
