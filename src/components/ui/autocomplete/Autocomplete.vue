@@ -11,7 +11,6 @@
     id: string;
     items: Array<Item>;
     itemTitle: string;
-    itemValue: string;
     placeholder: string;
     required?: boolean;
     selectedItemsProps?: BaseFieldProps & { error: boolean; 'error-messages': Array<string> };
@@ -84,7 +83,6 @@
     :disabled="props.disabled"
     :items="props.items"
     :return-object="true"
-    :item-value="props.itemValue"
     :item-title="props.itemTitle"
     :multiple="props.allowMultipleSelect"
     :no-data-text="$t('noDataFound')"

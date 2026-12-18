@@ -560,11 +560,10 @@
                             test-id="rollen-select1"
                             :allow-multiple-select="true"
                             :items="rollenItems"
-                            item-value="id"
                             item-title="name"
                             :placeholder="$t('admin.rolle.rolle')"
                             :hide-details="true"
-                            @selection-changed="fetchRollenerweiterungen"
+                            @update:model-value="fetchRollenerweiterungen"
                           >
                             <template #prepend-item>
                               <AutocompleteInformation

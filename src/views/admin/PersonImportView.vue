@@ -101,7 +101,7 @@
     Ref<BaseFieldProps & { error: boolean; 'error-messages': Array<string> }>,
   ] = formContext.defineField('selectedFiles', vuetifyConfig);
 
-  const lernRollen: ComputedRef<RolleWithServiceProvidersResponse[] | undefined> = computed(() => {
+  const lernRollen: ComputedRef<RolleWithServiceProvidersResponse[]> = computed(() => {
     return [...rolleStore.allRollen].sort(
       (a: RolleWithServiceProvidersResponse, b: RolleWithServiceProvidersResponse) => a.name.localeCompare(b.name),
     );
@@ -690,8 +690,7 @@
               :selected-items-props="selectedRolleProps"
               test-id="rolle-select"
               :allow-multiple-select="false"
-              :items="lernRollen ?? []"
-              item-value="id"
+              :items="lernRollen"
               item-title="name"
               :placeholder="$t('admin.rolle.selectRolle')"
               :required="true"

@@ -4,18 +4,14 @@ import { OrganisationsTyp, type Organisation } from '@/stores/OrganisationStore'
 import { RollenArt, type RolleResponse, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
 import type { Person } from '@/stores/types/Person';
 import { PersonWithZuordnungen } from '@/stores/types/PersonWithZuordnungen';
-import { flushPromises, mount, VueWrapper } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount, VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
 import { vi, type MockInstance } from 'vitest';
 import { nextTick } from 'vue';
 import { createRouter, createWebHistory, type Router } from 'vue-router';
 import RolleUnassign from './RolleUnassign.vue';
 
-let wrapper: VueWrapper | null = null;
-let router: Router;
-const bulkOperationStore: BulkOperationStore = useBulkOperationStore();
-
-const person: Person = DoFactory.getPerson();
+enableAutoUnmount(afterEach);
 
 type Props = {
   isDialogVisible: boolean;
@@ -24,65 +20,54 @@ type Props = {
   selectedRolleFromFilter?: RolleResponse;
 };
 
-function mountComponent(partialProps: Partial<Props> = {}): VueWrapper<InstanceType<typeof RolleUnassign>> {
+type Setup = {
+  wrapper: VueWrapper<InstanceType<typeof RolleUnassign>>;
+  bulkOperationStore: BulkOperationStore;
+};
+
+async function setup(partialProps: Partial<Props> = {}): Promise<Setup> {
+  document.body.innerHTML = `<div><div id="app"></div></div>`;
+  const router: Router = createRouter({ history: createWebHistory(), routes });
+  await router.push('/');
+  await router.isReady();
+  const bulkOperationStore: BulkOperationStore = useBulkOperationStore();
+  bulkOperationStore.$reset();
+  vi.restoreAllMocks();
+  const person: Person = DoFactory.getPerson();
   const props: Props = {
     isDialogVisible: true,
     selectedPersonen: new Map<string, PersonWithZuordnungen>([
       [person.id, new PersonWithZuordnungen(person, [DoFactory.getZuordnung()])],
     ]),
-    selectedOrganisationFromFilter: {
+    selectedOrganisationFromFilter: DoFactory.getOrganisation({
       id: '1234567',
       name: 'Testschule',
       typ: OrganisationsTyp.Schule,
-    },
-    selectedRolleFromFilter: {
+    }),
+    selectedRolleFromFilter: DoFactory.getRolleResponse({
       id: 'rolle-id-123',
       name: 'Lehrer',
-      createdAt: '',
-      updatedAt: '',
-      administeredBySchulstrukturknoten: '1',
       rollenart: RollenArt.Lehr,
-      merkmale: [],
-      systemrechte: [],
-      administeredBySchulstrukturknotenName: null,
-      administeredBySchulstrukturknotenKennung: null,
-      version: 0,
-    },
+    }),
     ...partialProps,
   };
 
-  return mount(RolleUnassign, {
+  const wrapper: VueWrapper<InstanceType<typeof RolleUnassign>> = mount(RolleUnassign, {
     attachTo: document.getElementById('app') || '',
     props,
   });
+  await flushPromises();
+  return { wrapper, bulkOperationStore };
 }
 
-beforeEach(async () => {
-  document.body.innerHTML = `<div><div id="app"></div></div>`;
-  router = createRouter({
-    history: createWebHistory(),
-    routes,
-  });
-
-  await router.push('/');
-  await router.isReady();
-  bulkOperationStore.$reset();
-  vi.restoreAllMocks();
-});
-
-afterEach(() => {
-  wrapper?.unmount();
-  wrapper = null;
-});
-
 describe('RolleUnassign.vue', () => {
-  test('renders the component', () => {
-    wrapper = mountComponent();
+  test('renders the component', async () => {
+    const { wrapper }: Setup = await setup();
     expect(wrapper.exists()).toBe(true);
   });
 
   test.each([[true], [false]])('renders the dialog when isDialogVisible=%s', async (isDialogVisible: boolean) => {
-    wrapper = mountComponent({ isDialogVisible });
+    await setup({ isDialogVisible });
     await nextTick();
 
     const layoutCard: Element | null = document.body.querySelector('[data-testid="rolle-unassign-layout-card"]');
@@ -95,7 +80,7 @@ describe('RolleUnassign.vue', () => {
   });
 
   test('displays confirmation form and triggers submit', async () => {
-    wrapper = mountComponent();
+    const { wrapper, bulkOperationStore }: Setup = await setup();
     const submitButton: Element | null = document.body.querySelector('[data-testid="rolle-unassign-submit-button"]');
 
     expect(submitButton).not.toBeNull();
@@ -103,6 +88,7 @@ describe('RolleUnassign.vue', () => {
 
     const personenkontextCreate: VueWrapper = wrapper.findComponent({ ref: 'personenkontext-create' });
     const rolleAutocomplete: VueWrapper = personenkontextCreate.findComponent({ ref: 'rolle-select' });
+    const vuetifyAutocomplete: VueWrapper = rolleAutocomplete.findComponent({ name: 'v-autocomplete' });
     expect(personenkontextCreate.props()).toHaveProperty(
       'selectedRolle',
       expect.objectContaining({ value: 'rolle-id-123', title: 'Lehrer' }),
@@ -117,14 +103,15 @@ describe('RolleUnassign.vue', () => {
       'selectedRolle',
       expect.objectContaining({ value: 'rolle-id-123', title: 'Lehrer' }),
     );
-    expect(rolleAutocomplete.props()).toHaveProperty('error', false);
+    expect(vuetifyAutocomplete.props()).toHaveProperty('error', false);
     await vi.waitFor(() => expect(unassignSpy).toHaveBeenCalledTimes(1));
   });
 
   test('does not restore the filter Rolle after replacing and clearing the selection', async () => {
-    wrapper = mountComponent();
+    const { wrapper, bulkOperationStore }: Setup = await setup();
     const personenkontextCreate: VueWrapper = wrapper.findComponent({ ref: 'personenkontext-create' });
     const rolleAutocomplete: VueWrapper = personenkontextCreate.findComponent({ ref: 'rolle-select' });
+    const vuetifyAutocomplete: VueWrapper = rolleAutocomplete.findComponent({ name: 'v-autocomplete' });
     const replacementRolle: TranslatedRolleWithAttrs = DoFactory.getTranslatedRolleWithAttrs();
 
     expect(personenkontextCreate.props()).toHaveProperty(
@@ -143,7 +130,7 @@ describe('RolleUnassign.vue', () => {
 
     await rolleAutocomplete.get('.v-field__clearable .v-icon').trigger('click');
     await flushPromises();
-    expect(personenkontextCreate.props()).toHaveProperty('selectedRolle', null);
+    expect(personenkontextCreate.props()).toHaveProperty('selectedRolle', undefined);
     expect(rolleAutocomplete.props()).toHaveProperty('modelValue', null);
 
     const unassignSpy: MockInstance = vi.spyOn(bulkOperationStore, 'bulkUnassignPersonenFromRolle');
@@ -151,12 +138,12 @@ describe('RolleUnassign.vue', () => {
     submitButton?.dispatchEvent(new Event('click'));
     await flushPromises();
 
-    await vi.waitFor(() => expect(rolleAutocomplete.props()).toHaveProperty('error', true));
+    await vi.waitFor(() => expect(vuetifyAutocomplete.props()).toHaveProperty('error', true));
     expect(unassignSpy).not.toHaveBeenCalled();
   });
 
   test('cancel button closes dialog and resets store', async () => {
-    wrapper = mountComponent();
+    const { wrapper, bulkOperationStore }: Setup = await setup();
     const cancelButton: Element | null = document.body.querySelector('[data-testid="rolle-unassign-discard-button"]');
     expect(cancelButton).not.toBeNull();
 
@@ -169,7 +156,7 @@ describe('RolleUnassign.vue', () => {
   });
 
   test('shows progressbar during unassign', async () => {
-    wrapper = mountComponent();
+    const { bulkOperationStore }: Setup = await setup();
     bulkOperationStore.currentOperation = {
       isRunning: true,
       progress: 25,
@@ -185,10 +172,11 @@ describe('RolleUnassign.vue', () => {
   });
 
   test('shows error dialog when showErrorDialog is true', async () => {
-    wrapper = mountComponent();
+    const { wrapper }: Setup = await setup();
     await nextTick();
 
-    (wrapper?.vm as unknown as { showErrorDialog: boolean }).showErrorDialog = true;
+    const vm: unknown = wrapper.vm;
+    (vm as { showErrorDialog: boolean }).showErrorDialog = true;
 
     await nextTick();
 

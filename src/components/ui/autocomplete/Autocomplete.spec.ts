@@ -24,7 +24,6 @@ function setup(multiple: boolean, slots?: Slots): Setup {
       testId: 'rolle-select',
       allowMultipleSelect: multiple,
       items: [rolle],
-      itemValue: 'id',
       itemTitle: 'name',
       placeholder: 'Rolle',
       hideDetails: true,
