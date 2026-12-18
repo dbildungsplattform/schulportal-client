@@ -8,14 +8,12 @@
   import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useOrganisationSelection } from '@/composables/useOrganisationSelection';
-  import { ImportStore, useImportStore } from '@/stores/ImportStore';
   import {
-    RollenArt,
-    RollenSystemRecht,
-    RolleStore,
-    useRolleStore,
-    type RolleWithServiceProvidersResponse,
-  } from '@/stores/RolleStore';
+    usePersonImportRollen,
+    type UsePersonImportRollenReturn,
+  } from '@/composables/usePersonImportRollen';
+  import { ImportStore, useImportStore } from '@/stores/ImportStore';
+  import { RollenSystemRecht } from '@/stores/RolleStore';
   import type { SelectedSchulen } from '@/types';
   import { toTypedSchema } from '@vee-validate/yup';
   import { useForm, type BaseFieldProps, type FormContext, type TypedSchema } from 'vee-validate';
@@ -27,7 +25,6 @@
     watch,
     type ComputedRef,
     type Ref,
-    type WritableComputedRef,
   } from 'vue';
   import { useI18n, type Composer } from 'vue-i18n';
   import {
@@ -41,7 +38,6 @@
   import { mixed, object, string } from 'yup';
 
   const importStore: ImportStore = useImportStore();
-  const rolleStore: RolleStore = useRolleStore();
 
   const router: Router = useRouter();
   const { t }: Composer = useI18n({ useScope: 'global' });
@@ -95,46 +91,17 @@
     Ref<string | null>,
     Ref<BaseFieldProps & { error: boolean; 'error-messages': Array<string> }>,
   ] = formContext.defineField('selectedRolle', vuetifyConfig);
+  const { lernRollen, searchInput, selectedRolleSelection, clearSelectedRolle }: UsePersonImportRollenReturn =
+    usePersonImportRollen(selectedSchule, selectedRolle);
 
   const [selectedFile, selectedFilesProps]: [
     Ref<File | undefined>,
     Ref<BaseFieldProps & { error: boolean; 'error-messages': Array<string> }>,
   ] = formContext.defineField('selectedFiles', vuetifyConfig);
 
-  const lernRollen: ComputedRef<RolleWithServiceProvidersResponse[]> = computed(() => {
-    return [...rolleStore.allRollen].sort(
-      (a: RolleWithServiceProvidersResponse, b: RolleWithServiceProvidersResponse) => a.name.localeCompare(b.name),
-    );
-  });
-  const searchInput: Ref<string> = ref('');
-  const selectedRolleSelection: WritableComputedRef<RolleWithServiceProvidersResponse | null> = computed({
-    get: (): RolleWithServiceProvidersResponse | null =>
-      lernRollen.value?.find((rolle: RolleWithServiceProvidersResponse): boolean => rolle.id === selectedRolle.value) ??
-      null,
-    set: (selection: RolleWithServiceProvidersResponse | null): void => {
-      selectedRolle.value = selection?.id ?? null;
-    },
-  });
-
   watch(
     selectedSchule,
-    async (newValue: string | null, oldValue: string | null | undefined) => {
-      if (newValue && newValue !== oldValue) {
-        // Fetch rollen after selecting the organization
-        await rolleStore.getRollenAvailableForImport({
-          organisationId: newValue,
-          rollenarten: [RollenArt.Lern],
-        });
-
-        // Reset the selectedRolle field only if oldValue was not undefined
-        if (oldValue !== undefined) {
-          selectedRolle.value = null;
-        }
-      } else if (!newValue) {
-        // If the organization is cleared, reset selectedRolle
-        selectedRolle.value = null;
-      }
-
+    (): void => {
       importStore.uploadResponse = null;
     },
     { immediate: true },
@@ -160,10 +127,6 @@
   const totalImportItems: ComputedRef<number> = computed(() => {
     return importStore.uploadResponse?.totalImportDataItems as number;
   });
-
-  function clearSelectedRolle(): void {
-    selectedRolle.value = null;
-  }
 
   function navigateToPersonTable(): void {
     formContext.resetForm();
@@ -430,9 +393,6 @@
   });
 
   onMounted(() => {
-    // Rollen are only fetched once a Schule is selected, see the watcher above.
-    rolleStore.allRollen = [];
-    rolleStore.totalRollen = 0;
     importStore.uploadResponse = null;
     importStore.importResponse = null;
     importStore.importProgress = 0;
