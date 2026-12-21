@@ -3,6 +3,8 @@
 > **Scope:** All `*.spec.ts` files under `src/`. Rules are mandatory unless marked optional.
 > **Test runner:** Vitest `^4.1` with jsdom environment and global APIs enabled.
 
+For end-to-end tests, use `schulportal-testautomatisierung` and follow its README.
+
 ---
 
 ## Framework & Tooling
@@ -56,7 +58,7 @@ npm run coverage      # alias for test:ci
 
 ## Coverage Thresholds
 
-Enforced by `vitest.config.ts`. **Do not lower these.**
+Vitest uses Istanbul for coverage and emits text and LCOV reports. See [vitest.config.ts](../../vitest.config.ts) for the reporting configuration and thresholds. **Do not lower these thresholds.**
 
 | Path | Statements | Functions | Branches | Lines |
 |---|---|---|---|---|

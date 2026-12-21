@@ -1,54 +1,20 @@
-# Schulportal Client — AI Agent Router
+# Schulportal Project Guidelines
 
-> **This is the mandatory entry point for every AI coding session in this repository.**
-> Read this file completely before taking any action.
+This file provides default AI agent instructions for the Schulportal project.
+For customization options and the instruction layout, see [.ai/README.md](.ai/README.md).
 
-> **Maintainers:** `.github/copilot-instructions.md` is a symlink pointing to this file. Edit only `AGENTS.md` — never edit the symlink directly.
+## Local Overrides
 
----
+Read AGENTS.local.md
 
-## Step 1 — Bootstrap (ALWAYS first)
+## Context Loading
 
-**MUST** read the instruction file matched in Step 3 before taking any action.
+Load the following instruction files based on your current task:
 
-Only read `.github/.instructions/basic_stack.md` when the routing table in Step 3 directs you to it (DevOps topics or no-match). Do not read it for every request — it documents all three repositories and is only relevant for infrastructure and cross-repo context.
+- Before planning, implementing, or reviewing code changes (including PR reviews), load the [schulportal-coding-principles](.github/skills/schulportal-coding-principles/SKILL.md) skill.
+- When working on CI/CD, Docker, Kubernetes/Helm, or local infrastructure, load the [schulportal-devops](.github/skills/schulportal-devops/SKILL.md) skill.
+- When the task depends on an `SPSH-` ticket, use Jira MCP to read the current issue before relying on its requirements or status. If Jira is unavailable, say so and ask for any missing details needed to proceed.
 
----
+## Always-on rules
 
-## Step 2 — Global Hard Constraints
-
-These rules override everything else and apply to every response, in every context.
-
-| #   | Constraint                                                                                                                                                                                                                                                                                                           |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Language:** All code, comments, variable names are in **English**. The only exception is domain object names that reflect official German administrative terminology — these are kept in German (e.g. `Personenkontext`, `Schulstrukturknoten`, `Befristung`, `Zuordnung`, `Rolle`). Never translate domain terms. |
-| 2   | **No context-free changes:** Never modify code without first reading the target file and its surrounding context. Never edit based on a file path or symbol name alone.                                                                                                                                              |
-| 3   | **No terminal edits:** Never use shell commands to edit files. Use file write/edit tools only.                                                                                                                                                                                                                       |
-| 4   | **No hallucinated tools:** Only use build commands, scripts, and npm run targets that are documented in this project. Never invent commands.                                                                                                                                                                         |
-| 5   | **No hallucinated frameworks:** Only use libraries and frameworks that appear in `package.json`. Never import packages that are not listed as dependencies.                                                                               |
-| 6   | **Auto-generated files are read-only:** Never edit anything under `src/api-client/generated/`. Regenerate with `npm run generate-client` — but ask the user first.                                                                                                                                                   |
-| 7   | **Scope discipline:** Only implement what was explicitly asked. Never add unrequested features, refactors, helper abstractions, error handling, comments, or docstrings — even if they seem like improvements.                                                                                                       |
-| 8   | **One concern per response:** Never bundle edits that serve different concerns into a single change. Independent edits that serve the _same_ concern may be applied in parallel.                                                                                                                                     |
-| 9  | **Validate after every edit:** After modifying any TypeScript or Vue file, check for TypeScript and ESLint errors before declaring the task complete.                                                                                                                                                                |
-| 10  | **No unnecessary file creation:** Never create a new file when the change can be made in an existing one. New files require explicit justification.                                                                                                                                                                  |
-| 11  | **No assumptions:** When requirements are ambiguous, ask. Do not infer intent and proceed silently.                                                                                                                                                                                                                  |
-
----
-
-## Step 3 — Route to the Right Agent
-
-Identify the primary topic of the request, then read the corresponding instruction file **before** writing any code or giving any advice.
-
-| Topic keywords                                                                                              | Instruction file to read                                         |
-| :---------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| Frontend, UI, component, view, store, composable, Vue, Vuetify, Pinia, router, i18n, SCSS, form, validation | `.github/.instructions/frontend_agent.md`                        |
-| Test, spec, unit test, component test, mock, coverage, Vitest, DoFactory, MockAdapter                       | `.github/.instructions/testing_agent.md`                         |
-| Review, PR, code review, refactor, analyse, smell, quality                                                  | `.github/.instructions/review_agent.md`                          |
-| DevOps, Docker, CI/CD, build, deploy, pipeline, Helm, Kubernetes, environment, local setup                  | `.github/.instructions/devops_agent.md`                          |
-| _(no specific match)_                                                                                       | Use `.github/.instructions/basic_stack.md` as the sole reference |
-
-> If a request spans multiple topics (e.g. "write a component and its tests"), read **all** matching instruction files before proceeding.
-
-## Jira Integration
-
-Whenever a prompt references a ticket matching `SPSH-\d+`, **MUST** immediately call the Jira MCP tool (`jira_get_issue` or `jira_search`) to fetch the current ticket data before responding. Never answer from memory or context alone.
+- **Scope:** Make the smallest change that fully addresses the request. Leave unrelated refactors and cleanup out.
