@@ -1,7 +1,10 @@
 <script setup lang="ts" generic="T">
-  import { ref, type Ref } from 'vue';
+  import { ref, useId, type Ref } from 'vue';
   import { useDisplay } from 'vuetify';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
+  import PrimaryButton from '@/components/ui/PrimaryButton.vue';
+  import SecondaryButton from '@/components/ui/SecondaryButton.vue';
 
   type Props<T> = {
     isDialogVisible: boolean;
@@ -24,6 +27,7 @@
 
   const { mdAndDown }: { mdAndDown: Ref<boolean> } = useDisplay();
   const confirmCloseDialog: Ref<boolean> = ref(false);
+  const closeConfirmationTitleId: string = useId();
 
   function closeDialog(): void {
     confirmCloseDialog.value = false;
@@ -33,6 +37,7 @@
 
 <template>
   <v-dialog
+    :aria-label="props.dialogTitle"
     :model-value="props.isDialogVisible"
     persistent
   >
@@ -108,67 +113,36 @@
     </LayoutCard>
   </v-dialog>
 
-  <v-dialog
+  <DialogLayout
     v-model="confirmCloseDialog"
-    persistent
+    :title-id="closeConfirmationTitleId"
+    hide-close-button
     max-width="900"
   >
-    <LayoutCard
-      :header="props.dialogTitle"
-      @on-close-clicked="confirmCloseDialog = false"
-    >
-      <v-card-text>
-        <v-container class="my-4">
-          <v-row class="text-body text-error justify-center align-center">
-            <v-col
-              class="text-center"
-              cols="12"
-            >
-              <v-icon
-                class="mr-2 pb-1"
-                icon="mdi-alert"
-              />
-              <span>
-                {{ props.closeConfirmationText }}
-              </span>
-            </v-col>
-          </v-row>
-        </v-container>
-      </v-card-text>
-      <v-card-actions class="justify-center">
-        <v-row class="justify-center">
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <v-btn
-              :block="mdAndDown"
-              class="secondary"
-              :data-testid="`cancel-close-bulk-error-dialog-button`"
-              @click.stop="confirmCloseDialog = false"
-            >
-              {{ $t('cancel') }}
-            </v-btn>
-          </v-col>
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <v-btn
-              :block="mdAndDown"
-              class="primary"
-              :data-testid="`confirm-close-bulk-error-dialog-button`"
-              @click.stop="closeDialog"
-            >
-              {{ $t('close') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-actions>
-    </LayoutCard>
-  </v-dialog>
+    <template #title>{{ props.dialogTitle }}</template>
+    <p class="text-error text-start">
+      <v-icon
+        class="mr-2"
+        icon="mdi-alert"
+        aria-hidden="true"
+      />
+      {{ props.closeConfirmationText }}
+    </p>
+    <template #actions>
+      <SecondaryButton
+        data-testid="cancel-close-bulk-error-dialog-button"
+        @click.stop="confirmCloseDialog = false"
+      >
+        {{ $t('cancel') }}
+      </SecondaryButton>
+      <PrimaryButton
+        data-testid="confirm-close-bulk-error-dialog-button"
+        @click.stop="closeDialog"
+      >
+        {{ $t('close') }}
+      </PrimaryButton>
+    </template>
+  </DialogLayout>
 </template>
 
 <style scoped>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
   import { useBulkErrors, type BulkErrorList } from '@/composables/useBulkErrors';
   import { useBulkOperationStore, type BulkOperationStore } from '@/stores/BulkOperationStore';
   import type { PersonWithZuordnungen } from '@/stores/types/PersonWithZuordnungen';
@@ -39,8 +40,8 @@
     }
     return t(confirmationKey);
   });
-  const successMessage: ComputedRef<string> = computed((): string =>
-    bulkOperationStore.currentOperation?.successMessage ? t(bulkOperationStore.currentOperation.successMessage) : '',
+  const successMessage: ComputedRef<string | null> = computed((): string | null =>
+    bulkOperationStore.currentOperation?.successMessage ? t(bulkOperationStore.currentOperation.successMessage) : null,
   );
   const bulkErrorList: ComputedRef<BulkErrorList[]> = computed((): BulkErrorList[] =>
     useBulkErrors(t, props.selectedPersonen),
@@ -107,49 +108,21 @@
         v-else
         class="my-4"
       >
-        <output
-          v-if="successMessage"
-          class="d-block mt-2 text-center"
-          data-testid="person-bulk-lock-success-text"
-        >
-          {{ successMessage }}
-        </output>
-        <v-row
-          v-if="bulkOperationStore.currentOperation?.isRunning"
-          class="justify-center"
-        >
-          <v-col
-            cols="12"
-            class="text-center subtitle-2"
-            data-testid="person-bulk-lock-progress-notice"
-            role="status"
-          >
-            <v-icon
-              icon="mdi-alert-circle-outline"
-              aria-hidden="true"
-              class="mr-2"
-            />
-            {{ t('admin.doNotCloseBrowserNotice') }}
-          </v-col>
-        </v-row>
-        <v-progress-linear
-          :model-value="bulkOperationStore.currentOperation?.progress ?? 0"
-          :aria-label="actionTitle"
-          color="primary"
-          height="25"
-          class="mt-5"
-          data-testid="person-bulk-lock-progress"
-        >
-          <template #default="{ value }">
-            <strong class="text-white">{{ Math.ceil(value) }}%</strong>
-          </template>
-        </v-progress-linear>
+        <BulkOperationProgress
+          v-if="bulkOperationStore.currentOperation"
+          :title="actionTitle"
+          :is-running="bulkOperationStore.currentOperation.isRunning"
+          :progress="bulkOperationStore.currentOperation.progress"
+          :success-message="successMessage"
+          test-id-base="person-bulk-lock"
+          @finish="closeDialog(true)"
+        />
       </v-container>
-      <v-card-actions class="justify-center">
-        <v-row
-          v-if="!bulkOperationStore.currentOperation?.isRunning && !bulkOperationStore.currentOperation?.complete"
-          class="py-3 px-2 justify-center"
-        >
+      <v-card-actions
+        v-if="!bulkOperationStore.currentOperation?.isRunning && !bulkOperationStore.currentOperation?.complete"
+        class="justify-center"
+      >
+        <v-row class="py-3 px-2 justify-center">
           <v-col
             cols="12"
             sm="6"
@@ -182,25 +155,6 @@
                   ? t('admin.person.bulkUnlock.continue')
                   : actionTitle
               }}
-            </v-btn>
-          </v-col>
-        </v-row>
-        <v-row
-          v-if="bulkOperationStore.currentOperation?.complete"
-          class="py-3 px-2 justify-center"
-        >
-          <v-col
-            cols="12"
-            sm="6"
-            md="auto"
-          >
-            <v-btn
-              :block="mdAndDown"
-              class="primary"
-              data-testid="person-bulk-lock-close-button"
-              @click="closeDialog(true)"
-            >
-              {{ t('close') }}
             </v-btn>
           </v-col>
         </v-row>

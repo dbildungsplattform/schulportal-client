@@ -9,7 +9,9 @@
   import ZuordnungInfoDialog from '@/components/admin/personen/details/ZuordnungInfoDialog.vue';
   import ZuordnungenEditOverview from '@/components/admin/personen/details/ZuordnungenEditOverview.vue';
   import ZuordnungenReadOnlyView from '@/components/admin/personen/details/ZuordnungenReadOnlyView.vue';
-  import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
+  import PrimaryButton from '@/components/ui/PrimaryButton.vue';
+  import SecondaryButton from '@/components/ui/SecondaryButton.vue';
   import {
     useZuordnungChangeBefristung,
     type ZuordnungChangeBefristung,
@@ -469,16 +471,7 @@
       @close="closeDeleteSuccessDialog"
     >
       <template #message>
-        <v-container>
-          <v-row class="text-body bold px-md-16">
-            <v-col
-              offset="1"
-              cols="10"
-            >
-              <span>{{ $t('person.deleteZuordnungSuccess') }}</span>
-            </v-col>
-          </v-row>
-        </v-container>
+        <span>{{ $t('person.deleteZuordnungSuccess') }}</span>
       </template>
     </ZuordnungInfoDialog>
     <ZuordnungInfoDialog
@@ -488,13 +481,7 @@
       @close="closeCreateSuccessDialog"
     >
       <template #message>
-        <v-container>
-          <v-row class="text-body bold px-md-16">
-            <v-col class="text-center">
-              <span>{{ $t('person.addZuordnungSuccess') }}</span>
-            </v-col>
-          </v-row>
-        </v-container>
+        <span>{{ $t('person.addZuordnungSuccess') }}</span>
       </template>
     </ZuordnungInfoDialog>
     <ZuordnungInfoDialog
@@ -504,16 +491,7 @@
       @close="closeChangeKlasseSuccessDialog"
     >
       <template #message>
-        <v-container>
-          <v-row class="text-body bold">
-            <v-col
-              class="text-center"
-              cols="12"
-            >
-              <span data-testid="change-klasse-success-dialog-text">{{ $t('person.changeKlasseSuccess') }}</span>
-            </v-col>
-          </v-row>
-        </v-container>
+        <span data-testid="change-klasse-success-dialog-text">{{ $t('person.changeKlasseSuccess') }}</span>
       </template>
     </ZuordnungInfoDialog>
     <ZuordnungInfoDialog
@@ -523,16 +501,7 @@
       @close="closeChangeBefristungSuccessDialog"
     >
       <template #message>
-        <v-container>
-          <v-row class="text-body bold justify-center">
-            <v-col
-              class="text-center"
-              cols="10"
-            >
-              <span>{{ $t('person.changeBefristungSuccess') }}</span>
-            </v-col>
-          </v-row>
-        </v-container>
+        <span>{{ $t('person.changeBefristungSuccess') }}</span>
       </template>
     </ZuordnungInfoDialog>
     <ZuordnungInfoDialog
@@ -541,35 +510,18 @@
       @close="closeCannotDeleteDialog"
     >
       <template #message>
-        <v-container>
-          <v-row class="text-body bold px-md-16">
-            <v-col
-              offset="1"
-              cols="10"
-            >
-              <span>{{ $t('person.cannotDeleteOwnZuordnung') }}</span>
-            </v-col>
-          </v-row>
-        </v-container>
+        <span>{{ $t('person.cannotDeleteOwnZuordnung') }}</span>
       </template>
     </ZuordnungInfoDialog>
     <ZuordnungConfirmationDialog
       v-model="createZuordnungConfirmationDialogVisible"
       :header="$t('person.editZuordnungen')"
       confirm-button-test-id="confirm-zuordnung-dialog-addition"
-      :confirm-first="true"
       @confirm="confirmDialogAddition"
       @cancel="cancelAddition"
     >
       <template #message>
-        <v-row class="text-body bold justify-center">
-          <v-col
-            class="text-center"
-            cols="10"
-          >
-            <span>{{ createZuordnungConfirmationDialogMessage }}</span>
-          </v-col>
-        </v-row>
+        {{ createZuordnungConfirmationDialogMessage }}
       </template>
     </ZuordnungConfirmationDialog>
     <ZuordnungConfirmationDialog
@@ -580,13 +532,7 @@
       @cancel="cancelChangeKlasse"
     >
       <template #message>
-        <v-row class="text-body text-center bold">
-          <v-col cols="12">
-            <span data-testid="change-klasse-confirmation-dialog-text">{{
-              changeKlasseConfirmationDialogMessage
-            }}</span>
-          </v-col>
-        </v-row>
+        <span data-testid="change-klasse-confirmation-dialog-text">{{ changeKlasseConfirmationDialogMessage }}</span>
       </template>
     </ZuordnungConfirmationDialog>
     <ZuordnungConfirmationDialog
@@ -597,77 +543,37 @@
       @cancel="cancelChangeBefristung"
     >
       <template #message>
-        <v-row class="text-body bold justify-center">
-          <v-col
-            class="text-center"
-            cols="10"
-          >
-            <span>{{ changeBefristungConfirmationDialogMessage }}</span>
-          </v-col>
-        </v-row>
+        {{ changeBefristungConfirmationDialogMessage }}
       </template>
     </ZuordnungConfirmationDialog>
 
-    <v-dialog
+    <DialogLayout
       v-model="showNoKopersNrConfirmationDialog"
-      persistent
+      title-id="zuordnungen-no-kopersnr-title"
+      hide-close-button
     >
-      <LayoutCard
-        v-if="showNoKopersNrConfirmationDialog"
-        :closable="false"
-        :header="$t('admin.person.noKopersNr')"
-      >
-        <v-card-text>
-          <v-container>
-            <v-row class="text-body bold px-md-16">
-              <v-col
-                offset="1"
-                cols="10"
-              >
-                <span data-testid="no-kopersnr-confirmation-text">
-                  {{ $t('admin.person.noKopersNrConfirmationDialogMessage') }}
-                </span>
-              </v-col>
-            </v-row>
-          </v-container>
-        </v-card-text>
-        <v-card-actions class="justify-center">
-          <v-row class="justify-center">
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="secondary"
-                data-testid="cancel-no-kopersnr-button"
-                @click.stop="
-                  showNoKopersNrConfirmationDialog = false;
-                  hasNoKopersNr = false;
-                "
-              >
-                {{ $t('cancel') }}
-              </v-btn>
-            </v-col>
-            <v-col
-              cols="12"
-              sm="6"
-              md="4"
-            >
-              <v-btn
-                :block="mdAndDown"
-                class="primary"
-                data-testid="confirm-no-kopersnr-button"
-                @click.stop="showNoKopersNrConfirmationDialog = false"
-              >
-                {{ $t('proceed') }}
-              </v-btn>
-            </v-col>
-          </v-row>
-        </v-card-actions>
-      </LayoutCard>
-    </v-dialog>
+      <template #title>{{ $t('admin.person.noKopersNr') }}</template>
+      <span data-testid="no-kopersnr-confirmation-text">
+        {{ $t('admin.person.noKopersNrConfirmationDialogMessage') }}
+      </span>
+      <template #actions>
+        <SecondaryButton
+          data-testid="cancel-no-kopersnr-button"
+          @click.stop="
+            showNoKopersNrConfirmationDialog = false;
+            hasNoKopersNr = false;
+          "
+        >
+          {{ $t('cancel') }}
+        </SecondaryButton>
+        <PrimaryButton
+          data-testid="confirm-no-kopersnr-button"
+          @click.stop="showNoKopersNrConfirmationDialog = false"
+        >
+          {{ $t('proceed') }}
+        </PrimaryButton>
+      </template>
+    </DialogLayout>
   </div>
 </template>
 

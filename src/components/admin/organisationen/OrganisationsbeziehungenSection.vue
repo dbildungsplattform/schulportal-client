@@ -4,14 +4,23 @@
     type OrganisationsbeziehungOrganisationResponse,
     type OrganisationsbeziehungWithOrganisationenResponse,
   } from '@/api-client/generated/api';
-  import ResultTable, { type Headers } from '@/components/admin/ResultTable.vue';
-  import OrganisationsbeziehungenFilter from '@/components/filter/OrganisationsbeziehungenFilter.vue';
   import OrganisationRelationshipSelector from '@/components/admin/organisationen/OrganisationRelationshipSelector.vue';
+  import ResultTable, { type Headers } from '@/components/admin/ResultTable.vue';
+  import ScreenreaderOutput from '@/components/alert/ScreenreaderOutput.vue';
+  import BulkErrorDialog from '@/components/dialog/BulkErrorDialog.vue';
+  import OrganisationsbeziehungenFilter from '@/components/filter/OrganisationsbeziehungenFilter.vue';
+  import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
+  import ExpandableSection from '@/components/layout/ExpandableSection.vue';
+  import PrimaryButton from '@/components/ui/PrimaryButton.vue';
+  import SecondaryButton from '@/components/ui/SecondaryButton.vue';
+  import { useBlockNavigationWhile } from '@/composables/useBlockNavigationWhile';
   import {
     useOrganisationsbeziehungStore,
     type OrganisationsbeziehungStore,
   } from '@/stores/OrganisationsbeziehungStore';
   import { useOrganisationStore, type OrganisationStore } from '@/stores/OrganisationStore';
+  import { buildCSV, download } from '@/utils/file';
   import { SortOrder } from '@/utils/sorting';
   import { computed, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue';
   import { useI18n, type Composer } from 'vue-i18n';
@@ -30,14 +39,20 @@
     andereOrganisationName: string;
     andereOrganisationDienststellennummer: string;
   };
+  type RemovalError = { item: BeziehungTableItem; errorCode: string };
 
-  const { t }: Composer = useI18n({ useScope: 'global' });
+  const i18n: Composer = useI18n({ useScope: 'global' });
+  const { t }: { t: Composer['t'] } = i18n;
   const { smAndDown }: { smAndDown: Ref<boolean> } = useDisplay();
   const organisationsbeziehungStore: OrganisationsbeziehungStore = useOrganisationsbeziehungStore();
   const organisationStore: OrganisationStore = useOrganisationStore();
 
   const isOpen: Ref<boolean> = ref(false);
   const showSelector: Ref<boolean> = ref(false);
+  const selectedIds: Ref<string[]> = ref([]);
+  const showRemoveConfirmation: Ref<boolean> = ref(false);
+  const showRemovalErrors: Ref<boolean> = ref(false);
+  const removalBatch: Ref<{ total: number; completed: number; errors: RemovalError[] } | null> = ref(null);
   const page: Ref<number> = ref(1);
   const perPage: Ref<number> = ref(30);
   const searchString: Ref<string> = ref('');
@@ -96,7 +111,22 @@
     ),
   );
 
+  const selectedRelationships: ComputedRef<BeziehungTableItem[]> = computed(() =>
+    tableItems.value.filter((item: BeziehungTableItem) => selectedIds.value.includes(item.id)),
+  );
+
+  const isRemoving: ComputedRef<boolean> = computed(
+    () => removalBatch.value !== null && removalBatch.value.completed < removalBatch.value.total,
+  );
+  const removedCount: ComputedRef<number> = computed(() =>
+    removalBatch.value ? removalBatch.value.completed - removalBatch.value.errors.length : 0,
+  );
+
+  useBlockNavigationWhile(isRemoving);
+
   async function fetchBeziehungen(): Promise<void> {
+    showRemoveConfirmation.value = false;
+    selectedIds.value = [];
     await organisationsbeziehungStore.loadBeziehungen(props.organisationId, {
       offset: (page.value - 1) * perPage.value,
       limit: perPage.value,
@@ -144,6 +174,74 @@
     await fetchBeziehungen();
   }
 
+  function openSelector(): void {
+    selectedIds.value = [];
+    showSelector.value = true;
+  }
+
+  async function removeRelationships(): Promise<void> {
+    const relationships: BeziehungTableItem[] = selectedRelationships.value;
+    if (!showRemoveConfirmation.value || removalBatch.value || organisationsbeziehungStore.loading) {
+      return;
+    }
+    showRemoveConfirmation.value = false;
+    if (relationships.length === 0) {
+      return;
+    }
+    removalBatch.value = { total: relationships.length, completed: 0, errors: [] };
+    const batch: NonNullable<typeof removalBatch.value> = removalBatch.value;
+    for (const item of relationships) {
+      // eslint-disable-next-line no-await-in-loop
+      const errorCode: string | undefined = await organisationsbeziehungStore.deleteBeziehung(item.id);
+      if (removalBatch.value !== batch) {
+        return;
+      }
+      if (errorCode !== undefined) {
+        batch.errors.push({ item, errorCode });
+      }
+      batch.completed++;
+    }
+    showRemovalErrors.value = batch.errors.length > 0;
+  }
+
+  async function finishRemoval(): Promise<void> {
+    removalBatch.value = null;
+    await handleRelationshipsUpdated();
+  }
+
+  function removalErrorLabel({ item }: RemovalError): string {
+    return item.andereOrganisationDienststellennummer === '---'
+      ? `${item.andereOrganisationName} (${item.typ})`
+      : `${item.andereOrganisationDienststellennummer} ${item.andereOrganisationName} (${item.typ})`;
+  }
+
+  function removalErrorMessage({ errorCode }: RemovalError): string {
+    const key: string = `admin.organisation.beziehungen.removalErrors.${errorCode}`;
+    return i18n.te(key) ? t(key) : t('admin.organisation.beziehungen.removalErrors.DELETE_RELATIONSHIP_ERROR');
+  }
+
+  function csvOrganisationLabel(entry: RemovalError): string {
+    const label: string = removalErrorLabel(entry);
+    const prefix: string = /^[\s]*[=+\-@]/.test(label) ? "'" : '';
+    return `"${prefix}${label.replaceAll('"', '""')}"`;
+  }
+
+  function downloadRemovalErrors(): void {
+    const organisationHeader: string = t('admin.organisation.beziehungen.name');
+    const errorHeader: string = t('admin.organisation.errorMessage');
+    const content: string = buildCSV(
+      [organisationHeader, errorHeader],
+      (removalBatch.value?.errors ?? []).map(
+        (entry: RemovalError): Record<string, string> => ({
+          [organisationHeader]: csvOrganisationLabel(entry),
+          [errorHeader]: removalErrorMessage(entry),
+        }),
+      ),
+      t('admin.organisation.beziehungen.removalFailed'),
+    );
+    download('Fehler-Organisationsbeziehungen.csv', new Blob([content], { type: 'text/csv;charset=utf-8;' }));
+  }
+
   watch(isOpen, async (open: boolean): Promise<void> => {
     if (open) {
       await fetchBeziehungen();
@@ -151,6 +249,7 @@
   });
 
   onBeforeUnmount(() => {
+    removalBatch.value = null;
     organisationStore.resetOrganisationRelationshipBatch();
     organisationsbeziehungStore.$reset();
   });
@@ -164,43 +263,14 @@
       thickness="6"
     ></v-divider>
 
-    <v-row
-      class="align-center"
-      no-gutters
+    <ExpandableSection
+      v-model="isOpen"
+      :title="props.headline"
+      :toggle-label="t('admin.organisation.beziehungen.toggle')"
+      :disabled="removalBatch !== null"
+      test-id-base="organisationsbeziehungen"
     >
-      <v-col cols="auto">
-        <h3
-          class="subtitle-1"
-          data-testid="organisationsbeziehungen-headline"
-        >
-          {{ props.headline }}
-        </h3>
-      </v-col>
-      <v-col cols="auto">
-        <v-btn
-          :aria-expanded="isOpen.toString()"
-          :aria-label="t('admin.organisation.beziehungen.toggle')"
-          data-testid="organisationsbeziehungen-toggle-button"
-          icon
-          size="small"
-          variant="plain"
-          @click="isOpen = !isOpen"
-        >
-          <v-icon
-            class="chevron"
-            :class="{ rotate: isOpen }"
-          >
-            mdi-chevron-down
-          </v-icon>
-        </v-btn>
-      </v-col>
-    </v-row>
-
-    <v-expand-transition>
-      <div
-        v-show="isOpen"
-        data-testid="organisationsbeziehungen-content"
-      >
+      <template #default>
         <OrganisationRelationshipSelector
           v-if="showSelector"
           :organisation-id="props.organisationId"
@@ -208,20 +278,60 @@
           @update:show-component="showSelector = $event"
           @relationships-updated="handleRelationshipsUpdated"
         />
+        <v-container v-else-if="removalBatch">
+          <h3 class="subtitle-1 pb-4">{{ t('admin.organisation.beziehungen.remove') }}</h3>
+          <ScreenreaderOutput
+            class="d-block text-center bold mb-3"
+            data-testid="organisationsbeziehungen-remove-failure"
+            :visible="!isRemoving && removedCount === 0"
+          >
+            {{ !isRemoving && removedCount === 0 ? t('admin.organisation.beziehungen.removalFailed') : '' }}
+          </ScreenreaderOutput>
+          <BulkOperationProgress
+            :title="t('admin.organisation.beziehungen.remove')"
+            :is-running="isRemoving"
+            :progress="Math.floor((removalBatch.completed * 100) / removalBatch.total)"
+            :success-message="
+              removedCount > 0 ? t('admin.organisation.beziehungen.removedSuccessfully', removedCount) : null
+            "
+            test-id-base="organisationsbeziehungen-remove"
+            @finish="finishRemoval"
+          />
+          <BulkErrorDialog
+            v-if="showRemovalErrors"
+            v-model:is-dialog-visible="showRemovalErrors"
+            :errors="removalBatch.errors"
+            :error-to-display-text="removalErrorLabel"
+            :error-to-alert-text="removalErrorMessage"
+            :dialog-title="t('admin.organisation.beziehungen.remove')"
+            :close-confirmation-text="t('admin.person.bulk.closeBulkErrorDialogConfirmationMessage')"
+            test-id-base="organisationsbeziehungen-remove-errors"
+            :download-button-text="t('admin.person.bulk.saveList')"
+            :close-button-text="t('admin.person.bulk.closeList')"
+            @download="downloadRemovalErrors"
+          >
+            <p
+              v-if="removedCount > 0"
+              class="text-body bold"
+            >
+              {{ t('admin.organisation.beziehungen.removedSuccessfully', removedCount) }}
+            </p>
+            <p class="text-body bold">{{ t('admin.organisation.beziehungen.removalFailed') }}</p>
+          </BulkErrorDialog>
+        </v-container>
         <template v-else>
           <v-row class="ma-3 justify-end">
             <v-col
               cols="12"
               md="auto"
             >
-              <v-btn
+              <PrimaryButton
                 :block="smAndDown"
-                class="primary"
                 data-testid="organisationsbeziehungen-add-button"
-                @click="showSelector = true"
+                @click="openSelector"
               >
                 {{ t('admin.organisation.addRelationship') }}
-              </v-btn>
+              </PrimaryButton>
             </v-col>
           </v-row>
           <v-alert
@@ -237,7 +347,23 @@
             <OrganisationsbeziehungenFilter
               :initial-value="searchString"
               @on-apply-search-filter="handleSearchFilter"
-            />
+            >
+              <template #actions>
+                <SecondaryButton
+                  :disabled="selectedRelationships.length === 0 || organisationsbeziehungStore.loading"
+                  data-testid="organisationsbeziehungen-remove-button"
+                  @click="showRemoveConfirmation = true"
+                >
+                  {{ t('admin.organisation.beziehungen.remove') }}
+                </SecondaryButton>
+                <ScreenreaderOutput
+                  data-testid="organisationsbeziehungen-selection-count"
+                  :visible="selectedRelationships.length > 0"
+                >
+                  {{ selectedRelationships.length }} {{ t('selected') }}
+                </ScreenreaderOutput>
+              </template>
+            </OrganisationsbeziehungenFilter>
             <v-row class="ma-3">
               <v-col cols="12">
                 <ResultTable
@@ -246,16 +372,17 @@
                   data-testid="organisationsbeziehungen-table"
                   :disable-row-click="true"
                   :headers="headers"
-                  :hide-select="true"
                   :items="tableItems"
                   :items-per-page="perPage"
                   item-value-path="id"
                   :loading="organisationsbeziehungStore.loading"
+                  :model-value="selectedIds"
                   :no-data-text="t('admin.organisation.beziehungen.noDataFound')"
                   :total-items="organisationsbeziehungStore.total"
                   @on-items-per-page-update="handleItemsPerPageUpdate"
                   @on-page-update="handlePageUpdate"
                   @on-table-update="handleTableSorting"
+                  @update:selected-rows="selectedIds = $event"
                 >
                   <template #[`item.andereOrganisationName`]="{ item }">
                     <div
@@ -270,16 +397,29 @@
             </v-row>
           </template>
         </template>
-      </div>
-    </v-expand-transition>
+      </template>
+    </ExpandableSection>
+    <DialogLayout
+      v-model="showRemoveConfirmation"
+      title-id="organisationsbeziehungen-remove-confirmation-title"
+    >
+      <template #title>{{ t('admin.organisation.beziehungen.remove') }}</template>
+      {{ t('admin.organisation.beziehungen.confirmRemoval') }}
+      <template #actions>
+        <SecondaryButton
+          data-testid="organisationsbeziehungen-remove-cancel"
+          @click="showRemoveConfirmation = false"
+        >
+          {{ t('cancel') }}
+        </SecondaryButton>
+
+        <PrimaryButton
+          data-testid="organisationsbeziehungen-remove-confirm"
+          @click="removeRelationships"
+        >
+          {{ t('proceed') }}
+        </PrimaryButton>
+      </template>
+    </DialogLayout>
   </div>
 </template>
-
-<style scoped>
-  .chevron {
-    transition: transform 200ms ease;
-  }
-  .chevron.rotate {
-    transform: rotate(180deg);
-  }
-</style>
