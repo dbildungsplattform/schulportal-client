@@ -554,7 +554,7 @@
                         >
                           <Autocomplete
                             id="rollen-select"
-                            :is-highlighted-on-selection="true"
+                            :highlight-on-selection="true"
                             v-model="selectedRollen"
                             v-model:search="searchInput"
                             test-id="rollen-select1"
