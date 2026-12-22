@@ -10,6 +10,7 @@
     hideDetails?: boolean;
     id: string;
     items: Array<Item>;
+    itemValue: string;
     itemTitle: string;
     placeholder: string;
     required?: boolean;
@@ -84,6 +85,7 @@
     :items="props.items"
     :return-object="true"
     :item-title="props.itemTitle"
+    :item-value="props.itemValue"
     :multiple="props.allowMultipleSelect"
     :no-data-text="$t('noDataFound')"
     :placeholder="props.placeholder"

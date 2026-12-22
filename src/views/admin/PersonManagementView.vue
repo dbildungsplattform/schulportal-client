@@ -679,6 +679,7 @@
             :highlightOnSelection="true"
             :hide-details="true"
             :items="rollen"
+            item-value="id"
             item-title="name"
             :allow-multiple-select="true"
             :placeholder="$t('admin.rolle.rolle')"

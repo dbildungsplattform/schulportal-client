@@ -651,6 +651,7 @@
               test-id="rolle-select"
               :allow-multiple-select="false"
               :items="lernRollen"
+              item-value="id"
               item-title="name"
               :placeholder="$t('admin.rolle.selectRolle')"
               :required="true"
