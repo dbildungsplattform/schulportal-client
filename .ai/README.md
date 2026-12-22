@@ -1,6 +1,6 @@
 # Agent instructions and skills
 
-Start with the Copilot instructions and load only the guidance relevant to the task.
+This guide explains where the project's Copilot instructions, skills, and principles live and how to maintain them.
 
 ## What goes where
 
