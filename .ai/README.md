@@ -8,7 +8,7 @@ Start with a short entry point in AGENTS.md and load only the guidance relevant 
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [AGENTS.md](../AGENTS.md)               | Entry point for always-on rules, local overrides, and links to relevant skills and principles.                                                                                                                      |
 | [`.github/skills/`](../.github/skills/) | Skills describe how to carry out a task or which principles to read.                                                                                                                                                |
-| [`.ai/principles/`](principles/)        | Principles capture project knowledge and conventions by topic, including domain knowledge, architecture, and design decisions. Some principles still live in [`.github/.instructions/`](../.github/.instructions/). |
+| [`.ai/principles/`](principles/)        | Principles capture project knowledge and conventions by topic, including domain knowledge, architecture, and design decisions. |
 
 ## How the pieces fit together
 

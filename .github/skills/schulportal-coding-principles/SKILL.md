@@ -15,4 +15,4 @@ description: 'Use before planning, implementing, refactoring, or reviewing Schul
 - When working on Vue I18n or adding or changing user-facing text, read [Localization](../../../.ai/principles/localization.md).
 - When working on form validation, read [Form Validation](../../../.ai/principles/form-validation.md).
 - When working on the OpenAPI contract, generated client, or frontend HTTP requests, read [API Integration](../../../.ai/principles/api-integration.md).
-- When planning, writing, or reviewing tests or checking coverage, read the [Testing guide](../../.instructions/testing_agent.md).
+- When planning, writing, or reviewing tests or checking coverage, read [Testing](../../../.ai/principles/testing.md).
