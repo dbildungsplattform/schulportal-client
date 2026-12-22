@@ -1,20 +1,20 @@
 # Agent instructions and skills
 
-Start with a short entry point in AGENTS.md and load only the guidance relevant to the task.
+Start with the Copilot instructions and load only the guidance relevant to the task.
 
 ## What goes where
 
-| Location                                | Purpose                                                                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [AGENTS.md](../AGENTS.md)               | Entry point for always-on rules, local overrides, and links to relevant skills and principles.                                 |
-| [`.github/skills/`](../.github/skills/) | Skills describe how to carry out a task or which principles to read.                                                           |
-| [`.ai/principles/`](principles/)        | Principles capture project knowledge and conventions by topic, including domain knowledge, architecture, and design decisions. |
+| Location                                                                | Purpose                                                                                                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [`.github/copilot-instructions.md`](../.github/copilot-instructions.md) | Entry point for always-on rules, local overrides, and links to relevant skills and principles.                                 |
+| [`.github/skills/`](../.github/skills/)                                 | Skills describe how to carry out a task or which principles to read.                                                           |
+| [`.ai/principles/`](principles/)                                        | Principles capture project knowledge and conventions by topic, including domain knowledge, architecture, and design decisions. |
 
 ## How the pieces fit together
 
-[AGENTS.md](../AGENTS.md) points agents to skills and principles. A principle can be linked directly from the entry point or selected by a skill, so it only needs to be maintained in one place.
+[`.github/copilot-instructions.md`](../.github/copilot-instructions.md) points agents to skills and principles. A principle can be linked directly from the entry point or selected by a skill, so it only needs to be maintained in one place.
 
-For machine-specific settings or personal workflow preferences, create an optional `AGENTS.local.md` at the repository root. Git ignores it.
+For machine-specific settings or personal workflow preferences, create an optional `.github/copilot-instructions.local.md`. Git ignores it, and the shared Copilot instructions tell agents to read it if present.
 
 ## Maintaining the guidance
 

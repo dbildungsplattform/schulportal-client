@@ -7,7 +7,7 @@ src/api-client/storageDir
 .github/agents
 .github/skills
 .github/prompts
-AGENTS.local.md
+/.github/copilot-instructions.local.md
 .ai/principles
 
 # Environment variables
