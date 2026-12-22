@@ -1,20 +1,17 @@
 <script setup lang="ts">
-  import {
-    ImportDataItemStatus,
-    ImportedUserResponse,
-    ImportResultResponse,
-    RolleResponse,
-  } from '@/api-client/generated';
+  import { ImportDataItemStatus, ImportedUserResponse, ImportResultResponse } from '@/api-client/generated';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
   import FormRow from '@/components/form/FormRow.vue';
   import FormWrapper from '@/components/form/FormWrapper.vue';
+  import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useOrganisationSelection } from '@/composables/useOrganisationSelection';
+  import { usePersonImportRollen, type UsePersonImportRollenReturn } from '@/composables/usePersonImportRollen';
   import { ImportStore, useImportStore } from '@/stores/ImportStore';
-  import { RollenArt, RollenSystemRecht, RolleStore, useRolleStore } from '@/stores/RolleStore';
-  import type { SelectedSchulen, TranslatedObject } from '@/types';
+  import { RollenSystemRecht } from '@/stores/RolleStore';
+  import type { SelectedSchulen } from '@/types';
   import { toTypedSchema } from '@vee-validate/yup';
   import { useForm, type BaseFieldProps, type FormContext, type TypedSchema } from 'vee-validate';
   import { computed, onMounted, onUnmounted, ref, watch, type ComputedRef, type Ref } from 'vue';
@@ -30,7 +27,6 @@
   import { mixed, object, string } from 'yup';
 
   const importStore: ImportStore = useImportStore();
-  const rolleStore: RolleStore = useRolleStore();
 
   const router: Router = useRouter();
   const { t }: Composer = useI18n({ useScope: 'global' });
@@ -72,52 +68,29 @@
   });
 
   const [selectedSchule, selectedSchuleProps]: [
-    Ref<string | undefined>,
+    Ref<string | null>,
     Ref<BaseFieldProps & { error: boolean; 'error-messages': Array<string> }>,
   ] = formContext.defineField('selectedSchule', vuetifyConfig);
   const selectedOrganisation: ReturnType<typeof useOrganisationSelection> = useOrganisationSelection(
-    selectedSchule,
+    selectedSchule as Ref<string>,
     () => autoselectedSchule.value,
   );
 
   const [selectedRolle, selectedRolleProps]: [
-    Ref<string | undefined>,
+    Ref<string | null>,
     Ref<BaseFieldProps & { error: boolean; 'error-messages': Array<string> }>,
   ] = formContext.defineField('selectedRolle', vuetifyConfig);
+  const { lernRollen, searchInput, selectedRolleSelection, clearSelectedRolle }: UsePersonImportRollenReturn =
+    usePersonImportRollen(selectedSchule, selectedRolle);
 
   const [selectedFile, selectedFilesProps]: [
     Ref<File | undefined>,
     Ref<BaseFieldProps & { error: boolean; 'error-messages': Array<string> }>,
   ] = formContext.defineField('selectedFiles', vuetifyConfig);
 
-  const lernRollen: ComputedRef<TranslatedObject[] | undefined> = computed(() => {
-    return rolleStore.allRollen
-      .map((rolle: RolleResponse) => ({
-        value: rolle.id,
-        title: rolle.name,
-      }))
-      .sort((a: TranslatedObject, b: TranslatedObject) => a.title.localeCompare(b.title));
-  });
-
   watch(
     selectedSchule,
-    async (newValue: string | undefined, oldValue: string | undefined) => {
-      if (newValue && newValue !== oldValue) {
-        // Fetch rollen after selecting the organization
-        await rolleStore.getRollenAvailableForImport({
-          organisationId: newValue,
-          rollenarten: [RollenArt.Lern],
-        });
-
-        // Reset the selectedRolle field only if oldValue was not undefined
-        if (oldValue !== undefined) {
-          selectedRolle.value = undefined;
-        }
-      } else if (!newValue) {
-        // If the organization is cleared, reset selectedRolle
-        selectedRolle.value = undefined;
-      }
-
+    (): void => {
       importStore.uploadResponse = null;
     },
     { immediate: true },
@@ -143,10 +116,6 @@
   const totalImportItems: ComputedRef<number> = computed(() => {
     return importStore.uploadResponse?.totalImportDataItems as number;
   });
-
-  function clearSelectedRolle(): void {
-    selectedRolle.value = undefined;
-  }
 
   function navigateToPersonTable(): void {
     formContext.resetForm();
@@ -230,7 +199,7 @@
     // Update selected files with the UTF-8 version
     selectedFile.value = utf8File;
     // Perform the upload with the UTF-8 encoded file
-    await importStore.uploadPersonenImportFile(selectedSchule.value, selectedRolle.value, utf8File);
+    await importStore.uploadPersonenImportFile(selectedSchule.value as string, selectedRolle.value as string, utf8File);
   }
 
   function anotherImport(): void {
@@ -413,9 +382,6 @@
   });
 
   onMounted(() => {
-    // Rollen are only fetched once a Schule is selected, see the watcher above.
-    rolleStore.allRollen = [];
-    rolleStore.totalRollen = 0;
     importStore.uploadResponse = null;
     importStore.importResponse = null;
     importStore.importProgress = 0;
@@ -665,23 +631,20 @@
             :is-required="true"
             :label="$t('admin.rolle.rolle')"
           >
-            <v-autocomplete
+            <Autocomplete
               id="rolle-select"
               ref="rolle-select"
-              v-bind="selectedRolleProps"
-              v-model="selectedRolle"
-              autocomplete="off"
-              clearable
-              data-testid="rolle-select"
-              density="compact"
+              v-model="selectedRolleSelection"
+              v-model:search="searchInput"
+              :selected-items-props="selectedRolleProps"
+              test-id="rolle-select"
+              :allow-multiple-select="false"
               :items="lernRollen"
-              item-value="value"
-              item-text="title"
-              :no-data-text="$t('noDataFound')"
+              item-value="id"
+              item-title="name"
               :placeholder="$t('admin.rolle.selectRolle')"
-              required="true"
-              variant="outlined"
-              @click:clear="clearSelectedRolle"
+              :required="true"
+              @clear-selected-items="clearSelectedRolle"
             />
           </FormRow>
 

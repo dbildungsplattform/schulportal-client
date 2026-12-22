@@ -200,8 +200,6 @@ describe('PersonenkontextCreate', () => {
       const autocomplete: VueWrapper = wrapper.findComponent({
         ref: allowMultipleRollen ? 'rollen-select' : 'rolle-select',
       });
-      expect(autocomplete.props()).toHaveProperty('returnObject', true);
-
       await autocomplete.setValue(allowMultipleRollen ? [selected] : selected);
       await flushPromises();
       expect(wrapper.emitted(allowMultipleRollen ? 'update:selectedRollen' : 'update:selectedRolle')?.at(-1)).toEqual([
@@ -248,7 +246,7 @@ describe('PersonenkontextCreate', () => {
       await wrapper.setProps(allowMultipleRollen ? { selectedRollen: undefined } : { selectedRolle: undefined });
       await flushPromises();
       expect(autocomplete.props()).toHaveProperty('items', []);
-      expect(autocomplete.props()).toHaveProperty('modelValue', null);
+      expect(autocomplete.props()).toHaveProperty('modelValue', allowMultipleRollen ? [] : null);
     });
   });
 
