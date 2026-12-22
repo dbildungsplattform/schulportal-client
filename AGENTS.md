@@ -5,7 +5,7 @@ For customization options and the instruction layout, see [.ai/README.md](.ai/RE
 
 ## Local Overrides
 
-Read AGENTS.local.md
+If `AGENTS.local.md` exists in the repository root, read it for local preferences and environment details. It may override shared defaults, but not always-on rules or explicit task requirements. If it is absent, continue with the shared defaults.
 
 ## Context Loading
 

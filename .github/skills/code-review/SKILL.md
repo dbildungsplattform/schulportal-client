@@ -1,5 +1,5 @@
 ---
-name: schulportal-code-review
+name: code-review
 description: 'Use when reviewing Schulportal pull requests that touch src/.'
 ---
 
