@@ -18,12 +18,13 @@ enableAutoUnmount(afterEach);
 
 function setup(multiple: boolean, slots?: Slots): Setup {
   const rolle: RolleResponse = DoFactory.getRolleResponse();
-  const mountedWrapper: unknown = mount(Autocomplete, {
+  const mountedWrapper: unknown = mount(Autocomplete<RolleResponse, boolean>, {
     props: {
       id: 'rolle-select',
       testId: 'rolle-select',
       allowMultipleSelect: multiple,
       items: [rolle],
+      itemValue: 'id',
       itemTitle: 'name',
       placeholder: 'Rolle',
       hideDetails: true,

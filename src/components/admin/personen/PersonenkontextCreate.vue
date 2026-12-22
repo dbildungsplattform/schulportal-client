@@ -408,6 +408,7 @@
           :test-id="allowMultipleRollen ? 'rollen-select' : 'rolle-select'"
           :allow-multiple-select="!!allowMultipleRollen"
           :items="rollenItems"
+          item-value="value"
           item-title="title"
           :placeholder="$t('admin.rolle.selectRolle')"
           :required="true"

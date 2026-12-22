@@ -607,6 +607,7 @@
             v-model="rollenartenWhitelistSelection"
             v-model:search="rollenartenWhitelistSearch"
             :allow-multiple-select="allowMultipleRollenartenWhitelist"
+            item-value="value"
             item-title="title"
             :items="rollenartenWhitelistItems"
             :placeholder="$t('angebot.noRestrictions')"
