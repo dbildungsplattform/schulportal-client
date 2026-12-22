@@ -8,24 +8,13 @@
   import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useOrganisationSelection } from '@/composables/useOrganisationSelection';
-  import {
-    usePersonImportRollen,
-    type UsePersonImportRollenReturn,
-  } from '@/composables/usePersonImportRollen';
+  import { usePersonImportRollen, type UsePersonImportRollenReturn } from '@/composables/usePersonImportRollen';
   import { ImportStore, useImportStore } from '@/stores/ImportStore';
   import { RollenSystemRecht } from '@/stores/RolleStore';
   import type { SelectedSchulen } from '@/types';
   import { toTypedSchema } from '@vee-validate/yup';
   import { useForm, type BaseFieldProps, type FormContext, type TypedSchema } from 'vee-validate';
-  import {
-    computed,
-    onMounted,
-    onUnmounted,
-    ref,
-    watch,
-    type ComputedRef,
-    type Ref,
-  } from 'vue';
+  import { computed, onMounted, onUnmounted, ref, watch, type ComputedRef, type Ref } from 'vue';
   import { useI18n, type Composer } from 'vue-i18n';
   import {
     onBeforeRouteLeave,

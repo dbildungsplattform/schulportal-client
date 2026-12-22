@@ -14,11 +14,12 @@ export function usePersonImportRollen(
 ): UsePersonImportRollenReturn {
   const rolleStore: RolleStore = useRolleStore();
 
-  const lernRollen: ComputedRef<RolleWithServiceProvidersResponse[]> = computed((): RolleWithServiceProvidersResponse[] =>
-    [...rolleStore.allRollen].sort(
-      (first: RolleWithServiceProvidersResponse, second: RolleWithServiceProvidersResponse): number =>
-        first.name.localeCompare(second.name),
-    ),
+  const lernRollen: ComputedRef<RolleWithServiceProvidersResponse[]> = computed(
+    (): RolleWithServiceProvidersResponse[] =>
+      [...rolleStore.allRollen].sort(
+        (first: RolleWithServiceProvidersResponse, second: RolleWithServiceProvidersResponse): number =>
+          first.name.localeCompare(second.name),
+      ),
   );
   const searchInput: Ref<string> = ref('');
   const selectedRolleSelection: WritableComputedRef<RolleWithServiceProvidersResponse | null> = computed({

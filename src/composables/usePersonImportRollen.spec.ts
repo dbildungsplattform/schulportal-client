@@ -51,10 +51,11 @@ describe('usePersonImportRollen', () => {
     const schule: string = DoFactory.getSchule().id;
     const nextSchule: string = DoFactory.getSchule().id;
     const rolle: RolleWithServiceProvidersResponse = DoFactory.getRolleWithServiceProviders({ id: 'rolle-id' });
-    const { rolleStore, selectedSchule, selectedRolle }: Pick<
-      Setup,
-      'rolleStore' | 'selectedSchule' | 'selectedRolle'
-    > = setup({
+    const {
+      rolleStore,
+      selectedSchule,
+      selectedRolle,
+    }: Pick<Setup, 'rolleStore' | 'selectedSchule' | 'selectedRolle'> = setup({
       selectedSchule: schule,
       selectedRolle: rolle.id,
       allRollen: [rolle],
