@@ -44,33 +44,7 @@ Pending API requests do not trigger login redirects while confirmed logout is in
 
 ## AI Agents and MCP
 
-### Copilot Instructions
-
-The file `.github/copilot-instructions.md` in this repository is just a **placeholder**.
-A Symlink has been created to use AGENTS.md as routing entry point and should work on every other computer after cloning the repo.
-
-If the symlink should not work, re-create it with this command:
-
-```bash
-cd .github
-rm copilot-instructions.md
-ln -s ../AGENTS.md copilot-instructions.md
-```
-
-> **Why Symlink?** GitHub Copilot reads `.github/copilot-instructions.md` automatically.
-> `AGENTS.md` is used by the Copilot Coding Agent and CLI as entry point.
-> The Symlink ensures that both use the same file.
-
-### Agent routing
-
-`AGENTS.md` is the mandatory entry point for every AI coding session. It routes requests to specialized instruction files under `.github/.instructions/`:
-
-| Topic                            | Instruction file    |
-| -------------------------------- | ------------------- |
-| Frontend / Vue / Vuetify / Pinia | `frontend_agent.md` |
-| Tests / Vitest / DoFactory       | `testing_agent.md`  |
-| Code review / refactoring        | `review_agent.md`   |
-| DevOps / CI / Docker / Helm      | `devops_agent.md`   |
+See the [agent instructions and skills guide](.ai/README.md) for how this repository organizes and maintains AI agent guidance.
 
 ### Jira MCP server
 
