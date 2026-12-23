@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import { useBulkErrors, type BulkErrorList } from '@/composables/useBulkErrors';
   import { useBulkOperationStore, type BulkOperationStore } from '@/stores/BulkOperationStore';
   import { usePersonStore, type PersonStore } from '@/stores/PersonStore';
@@ -87,11 +88,7 @@
         >
           <v-row class="justify-center">
             <v-col cols="auto">
-              <v-icon
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
+              <SuccessIcon />
             </v-col>
           </v-row>
           <p class="mt-2 text-center">
@@ -155,7 +152,7 @@
               :disabled="bulkOperationStore.currentOperation?.isRunning"
               class="primary"
               data-testid="person-delete-submit-button"
-              type="submit"
+              v-bind="{ type: 'submit' }"
               @click="handleDeletePerson(Array.from(props.selectedPersonen.keys()))"
             >
               {{ $t('admin.person.deletePerson') }}

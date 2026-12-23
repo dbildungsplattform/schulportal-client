@@ -59,8 +59,7 @@
         density="compact"
         hide-details
         :placeholder="props.placeholder ?? $t('admin.searchResultTable')"
-        required="true"
-        :title="props.hoverText"
+        v-bind="{ required: true, title: props.hoverText }"
         variant="outlined"
         @keyup.enter="applySearchFilter"
         @click:clear="applySearchFilter"

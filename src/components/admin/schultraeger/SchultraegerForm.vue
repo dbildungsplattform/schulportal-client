@@ -91,7 +91,7 @@
         :label="$t('admin.schultraeger.schultraegername')"
       >
         <v-text-field
-          v-bind="selectedSchultraegernameProps"
+          v-bind="{ ...selectedSchultraegernameProps, required: true }"
           ref="schultraegername-input"
           v-model="selectedSchultraegername"
           clearable
@@ -99,7 +99,6 @@
           :placeholder="$t('admin.schultraeger.schultraegername')"
           variant="outlined"
           density="compact"
-          required
         />
       </FormRow>
     </template>

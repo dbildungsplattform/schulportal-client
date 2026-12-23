@@ -4,11 +4,11 @@ label[disabled='true'] {
   color: variables.$disabledLabelColor;
 }
 
-label[error='true'] {
+label[data-error='true'] {
   color: variables.$labelErrorColor;
 }
 
-label[required='true']:after {
+label[data-required='true']:after {
   content: ' *';
   display: inline-block;
   margin-left: 3px;

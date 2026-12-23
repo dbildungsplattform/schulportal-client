@@ -205,6 +205,7 @@
     <template #toggle="{ item, props: toggleProps }">
       <v-btn
         v-bind="toggleProps"
+        tag="button"
         :aria-expanded="opened.includes(item.id)"
         :aria-label="
           t(opened.includes(item.id) ? 'angebot.collapseCategory' : 'angebot.expandCategory', {

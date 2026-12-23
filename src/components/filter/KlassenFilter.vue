@@ -133,7 +133,7 @@
   <v-autocomplete
     :id="testId"
     :ref="testId"
-    v-bind="selectedKlasseProps"
+    v-bind="{ ...selectedKlasseProps, required: true }"
     v-model="autocompleteSelection"
     v-model:search="searchInput"
     autocomplete="off"
@@ -149,7 +149,6 @@
     :multiple="props.multiple"
     :no-data-text="'noDataFound'"
     :placeholder="placeholderText"
-    required="true"
     variant="outlined"
     :hide-details
     @click:clear="organisationStore.resetKlasseFilter(parentId)"

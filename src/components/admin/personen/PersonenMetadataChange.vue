@@ -60,7 +60,6 @@
     <v-row>
       <v-col
         md="5"
-        xs="12"
         cols="12"
         class="pl-md-14"
       >
@@ -91,7 +90,6 @@
       </v-col>
       <v-col
         md="7"
-        xs="12"
         cols="12"
         class="pr-md-14"
       >
@@ -106,13 +104,12 @@
           <v-text-field
             id="vorname-input"
             ref="vorname-input"
-            v-bind="selectedVornameProps"
+            v-bind="{ ...selectedVornameProps, required: true }"
             v-model="selectedVorname"
             clearable
             data-testid="vorname-input"
             density="compact"
             :placeholder="$t('person.enterFirstName')"
-            required="true"
             variant="outlined"
             @update:model-value="handleSelectedVorname"
           />
@@ -129,13 +126,12 @@
           <v-text-field
             id="familienname-input"
             ref="familienname-input"
-            v-bind="selectedFamiliennameProps"
+            v-bind="{ ...selectedFamiliennameProps, required: true }"
             v-model="selectedFamilienname"
             clearable
             data-testid="familienname-input"
             density="compact"
             :placeholder="$t('person.enterLastName')"
-            required="true"
             variant="outlined"
             @update:model-value="handSelectedFamilienname"
           />

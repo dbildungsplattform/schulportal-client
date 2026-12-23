@@ -38,7 +38,7 @@
 
 <template>
   <v-form
-    id="klasse-change-form"
+    v-bind="{ id: 'klasse-change-form' }"
     data-testid="klasse-change-form"
     :on-submit="onSubmit"
   >
@@ -52,7 +52,7 @@
       <v-autocomplete
         id="schule-select"
         ref="schule-select"
-        v-bind="selectedSchuleProps"
+        v-bind="{ ...selectedSchuleProps, required: true }"
         v-model="selectedSchule"
         :class="[{ 'filter-dropdown mb-4': true }, { selected: selectedSchule }]"
         autocomplete="off"
@@ -62,11 +62,10 @@
         :disabled="readonly"
         :items="schulen"
         item-value="value"
-        item-text="title"
+        item-title="title"
         :no-data-text="$t('noDataFound')"
         :placeholder="$t('admin.schule.assignSchule')"
         hide-details
-        required="true"
         variant="outlined"
       />
     </FormRow>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import { type Ref } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { useDisplay } from 'vuetify';
@@ -39,12 +40,7 @@
     </v-row>
     <v-row class="justify-center">
       <v-col cols="auto">
-        <v-icon
-          color="#1EAE9C"
-          data-testid="klasse-success-icon"
-          icon="mdi-check-circle"
-          small
-        />
+        <SuccessIcon data-testid="klasse-success-icon" />
       </v-col>
     </v-row>
     <v-row class="justify-center">

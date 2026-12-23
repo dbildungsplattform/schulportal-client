@@ -181,7 +181,7 @@
         :label="$t('admin.schule.schulname')"
       >
         <v-text-field
-          v-bind="selectedSchulnameProps"
+          v-bind="{ ...selectedSchulnameProps, required: true }"
           ref="schulname-input"
           v-model="selectedSchulname"
           clearable
@@ -189,7 +189,6 @@
           :placeholder="$t('admin.schule.schulname')"
           variant="outlined"
           density="compact"
-          required
         />
       </FormRow>
       <!-- select school email -->
@@ -205,7 +204,7 @@
         :label="$t('admin.schule.emailAdresse')"
       >
         <v-text-field
-          v-bind="selectedEmailAdressProps"
+          v-bind="{ ...selectedEmailAdressProps, required: true }"
           ref="email-address-input"
           v-model="selectedEmailAdress"
           clearable
@@ -213,7 +212,6 @@
           :placeholder="$t('admin.schule.emailAdresse')"
           variant="outlined"
           density="compact"
-          required
         />
       </FormRow>
     </template>

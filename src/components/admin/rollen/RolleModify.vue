@@ -2,6 +2,7 @@
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import PersonenkontextCreate from '@/components/admin/personen/PersonenkontextCreate.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import { type BulkErrorList, useBulkErrors } from '@/composables/useBulkErrors';
   import { type BulkOperationStore, useBulkOperationStore } from '@/stores/BulkOperationStore';
   import { Organisation } from '@/stores/OrganisationStore';
@@ -326,11 +327,7 @@
             <v-container v-if="successMessage">
               <v-row class="justify-center">
                 <v-col cols="auto">
-                  <v-icon
-                    small
-                    color="#1EAE9C"
-                    icon="mdi-check-circle"
-                  />
+                  <SuccessIcon />
                 </v-col>
               </v-row>
               <p class="mt-2 text-center">
@@ -396,7 +393,7 @@
             >
               <v-btn
                 :block="mdAndDown"
-                type="submit"
+                v-bind="{ type: 'submit' }"
                 class="primary"
                 :disabled="!canSubmit"
                 data-testid="rolle-modify-submit-button"

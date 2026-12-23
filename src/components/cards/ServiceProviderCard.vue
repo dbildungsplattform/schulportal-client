@@ -1,7 +1,8 @@
 <script setup lang="ts">
+  import { computed, type ComputedRef } from 'vue';
   import SchulPortalLogo from '@/assets/logos/Schulportal_SH_Bildmarke_RGB_Anwendung_HG_Blau.svg';
 
-  defineProps<{
+  type Props = {
     href?: string;
     newTab?: boolean;
     testId: string;
@@ -9,7 +10,16 @@
     logoUrl?: string;
     to?: string;
     variant?: NonNullable<'flat' | 'text' | 'elevated' | 'tonal' | 'outlined' | 'plain'>;
-  }>();
+  };
+  const props: Props = defineProps<Props>();
+
+  type LinkAttributes = { rel: string; target: string };
+  const linkAttributes: ComputedRef<LinkAttributes> = computed(
+    (): LinkAttributes => ({
+      rel: props.newTab ? 'noreferrer' : '',
+      target: props.newTab ? '_blank' : '_self',
+    }),
+  );
 </script>
 
 <template>
@@ -17,8 +27,7 @@
     class="service-provider-card mx-1 my-1 rounded-lg d-flex"
     :data-testid="testId || 'service-provider-card'"
     :href="href ? href : ''"
-    :rel="newTab ? 'noreferrer' : ''"
-    :target="newTab ? '_blank' : '_self'"
+    v-bind="linkAttributes"
     :to="to"
   >
     <v-card-text class="d-flex justify-center">

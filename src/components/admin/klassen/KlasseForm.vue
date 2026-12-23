@@ -188,14 +188,13 @@
         <v-text-field
           id="klassenname-input"
           ref="klassenname-input"
-          v-bind="selectedKlassennameProps"
+          v-bind="{ ...selectedKlassennameProps, required: true }"
           v-model="selectedKlassenname"
           clearable
           data-testid="klassenname-input"
           density="compact"
           :disabled="editMode && !isEditActive"
           :placeholder="t('admin.klasse.enterKlassenname')"
-          required="true"
           variant="outlined"
         />
       </FormRow>

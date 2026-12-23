@@ -725,7 +725,7 @@
         <v-container class="personal-info">
           <div v-if="personStore.currentPerson?.person && !isEditPersonMetadataActive">
             <v-row
-              id="personal-info-row"
+              v-bind="{ id: 'personal-info-row' }"
               class="ml-md-16"
             >
               <v-col>
@@ -941,7 +941,7 @@
                     :disabled="hasSameMetadata || personStore.loading"
                     data-testid="person-info-edit-save"
                     :block="mdAndDown"
-                    type="submit"
+                    v-bind="{ type: 'submit' }"
                   >
                     {{ $t('save') }}
                   </v-btn>
@@ -1085,7 +1085,6 @@
                         >
                           <i18n-t
                             keypath="admin.person.twoFactorAuthentication.errors.tokenStateError"
-                            for="admin.person.twoFactorAuthentication.errors.iqshHelpdesk"
                             tag="label"
                           >
                             <a
@@ -1182,7 +1181,6 @@
                           :disabled="isEditActive || isEditPersonMetadataActive"
                           :person="personStore.currentPerson"
                           :token-type="twoFactorAuthentificationStore.tokenKind"
-                          :person-id="currentPersonId"
                           :is-loading="twoFactorAuthentificationStore.loading"
                           @dialog-closed="twoFactorAuthentificationStore.get2FAState(currentPersonId)"
                         />
@@ -1253,7 +1251,6 @@
                   v-for="({ key, attribute }, index) of getManualUserLock"
                   :key="key"
                   class="mt-0"
-                  cols="10"
                 >
                   <v-col
                     class="text-right"
@@ -1279,10 +1276,7 @@
                     </span>
                   </v-col>
                 </v-row>
-                <v-row
-                  v-if="getKopersUserLock.length"
-                  cols="10"
-                >
+                <v-row v-if="getKopersUserLock.length">
                   <v-col cols="1">
                     <v-icon
                       aria-hidden="true"

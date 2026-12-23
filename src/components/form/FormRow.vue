@@ -30,8 +30,8 @@
       >
         <label
           :for="labelForId"
-          :error="errorLabel"
-          :required="isRequired"
+          :data-error="errorLabel"
+          :data-required="isRequired"
         >
           {{ label }}
         </label>
