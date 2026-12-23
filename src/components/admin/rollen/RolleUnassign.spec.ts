@@ -1,7 +1,8 @@
 import routes from '@/router/routes';
 import { useBulkOperationStore, type BulkOperationStore } from '@/stores/BulkOperationStore';
-import { OrganisationsTyp, type Organisation } from '@/stores/OrganisationStore';
+import type { Organisation } from '@/stores/OrganisationStore';
 import { RollenArt, type RolleResponse, type TranslatedRolleWithAttrs } from '@/stores/RolleStore';
+import { OperationType } from '@/stores/types/bulkOperationTypes';
 import type { Person } from '@/stores/types/Person';
 import { PersonWithZuordnungen } from '@/stores/types/PersonWithZuordnungen';
 import { flushPromises, mount, VueWrapper } from '@vue/test-utils';
@@ -15,7 +16,7 @@ let wrapper: VueWrapper | null = null;
 let router: Router;
 const bulkOperationStore: BulkOperationStore = useBulkOperationStore();
 
-const person: Person = DoFactory.getPerson();
+let person: Person;
 
 type Props = {
   isDialogVisible: boolean;
@@ -30,24 +31,12 @@ function mountComponent(partialProps: Partial<Props> = {}): VueWrapper<InstanceT
     selectedPersonen: new Map<string, PersonWithZuordnungen>([
       [person.id, new PersonWithZuordnungen(person, [DoFactory.getZuordnung()])],
     ]),
-    selectedOrganisationFromFilter: {
-      id: '1234567',
-      name: 'Testschule',
-      typ: OrganisationsTyp.Schule,
-    },
-    selectedRolleFromFilter: {
+    selectedOrganisationFromFilter: DoFactory.getSchule({ id: '1234567' }),
+    selectedRolleFromFilter: DoFactory.getRolleResponse({
       id: 'rolle-id-123',
       name: 'Lehrer',
-      createdAt: '',
-      updatedAt: '',
-      administeredBySchulstrukturknoten: '1',
       rollenart: RollenArt.Lehr,
-      merkmale: [],
-      systemrechte: [],
-      administeredBySchulstrukturknotenName: null,
-      administeredBySchulstrukturknotenKennung: null,
-      version: 0,
-    },
+    }),
     ...partialProps,
   };
 
@@ -68,6 +57,7 @@ beforeEach(async () => {
   await router.isReady();
   bulkOperationStore.$reset();
   vi.restoreAllMocks();
+  person = DoFactory.getPerson();
 });
 
 afterEach(() => {
@@ -94,7 +84,7 @@ describe('RolleUnassign.vue', () => {
     }
   });
 
-  test('displays confirmation form and triggers submit', async () => {
+  test('submits the preselected Rolle and closes after success', async () => {
     wrapper = mountComponent();
     const submitButton: Element | null = document.body.querySelector('[data-testid="rolle-unassign-submit-button"]');
 
@@ -108,17 +98,31 @@ describe('RolleUnassign.vue', () => {
       expect.objectContaining({ value: 'rolle-id-123', title: 'Lehrer' }),
     );
 
-    const unassignSpy: MockInstance = vi.spyOn(bulkOperationStore, 'bulkUnassignPersonenFromRolle');
+    expect(rolleAutocomplete.props()).toHaveProperty('error', false);
+    const resetSpy: MockInstance = vi.spyOn(bulkOperationStore, 'resetState');
+    const unassignSpy: MockInstance = vi
+      .spyOn(bulkOperationStore, 'bulkUnassignPersonenFromRolle')
+      .mockImplementationOnce((): Promise<void> => {
+        bulkOperationStore.$patch({ currentOperation: { progress: 100, complete: true } });
+        return Promise.resolve();
+      });
 
     submitButton?.dispatchEvent(new Event('click'));
     await flushPromises();
 
-    expect(personenkontextCreate.props()).toHaveProperty(
-      'selectedRolle',
-      expect.objectContaining({ value: 'rolle-id-123', title: 'Lehrer' }),
+    await vi.waitFor(() =>
+      expect(unassignSpy).toHaveBeenCalledExactlyOnceWith('1234567', 'rolle-id-123', [person.id], false),
     );
-    expect(rolleAutocomplete.props()).toHaveProperty('error', false);
-    await vi.waitFor(() => expect(unassignSpy).toHaveBeenCalledTimes(1));
+    await nextTick();
+    expect(wrapper.findComponent({ name: 'PersonBulkError' }).exists()).toBe(false);
+
+    const closeButton: HTMLElement | null = document.body.querySelector('[data-testid="rolle-unassign-close-button"]');
+    expect(closeButton).not.toBeNull();
+    closeButton?.click();
+    await nextTick();
+
+    expect(resetSpy).toHaveBeenCalledOnce();
+    expect(wrapper.emitted('update:dialogExit')).toEqual([[true]]);
   });
 
   test('does not restore the filter Rolle after replacing and clearing the selection', async () => {
@@ -143,7 +147,7 @@ describe('RolleUnassign.vue', () => {
 
     await rolleAutocomplete.get('.v-field__clearable .v-icon').trigger('click');
     await flushPromises();
-    expect(personenkontextCreate.props()).toHaveProperty('selectedRolle', null);
+    await vi.waitFor(() => expect(personenkontextCreate.props()).toHaveProperty('selectedRolle', null));
     expect(rolleAutocomplete.props()).toHaveProperty('modelValue', null);
 
     const unassignSpy: MockInstance = vi.spyOn(bulkOperationStore, 'bulkUnassignPersonenFromRolle');
@@ -184,15 +188,61 @@ describe('RolleUnassign.vue', () => {
     expect(progressBar).not.toBeNull();
   });
 
-  test('shows error dialog when showErrorDialog is true', async () => {
-    wrapper = mountComponent();
+  test('shows failed unassignments for a selected Lern Rolle and closes after confirmation', async () => {
+    const lernRolle: TranslatedRolleWithAttrs = DoFactory.getTranslatedRolleWithAttrs({ rollenart: RollenArt.Lern });
+    const resetSpy: MockInstance = vi.spyOn(bulkOperationStore, 'resetState');
+    const unassignSpy: MockInstance = vi
+      .spyOn(bulkOperationStore, 'bulkUnassignPersonenFromRolle')
+      .mockImplementationOnce((): Promise<void> => {
+        bulkOperationStore.currentOperation = {
+          type: OperationType.ROLLE_UNASSIGN,
+          isRunning: false,
+          progress: 100,
+          complete: true,
+          errors: new Map([[person.id, 'NO_EDITABLE_ZUORDNUNGEN_LEFT']]),
+          data: new Map(),
+        };
+        return Promise.resolve();
+      });
+
+    wrapper = mountComponent({ selectedRolleFromFilter: undefined });
+    const personenkontextCreate: VueWrapper = wrapper.findComponent({ ref: 'personenkontext-create' });
+    const rolleAutocomplete: VueWrapper = personenkontextCreate.findComponent({ ref: 'rolle-select' });
+    expect(rolleAutocomplete.props()).toHaveProperty('modelValue', null);
+    await rolleAutocomplete.setValue(lernRolle);
+    await flushPromises();
+
+    const submitButton: HTMLElement | null = document.body.querySelector(
+      '[data-testid="rolle-unassign-submit-button"]',
+    );
+    expect(submitButton).not.toBeNull();
+    submitButton?.click();
+    await flushPromises();
+
+    await vi.waitFor(() => {
+      const errorEntry: Element | null = document.body.querySelector(
+        '[data-testid="person-bulk-error-error-list-item-0"]',
+      );
+      expect(errorEntry?.textContent).toContain(person.name.familienname);
+    });
+    expect(unassignSpy).toHaveBeenCalledExactlyOnceWith('1234567', lernRolle.value, [person.id], true);
+    expect(wrapper.emitted('update:dialogExit')).toBeUndefined();
+
+    const discardButton: HTMLElement | null = document.body.querySelector(
+      '[data-testid="person-bulk-error-discard-button"]',
+    );
+    expect(discardButton).not.toBeNull();
+    discardButton?.click();
     await nextTick();
 
-    (wrapper?.vm as unknown as { showErrorDialog: boolean }).showErrorDialog = true;
-
+    const confirmButton: HTMLElement | null = document.body.querySelector(
+      '[data-testid="confirm-close-bulk-error-dialog-button"]',
+    );
+    expect(confirmButton).not.toBeNull();
+    confirmButton?.click();
     await nextTick();
 
-    const errorDialog: VueWrapper | undefined = wrapper?.findComponent({ name: 'PersonBulkError' });
-    expect(errorDialog?.exists()).toBe(true);
+    expect(resetSpy).toHaveBeenCalledOnce();
+    expect(wrapper.emitted('update:dialogExit')).toEqual([[true]]);
   });
 });

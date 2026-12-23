@@ -3,6 +3,7 @@ import routes from '@/router/routes';
 import { useBulkOperationStore, type BulkOperationStore } from '@/stores/BulkOperationStore';
 import type { Organisation } from '@/stores/OrganisationStore';
 import { RollenArt, RollenMerkmal } from '@/stores/RolleStore';
+import { OperationType } from '@/stores/types/bulkOperationTypes';
 import type { Person } from '@/stores/types/Person';
 import { PersonWithZuordnungen } from '@/stores/types/PersonWithZuordnungen';
 import { DOMWrapper, VueWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
@@ -91,6 +92,30 @@ beforeEach(async () => {
 });
 
 describe('RolleModify', () => {
+  test('shows the translated success message only after the bulk role assignment succeeds', async () => {
+    bulkOperationStore.$patch({
+      currentOperation: { type: OperationType.MODIFY_ROLLE, isRunning: true, progress: 50 },
+    });
+    await nextTick();
+
+    const dialog: Element | null = document.querySelector('[data-testid="rolle-modify-layout-card"]');
+    const successMessage: string = 'Die Rolle wurde erfolgreich zugeordnet.';
+    expect(dialog?.textContent).toContain('50%');
+    expect(dialog?.textContent).not.toContain(successMessage);
+
+    bulkOperationStore.$patch({
+      currentOperation: {
+        isRunning: false,
+        progress: 100,
+        complete: true,
+        successMessage: 'admin.rolle.rollenAssignedSuccessfully',
+      },
+    });
+    await nextTick();
+
+    expect(dialog?.textContent).toContain(successMessage);
+  });
+
   test('submits the selected organisation and role once the form is valid', async () => {
     bulkOperationStore.bulkModifyPersonenRolle = vi.fn().mockResolvedValue(undefined);
     const bulkModifyPersonenRolleSpy: MockInstance = vi.spyOn(bulkOperationStore, 'bulkModifyPersonenRolle');
