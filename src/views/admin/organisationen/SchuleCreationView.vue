@@ -163,7 +163,6 @@
           :show-button="true"
           :button-text="$t('admin.schule.backToCreateSchule')"
           :button-action="navigateBackToSchuleForm"
-          button-class="primary"
         />
         <SchuleForm
           v-if="isSchultraegerLoaded && !organisationStore.errorCode"

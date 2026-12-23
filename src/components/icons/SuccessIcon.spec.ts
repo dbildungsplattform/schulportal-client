@@ -1,14 +1,10 @@
-import { mount, type VueWrapper } from '@vue/test-utils';
-import { VIcon } from 'vuetify/components';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
 import SuccessIcon from './SuccessIcon.vue';
 
+enableAutoUnmount(afterEach);
+
 describe('SuccessIcon', (): void => {
-  test('it preserves the success icon attributes', (): void => {
-    const wrapper: VueWrapper | null = mount(SuccessIcon);
-
-    expect(wrapper?.getComponent(VIcon).props('icon')).toBe('mdi-check-circle');
-    expect(wrapper?.get('[data-testid="success-icon"]').attributes('small')).toBe('');
-
-    wrapper?.unmount();
+  test('renders a checkmark with the success icon test ID', (): void => {
+    expect(mount(SuccessIcon).get('[data-testid="success-icon"]').classes()).toContain('mdi-check-circle');
   });
 });

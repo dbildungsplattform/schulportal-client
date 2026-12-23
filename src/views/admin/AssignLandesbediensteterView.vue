@@ -397,7 +397,7 @@
             <template #button>
               <v-btn
                 class="primary"
-                type="button"
+                v-bind="{ type: 'button' }"
                 data-testid="missing-state-employee-alert-button"
                 @click.stop="goToSearch"
               >

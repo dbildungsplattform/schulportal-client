@@ -1,4 +1,8 @@
 {
+  "vueCompilerOptions": {
+    "checkUnknownProps": true,
+    "dataAttributes": ["data-*", "aria-*", "tabindex"]
+  },
   "compilerOptions": {
     "composite": true /* Specify a set of bundled library declaration files that describe the target runtime environment. */,
     "module": "ES2022",

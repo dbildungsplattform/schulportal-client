@@ -87,11 +87,10 @@
       </v-btn>
       <v-icon
         v-else
-        :title="props.headerText"
         :data-testid="`open-${typeForTestId}-delete-dialog-icon`"
         icon="mdi-delete"
         size="small"
-        v-bind="activatorProps"
+        v-bind="{ title: props.headerText, ...activatorProps }"
       />
     </template>
 

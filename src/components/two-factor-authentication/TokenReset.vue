@@ -121,7 +121,6 @@
               >
                 <i18n-t
                   keypath="admin.person.twoFactorAuthentication.errors.TOKEN_RESET_ERROR"
-                  for="admin.person.twoFactorAuthentication.errors.iqshHelpdesk"
                   tag="label"
                 >
                   <a

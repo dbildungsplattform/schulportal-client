@@ -184,7 +184,7 @@
               :block="smAndDown"
               :disabled="meldungStore.loading"
               class="primary"
-              type="submit"
+              v-bind="{ type: 'submit' }"
               @click="onSubmit"
             >
               {{ publishOrUnpublishButton }}

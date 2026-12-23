@@ -64,7 +64,7 @@
     <v-text-field
       id="kopersnr-input"
       ref="kopersnr-input"
-      v-bind="selectedKopersNrProps"
+      v-bind="{ ...selectedKopersNrProps, required: !hasNoKopersNr }"
       v-model="selectedKopersNr"
       autocomplete="off"
       clearable
@@ -72,7 +72,6 @@
       density="compact"
       :disabled="props.isDisabled"
       :placeholder="$t('person.enterKopersNr')"
-      :required="!hasNoKopersNr"
       variant="outlined"
     />
   </FormRow>

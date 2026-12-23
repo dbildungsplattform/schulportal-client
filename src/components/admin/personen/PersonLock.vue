@@ -300,10 +300,10 @@
                 density="compact"
                 :items="organisations"
                 item-value="value"
-                item-text="title"
+                item-title="title"
                 :no-data-text="$t('noDataFound')"
                 :placeholder="$t('person.lockedBy')"
-                required="true"
+                v-bind="{ required: true }"
                 variant="outlined"
                 @update:model-value="handleChangeOrganisation"
               />

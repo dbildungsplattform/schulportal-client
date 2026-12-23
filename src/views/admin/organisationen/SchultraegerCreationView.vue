@@ -1,14 +1,7 @@
 <script setup lang="ts">
-  import { computed, onMounted, onUnmounted, ref, type ComputedRef, type Ref } from 'vue';
-  import { useI18n, type Composer } from 'vue-i18n';
-  import {
-    type Router,
-    useRouter,
-    onBeforeRouteLeave,
-    type RouteLocationNormalized,
-    type NavigationGuardNext,
-  } from 'vue-router';
-  import { useDisplay } from 'vuetify';
+  import SchultraegerForm from '@/components/admin/schultraeger/SchultraegerForm.vue';
+  import SpshAlert from '@/components/alert/SpshAlert.vue';
+  import LayoutCard from '@/components/cards/LayoutCard.vue';
   import {
     OrganisationsTyp,
     useOrganisationStore,
@@ -16,16 +9,23 @@
     type OrganisationStore,
     type SchultraegerFormType,
   } from '@/stores/OrganisationStore';
-  import { useForm, type TypedSchema, type FormContext } from 'vee-validate';
-  import SpshAlert from '@/components/alert/SpshAlert.vue';
-  import LayoutCard from '@/components/cards/LayoutCard.vue';
-  import SchultraegerForm from '@/components/admin/schultraeger/SchultraegerForm.vue';
   import {
     getDirtyState,
     getSchultraegerFieldDefinitions,
     getValidationSchema,
     type SchultraegerFieldDefinitions,
   } from '@/utils/validationSchultraeger';
+  import { useForm, type FormContext, type TypedSchema } from 'vee-validate';
+  import { computed, onMounted, onUnmounted, ref, type ComputedRef, type Ref } from 'vue';
+  import { useI18n, type Composer } from 'vue-i18n';
+  import {
+    onBeforeRouteLeave,
+    useRouter,
+    type NavigationGuardNext,
+    type RouteLocationNormalized,
+    type Router,
+  } from 'vue-router';
+  import { useDisplay } from 'vuetify';
 
   const initialSchultraegerformCache: Ref<string> = ref('');
 
@@ -189,7 +189,6 @@
             :show-button="true"
             :button-text="$t('admin.schultraeger.backToCreateSchultraeger')"
             :button-action="navigateBackToSchultraegerForm"
-            button-class="primary"
           />
         </SchultraegerForm>
       </template>
@@ -208,11 +207,7 @@
           </v-row>
           <v-row class="justify-center">
             <v-col cols="auto">
-              <v-icon
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
+              <SuccessIcon />
             </v-col>
           </v-row>
           <v-row class="justify-center">

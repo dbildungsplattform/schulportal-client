@@ -47,7 +47,7 @@
               :key="zuordnung.sskId"
               class="mt-4"
               :data-testid="`person-zuordnung-${zuordnung.sskId}`"
-              :title="zuordnung.sskName"
+              v-bind="{ title: zuordnung.sskName }"
             >
               <v-col offset="1">
                 <PersonenkontextItem

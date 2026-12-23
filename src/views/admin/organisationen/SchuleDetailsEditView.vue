@@ -146,7 +146,6 @@
           :show-button="true"
           :button-text="$t('admin.schule.edit')"
           :button-action="navigateToSchuleBearbeiten"
-          button-class="primary"
         />
         <SchuleForm
           v-if="organisationStore.currentSchule"

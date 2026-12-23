@@ -92,11 +92,7 @@
         <v-container v-if="bulkOperationStore.currentOperation?.progress === 100">
           <v-row class="justify-center">
             <v-col cols="auto">
-              <v-icon
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
+              <SuccessIcon />
             </v-col>
           </v-row>
           <p class="mt-2 text-center">
@@ -111,12 +107,7 @@
           "
         >
           <v-col cols="auto">
-            <v-icon
-              aria-hidden="true"
-              class="mr-2"
-              icon="mdi-alert-circle-outline"
-              size="small"
-            />
+            <WarningIcon class="mr-2" />
             <span
               class="subtitle-2"
               data-testid="org-unassign-progressing-notice"
@@ -176,7 +167,7 @@
               :disabled="bulkOperationStore.currentOperation?.isRunning"
               class="primary"
               data-testid="org-unassign-submit-button"
-              type="submit"
+              v-bind="{ type: 'submit' }"
               @click="handleOrgUnassign()"
             >
               {{ t('admin.person.bulkUnassignOrganisation.cancelZuordnung') }}

@@ -252,7 +252,7 @@
           hide-details
           :items="kategorien"
           item-value="value"
-          item-text="title"
+          item-title="title"
           :no-data-text="$t('noDataFound')"
           :placeholder="$t('angebot.kategorie')"
           variant="outlined"

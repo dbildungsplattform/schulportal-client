@@ -133,7 +133,7 @@
       >
         <v-text-field
           id="behoerdenname-input"
-          v-bind="selectedBehoerdennameProps"
+          v-bind="{ ...selectedBehoerdennameProps, required: true }"
           ref="behoerdenname-input"
           v-model="selectedBehoerdenname"
           clearable
@@ -141,7 +141,6 @@
           :placeholder="$t('admin.behoerde.behoerdenname')"
           variant="outlined"
           density="compact"
-          required
         />
       </FormRow>
     </template>

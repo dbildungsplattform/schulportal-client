@@ -141,7 +141,6 @@
             :rolleDialogMode="RolleDialogMode.UNASSIGN"
             :show-headline="false"
             :selected-organisation="selectedOrganisationFromFilter"
-            :initial-organisation="props.selectedOrganisationFromFilter"
             :rollen="rolleStore.rollenForPersonenkontextCreation"
             :selected-rolle-props="selectedRolleProps"
             v-model:selected-rolle="selectedRolle"
@@ -161,11 +160,7 @@
         <v-container v-if="bulkOperationStore.currentOperation?.progress === 100">
           <v-row class="justify-center">
             <v-col cols="auto">
-              <v-icon
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
+              <SuccessIcon />
             </v-col>
           </v-row>
           <p class="mt-2 text-center">
@@ -177,12 +172,7 @@
           v-if="bulkOperationStore.currentOperation?.progress < 100"
         >
           <v-col cols="auto">
-            <v-icon
-              aria-hidden="true"
-              class="mr-2"
-              icon="mdi-alert-circle-outline"
-              size="small"
-            />
+            <WarningIcon class="mr-2" />
             <span
               class="subtitle-2"
               data-testid="rolle-unassign-progressing-notice"
@@ -251,7 +241,7 @@
                 :disabled="bulkOperationStore.currentOperation?.isRunning"
                 class="primary"
                 data-testid="rolle-unassign-submit-button"
-                type="submit"
+                v-bind="{ type: 'submit' }"
                 @click="handleRolleUnassign()"
               >
                 {{ t('admin.rolle.bulkRollenzuordnung.unassignRolleZuordnung') }}

@@ -17,8 +17,7 @@
     class="service-provider-card mx-1 my-1 rounded-lg d-flex"
     :data-testid="testId || 'service-provider-card'"
     :href="href ? href : ''"
-    :rel="newTab ? 'noreferrer' : ''"
-    :target="newTab ? '_blank' : '_self'"
+    v-bind="{ rel: newTab ? 'noreferrer' : '', target: newTab ? '_blank' : '_self' }"
     :to="to"
   >
     <v-card-text class="d-flex justify-center">

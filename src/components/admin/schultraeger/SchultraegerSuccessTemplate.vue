@@ -41,11 +41,7 @@
     </v-row>
     <v-row class="justify-center">
       <v-col cols="auto">
-        <v-icon
-          small
-          color="#1EAE9C"
-          icon="mdi-check-circle"
-        />
+        <SuccessIcon />
       </v-col>
     </v-row>
     <v-row class="justify-center">

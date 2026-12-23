@@ -1,6 +1,5 @@
 <template>
   <v-icon
-    small
     class="success-icon"
     icon="mdi-check-circle"
     data-testid="success-icon"

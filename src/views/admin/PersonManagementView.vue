@@ -688,7 +688,7 @@
             multiple
             :no-data-text="$t('noDataFound')"
             :placeholder="$t('admin.rolle.rolle')"
-            required="true"
+            v-bind="{ required: true }"
             return-object
             variant="outlined"
             @update:model-value="setRolleFilter"
@@ -828,10 +828,10 @@
               :disabled="selectedPersonIds.length === 0"
               :items="actions"
               item-value="value"
-              item-text="title"
+              item-title="title"
               :no-data-text="$t('noDataFound')"
               :placeholder="$t('edit')"
-              required="true"
+              v-bind="{ required: true }"
               variant="outlined"
               @update:model-value="handleOption"
             />

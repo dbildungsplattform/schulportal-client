@@ -90,7 +90,6 @@
                   :src="sponsor.src"
                   :alt="sponsor.alt"
                   width="220"
-                  contain
                   class="sponsor-logo"
                 />
               </a>
