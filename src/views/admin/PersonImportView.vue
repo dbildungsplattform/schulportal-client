@@ -10,6 +10,7 @@
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
   import FormRow from '@/components/form/FormRow.vue';
   import FormWrapper from '@/components/form/FormWrapper.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useOrganisationSelection } from '@/composables/useOrganisationSelection';
   import { ImportStore, useImportStore } from '@/stores/ImportStore';

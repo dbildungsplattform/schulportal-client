@@ -2,6 +2,7 @@
   import SchultraegerForm from '@/components/admin/schultraeger/SchultraegerForm.vue';
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import {
     OrganisationsTyp,
     useOrganisationStore,

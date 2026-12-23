@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import { type Ref } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { useDisplay } from 'vuetify';
