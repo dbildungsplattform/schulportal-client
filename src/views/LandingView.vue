@@ -3,10 +3,7 @@
 </script>
 
 <template>
-  <v-container
-    fill-height
-    fluid
-  >
+  <v-container fluid>
     <v-row class="justify-center">
       <v-col
         cols="12"

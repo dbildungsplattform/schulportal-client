@@ -28,7 +28,7 @@
     cols="12"
     :md="props.pendingOperation ? '12' : '7'"
     :data-testid="`person-zuordnung-${zuordnung.sskId}`"
-    :title="zuordnung.sskName"
+    v-bind="{ title: zuordnung.sskName }"
     class="py-0 d-flex align-items-center"
   >
     <template v-if="!props.pendingOperation">

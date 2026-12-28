@@ -43,7 +43,7 @@
     :persistent-hint="passwordCopied"
     readonly
     :type="showPassword ? 'text' : 'password'"
-    :value="password"
+    :model-value="password"
     variant="outlined"
   >
     <template #append-inner>

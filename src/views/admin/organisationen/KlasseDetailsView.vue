@@ -291,7 +291,6 @@
                         :klassen-id="organisationStore.currentKlasse?.id || ''"
                         :schulname="organisationStore.currentOrganisation.name || ''"
                         :is-loading="organisationStore.loading"
-                        :use-icon-activator="false"
                         @on-delete-klasse="deleteKlasseById(currentKlasseId)"
                         @on-close="navigateToKlasseManagement"
                       />

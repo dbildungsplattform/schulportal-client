@@ -13,6 +13,7 @@ import OrganisationUnassign from './OrganisationUnassign.vue';
 
 let wrapper: VueWrapper | null = null;
 let router: Router;
+let resetStateSpy: MockInstance<BulkOperationStore['resetState']>;
 const bulkOperationStore: BulkOperationStore = useBulkOperationStore();
 
 type Props = {
@@ -57,6 +58,12 @@ beforeEach(async () => {
   await router.isReady();
   bulkOperationStore.$reset();
   vi.restoreAllMocks();
+  resetStateSpy = vi.spyOn(bulkOperationStore, 'resetState');
+});
+
+afterEach((): void => {
+  wrapper?.unmount();
+  wrapper = null;
 });
 
 describe('OrganisationUnassign', () => {
@@ -76,41 +83,53 @@ describe('OrganisationUnassign', () => {
     }
   });
 
-  test('displays confirmation form and trigger submit', async () => {
+  test('should submit the selected people and close after successful unassignment', async () => {
+    const operation: BulkOperationStore['currentOperation'] = bulkOperationStore.currentOperation;
+    const unassignSpy: MockInstance = vi
+      .spyOn(bulkOperationStore, 'bulkUnassignPersonenFromOrg')
+      .mockImplementation((): Promise<void> => {
+        operation!.progress = 100;
+        return Promise.resolve();
+      });
     wrapper = mountComponent();
-    const submitButton: Element | null = document.body.querySelector('[data-testid="org-unassign-submit-button"]');
-    expect(submitButton).not.toBeNull();
-    await nextTick();
 
-    const unassignPersonenkontexteSpy: MockInstance = vi.spyOn(bulkOperationStore, 'bulkUnassignPersonenFromOrg');
-
-    if (submitButton) {
-      submitButton.dispatchEvent(new Event('click'));
-    }
-
+    document.body.querySelector<HTMLButtonElement>('[data-testid="org-unassign-submit-button"]')!.click();
     await flushPromises();
-    expect(unassignPersonenkontexteSpy).toHaveBeenCalledTimes(1);
+
+    expect(unassignSpy).toHaveBeenCalledExactlyOnceWith(schule.id, [person.id]);
+    expect(document.body.querySelector('[data-testid="person-bulk-error-layout-card"]')).toBeNull();
+    document.body.querySelector<HTMLButtonElement>('[data-testid="org-unassign-close-button"]')!.click();
+    await flushPromises();
+
+    expect(wrapper.emitted('update:dialogExit')).toEqual([[true]]);
+    expect(resetStateSpy).toHaveBeenCalledOnce();
   });
 
-  test('displays confirmation form and trigger submit with errors', async () => {
+  test('should list the affected person and finish when the error dialog is dismissed', async () => {
+    const operation: BulkOperationStore['currentOperation'] = bulkOperationStore.currentOperation;
+    vi.spyOn(bulkOperationStore, 'bulkUnassignPersonenFromOrg').mockImplementation((): Promise<void> => {
+      operation!.errors.set(person.id, 'UNSPECIFIED_ERROR');
+      operation!.progress = 100;
+      return Promise.resolve();
+    });
     wrapper = mountComponent();
-    await nextTick();
 
-    const submitButton: Element | null = document.body.querySelector('[data-testid="org-unassign-submit-button"]');
-    expect(submitButton).not.toBeNull();
-    await nextTick();
-
-    const unassignPersonenkontexteSpy: MockInstance = vi.spyOn(bulkOperationStore, 'bulkUnassignPersonenFromOrg');
-
-    if (submitButton) {
-      submitButton.dispatchEvent(new Event('click'));
-    }
-
+    document.body.querySelector<HTMLButtonElement>('[data-testid="org-unassign-submit-button"]')!.click();
     await flushPromises();
-    expect(unassignPersonenkontexteSpy).toHaveBeenCalledTimes(1);
 
-    const errorDialog: Element | null = document.body.querySelector('.v-dialog');
-    expect(errorDialog).not.toBeNull();
+    const errorEntry: Element | null = document.body.querySelector(
+      '[data-testid="person-bulk-error-error-list-item-0"]',
+    );
+    expect(errorEntry?.textContent).toContain(`${person.name.vorname} ${person.name.familienname}`);
+    expect(wrapper.emitted('update:dialogExit')).toBeUndefined();
+
+    document.body.querySelector<HTMLButtonElement>('[data-testid="person-bulk-error-discard-button"]')!.click();
+    await flushPromises();
+    document.body.querySelector<HTMLButtonElement>('[data-testid="confirm-close-bulk-error-dialog-button"]')!.click();
+    await flushPromises();
+
+    expect(wrapper.emitted('update:dialogExit')).toEqual([[true]]);
+    expect(resetStateSpy).toHaveBeenCalledOnce();
   });
 
   test('cancel button closes dialog and resets store', async () => {
@@ -123,7 +142,7 @@ describe('OrganisationUnassign', () => {
     await flushPromises();
 
     expect(wrapper.emitted('update:dialogExit')).toEqual([[false]]);
-    expect(bulkOperationStore.currentOperation?.progress).toEqual(0);
+    expect(resetStateSpy).toHaveBeenCalledOnce();
   });
 
   test('shows progressbar when unassigning', async () => {
@@ -135,17 +154,5 @@ describe('OrganisationUnassign', () => {
 
     const progressBar: Element | null = document.body.querySelector('[data-testid="org-unassign-progressbar"]');
     expect(progressBar).not.toBeNull();
-  });
-
-  test('shows error dialog when showErrorDialog is true', async () => {
-    await nextTick();
-
-    // Manually set showErrorDialog to true
-    (wrapper?.vm as unknown as { showErrorDialog: boolean }).showErrorDialog = true;
-
-    await nextTick();
-
-    const errorDialog: VueWrapper | undefined = wrapper?.findComponent({ name: 'PersonBulkError' });
-    expect(errorDialog?.exists()).toBe(true);
   });
 });

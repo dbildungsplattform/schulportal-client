@@ -1,5 +1,6 @@
 import routes from '@/router/routes';
 import { useBulkOperationStore, type BulkOperationStore } from '@/stores/BulkOperationStore';
+import { OperationType } from '@/stores/types/bulkOperationTypes';
 import type { PersonWithZuordnungen } from '@/stores/types/PersonWithZuordnungen';
 import { flushPromises, mount, VueWrapper } from '@vue/test-utils';
 import { DoFactory } from 'test/DoFactory';
@@ -79,6 +80,34 @@ describe('PersonBulkDelete', () => {
 
     await flushPromises();
     expect(bulkPersonenDeleteSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test('should show the translated success message only after deletion completes successfully', async (): Promise<void> => {
+    bulkOperationStore.currentOperation = {
+      type: OperationType.DELETE_PERSON,
+      isRunning: true,
+      progress: 50,
+      complete: false,
+      errors: new Map(),
+      data: new Map(),
+    };
+    await flushPromises();
+
+    const successSelector: string = '[data-testid="person-delete-success-text"]';
+    expect(document.body.querySelector(successSelector)).toBeNull();
+
+    bulkOperationStore.currentOperation = {
+      ...bulkOperationStore.currentOperation,
+      isRunning: false,
+      progress: 100,
+      complete: true,
+      successMessage: 'admin.person.deletePersonBulkSuccessMessage',
+    };
+    await nextTick();
+
+    expect(document.body.querySelector(successSelector)?.textContent?.trim()).toBe(
+      'Die Benutzer wurden erfolgreich gelöscht.',
+    );
   });
 
   test('renders form and triggers submit with errors', async () => {

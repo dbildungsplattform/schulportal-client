@@ -234,13 +234,12 @@
           <v-text-field
             id="vorname-input"
             ref="vorname-input"
-            v-bind="vornameProps"
+            v-bind="{ ...vornameProps, required: true }"
             v-model="vorname"
             clearable
             data-testid="vorname-input"
             density="compact"
             :placeholder="$t('person.enterFirstName')"
-            required="true"
             variant="outlined"
           />
         </FormRow>
@@ -253,13 +252,12 @@
           <v-text-field
             id="familienname-input"
             ref="familienname-input"
-            v-bind="familiennameProps"
+            v-bind="{ ...familiennameProps, required: true }"
             v-model="familienname"
             clearable
             data-testid="familienname-input"
             density="compact"
             :placeholder="$t('person.enterLastName')"
-            required="true"
             variant="outlined"
           />
         </FormRow>

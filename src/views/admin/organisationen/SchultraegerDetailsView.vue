@@ -186,7 +186,6 @@
             :show-button="true"
             :button-text="$t('admin.schultraeger.backToSchultraeger')"
             :button-action="navigateBackToSchultraegerDetails"
-            button-class="primary"
           />
         </SchultraegerForm>
 

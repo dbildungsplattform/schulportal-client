@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
+  import WarningIcon from '@/components/icons/WarningIcon.vue';
   import { useBulkErrors, type BulkErrorList } from '@/composables/useBulkErrors';
   import { useBulkOperationStore, type BulkOperationStore } from '@/stores/BulkOperationStore';
   import { type Organisation } from '@/stores/OrganisationStore';
@@ -92,11 +94,7 @@
         <v-container v-if="bulkOperationStore.currentOperation?.progress === 100">
           <v-row class="justify-center">
             <v-col cols="auto">
-              <v-icon
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
+              <SuccessIcon />
             </v-col>
           </v-row>
           <p class="mt-2 text-center">
@@ -111,12 +109,7 @@
           "
         >
           <v-col cols="auto">
-            <v-icon
-              aria-hidden="true"
-              class="mr-2"
-              icon="mdi-alert-circle-outline"
-              size="small"
-            />
+            <WarningIcon class="mr-2" />
             <span
               class="subtitle-2"
               data-testid="org-unassign-progressing-notice"
@@ -176,7 +169,7 @@
               :disabled="bulkOperationStore.currentOperation?.isRunning"
               class="primary"
               data-testid="org-unassign-submit-button"
-              type="submit"
+              v-bind="{ type: 'submit' }"
               @click="handleOrgUnassign()"
             >
               {{ t('admin.person.bulkUnassignOrganisation.cancelZuordnung') }}

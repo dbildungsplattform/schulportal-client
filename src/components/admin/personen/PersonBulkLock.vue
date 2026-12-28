@@ -92,7 +92,7 @@
       >
         <v-row class="justify-center">
           <v-col
-            :id="confirmationId"
+            v-bind="{ id: confirmationId }"
             cols="12"
             class="text-body bold text-center"
             data-testid="person-bulk-lock-confirmation-text"
@@ -122,7 +122,7 @@
             cols="12"
             class="text-center subtitle-2"
             data-testid="person-bulk-lock-progress-notice"
-            role="status"
+            v-bind="{ role: 'status' }"
           >
             <v-icon
               icon="mdi-alert-circle-outline"

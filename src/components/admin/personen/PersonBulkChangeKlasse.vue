@@ -2,6 +2,8 @@
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
   import KlassenFilter from '@/components/filter/KlassenFilter.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
+  import WarningIcon from '@/components/icons/WarningIcon.vue';
   import { type BulkErrorList, useBulkErrors } from '@/composables/useBulkErrors';
   import { type BulkOperationStore, useBulkOperationStore } from '@/stores/BulkOperationStore';
   import { Organisation } from '@/stores/OrganisationStore';
@@ -107,7 +109,7 @@
             >
               <label
                 for="bulk-change-klasse-select"
-                :required="true"
+                :data-required="true"
               >
                 {{ t('admin.person.bulkChangeKlasse.nextKlasse') }}
               </label>
@@ -131,19 +133,11 @@
         <template v-else>
           <v-row class="justify-center">
             <v-col cols="auto">
-              <v-icon
+              <WarningIcon
                 v-if="state === State.PROGRESSING"
-                aria-hidden="true"
                 class="mr-2"
-                icon="mdi-alert-circle-outline"
-                size="small"
               />
-              <v-icon
-                v-if="state === State.FINISHED"
-                small
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-              />
+              <SuccessIcon v-if="state === State.FINISHED" />
               <span
                 v-if="state === State.PROGRESSING"
                 class="subtitle-2"

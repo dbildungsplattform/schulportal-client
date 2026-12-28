@@ -123,8 +123,7 @@
       data-testid="faq-link"
       :title="$t('nav.faq')"
       href="https://medienberatung.iqsh.de/faq-administration-schulportal-sh.html"
-      rel="noopener noreferrer"
-      target="_blank"
+      v-bind="{ rel: 'noopener noreferrer', target: '_blank' }"
     >
       <template #prepend>
         <v-icon

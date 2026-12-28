@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import BulkErrorDialog from '@/components/dialog/BulkErrorDialog.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import { buildCSV, download } from '@/utils/file';
   import { ref, type Ref } from 'vue';
   import { useI18n, type Composer } from 'vue-i18n';
@@ -89,11 +90,7 @@
     <template v-if="props.bulkOperationName === t('admin.person.resetPassword') && props.passwords">
       <v-row class="my-4 justify-center">
         <v-col cols="auto">
-          <v-icon
-            small
-            color="#1EAE9C"
-            icon="mdi-check-circle"
-          />
+          <SuccessIcon />
         </v-col>
       </v-row>
       <p class="mt-2 text-center">

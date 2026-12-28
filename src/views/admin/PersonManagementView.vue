@@ -683,6 +683,7 @@
             item-title="name"
             :allow-multiple-select="true"
             :placeholder="$t('admin.rolle.rolle')"
+            v-bind="{ required: true }"
             @update:model-value="setRolleFilter"
             @update:focused="handleFocusChange"
           >
@@ -803,10 +804,10 @@
               :disabled="selectedPersonIds.length === 0"
               :items="actions"
               item-value="value"
-              item-text="title"
+              item-title="title"
               :no-data-text="$t('noDataFound')"
               :placeholder="$t('edit')"
-              required="true"
+              v-bind="{ required: true }"
               variant="outlined"
               @update:model-value="handleOption"
             />

@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import PersonBulkError from '@/components/admin/personen/PersonBulkError.vue';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
+  import WarningIcon from '@/components/icons/WarningIcon.vue';
   import { useBulkErrors, type BulkErrorList } from '@/composables/useBulkErrors';
   import { useBulkOperationStore, type BulkOperationStore } from '@/stores/BulkOperationStore';
   import { usePersonStore, type PersonStore } from '@/stores/PersonStore';
@@ -156,19 +158,11 @@
       >
         <v-row class="align-center justify-center">
           <v-col cols="auto">
-            <v-icon
+            <WarningIcon
               v-if="progressState === State.PROGRESSING"
-              aria-hidden="true"
               class="mr-2"
-              icon="mdi-alert-circle-outline"
-              size="small"
             />
-            <v-icon
-              v-if="progressState === State.FINISHED"
-              small
-              color="#1EAE9C"
-              icon="mdi-check-circle"
-            />
+            <SuccessIcon v-if="progressState === State.FINISHED" />
             <span
               v-if="progressState === State.PROGRESSING"
               class="subtitle-2"
@@ -244,7 +238,7 @@
               :disabled="bulkOperationStore.currentOperation?.isRunning"
               class="primary"
               data-testid="password-reset-submit-button"
-              type="submit"
+              v-bind="{ type: 'submit' }"
               @click="handleResetPassword()"
             >
               {{ t('admin.person.resetPassword') }}

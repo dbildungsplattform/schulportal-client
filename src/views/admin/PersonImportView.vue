@@ -5,6 +5,7 @@
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
   import FormRow from '@/components/form/FormRow.vue';
   import FormWrapper from '@/components/form/FormWrapper.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import Autocomplete from '@/components/ui/autocomplete/Autocomplete.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useOrganisationSelection } from '@/composables/useOrganisationSelection';
@@ -415,12 +416,7 @@
         <v-container>
           <v-row class="justify-center">
             <v-col cols="auto">
-              <v-icon
-                aria-hidden="true"
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-                small
-              />
+              <SuccessIcon />
             </v-col>
           </v-row>
           <v-row class="justify-center">
@@ -554,12 +550,7 @@
           <v-container>
             <v-row class="justify-center">
               <v-col cols="auto">
-                <v-icon
-                  aria-hidden="true"
-                  color="#1EAE9C"
-                  icon="mdi-check-circle"
-                  small
-                />
+                <SuccessIcon />
               </v-col>
             </v-row>
             <v-row class="justify-center">
@@ -636,7 +627,7 @@
               ref="rolle-select"
               v-model="selectedRolleSelection"
               v-model:search="searchInput"
-              :selected-items-props="selectedRolleProps"
+              v-bind="{ ...selectedRolleProps, required: true }"
               test-id="rolle-select"
               :allow-multiple-select="false"
               :items="lernRollen"
@@ -657,13 +648,12 @@
           >
             <v-file-input
               v-model="selectedFile"
-              accept=".csv"
               data-testid="file-input"
               :label="$t('admin.import.selectOrDropFile')"
               prepend-icon=""
               prepend-inner-icon="mdi-paperclip"
               variant="outlined"
-              v-bind="selectedFilesProps"
+              v-bind="{ accept: '.csv', ...selectedFilesProps }"
             />
           </FormRow>
         </template>

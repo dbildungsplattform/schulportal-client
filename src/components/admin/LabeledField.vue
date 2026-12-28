@@ -39,7 +39,6 @@
           v-else
           alt="schulportal-logo"
           :src="defaultLogoSrc"
-          contain
           max-width="30"
         />
       </template>

@@ -241,7 +241,6 @@
           :show-button="true"
           :button-text="$t(props.id ? 'admin.behoerde.edit' : 'admin.behoerde.backToCreateBehoerde')"
           :button-action="navigateBackToBehoerdeForm"
-          button-class="primary"
         />
         <BehoerdeForm
           v-if="isZustaendigkeitsbereichLoaded && (props.id || !organisationStore.errorCode)"

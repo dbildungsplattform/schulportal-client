@@ -319,8 +319,6 @@
           }"
           :show-to-service-provider-details-button="true"
           :to-service-provider-details-button-text="$t('angebot.toServiceProviderDetails')"
-          :showBackButton="true"
-          :showCreateAnotherButton="true"
           toServiceProviderDetailsButtonTestId="to-service-provider-details-button"
           @toServiceProviderDetails="navigateToServiceProviderDetails"
         />

@@ -65,7 +65,6 @@
         >
           <i18n-t
             keypath="admin.person.twoFactorAuthentication.errors.softwareTokenInitError"
-            for="admin.person.twoFactorAuthentication.errors.iqshHelpdesk"
             tag="label"
           >
             <a

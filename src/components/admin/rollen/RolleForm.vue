@@ -84,7 +84,6 @@
           :includeAll="true"
           :multiple="false"
           :selectedSchulen="selectedOrganisation ?? undefined"
-          :error="selectedAdministrationsebeneProps?.error"
           ref="schulenFilter"
           storeKey="rolle-form"
           :placeholderText="$t('admin.administrationsebene.assignAdministrationsebene')"
@@ -108,7 +107,7 @@
         <v-select
           id="rollenart-select"
           ref="rollenart-select"
-          v-bind="selectedRollenArtProps"
+          v-bind="{ ...selectedRollenArtProps, required: true }"
           v-model="selectedRollenArt"
           clearable
           data-testid="rollenart-select"
@@ -116,10 +115,9 @@
           :disabled="readonly"
           :items="translatedRollenarten"
           item-value="value"
-          item-text="title"
+          item-title="title"
           :no-data-text="$t('noDataFound')"
           :placeholder="$t('admin.rolle.selectRollenart')"
-          required="true"
           variant="outlined"
         />
       </FormRow>
@@ -138,14 +136,13 @@
           <v-text-field
             id="rollenname-input"
             ref="rollenname-input"
-            v-bind="selectedRollenNameProps"
+            v-bind="{ ...selectedRollenNameProps, required: true }"
             v-model="selectedRollenName"
             clearable
             data-testid="rollenname-input"
             density="compact"
             :disabled="!isEditActive"
             :placeholder="$t('admin.rolle.enterRollenname')"
-            required="true"
             variant="outlined"
           />
         </FormRow>
@@ -171,7 +168,7 @@
             :disabled="!isEditActive"
             :items="translatedMerkmale"
             item-value="value"
-            item-text="title"
+            item-title="title"
             multiple
             :no-data-text="$t('noDataFound')"
             :placeholder="isEditActive ? $t('admin.rolle.selectMerkmale') : '---'"
@@ -201,7 +198,7 @@
             :disabled="!isEditActive"
             :items="serviceProviders"
             item-value="value"
-            item-text="title"
+            item-title="title"
             multiple
             :no-data-text="$t('noDataFound')"
             :placeholder="isEditActive ? $t('admin.serviceProvider.selectServiceProvider') : '---'"
@@ -232,7 +229,7 @@
             :disabled="!isEditActive"
             :items="translatedSystemrechte"
             item-value="value"
-            item-text="title"
+            item-title="title"
             multiple
             :no-data-text="$t('noDataFound')"
             :placeholder="isEditActive ? $t('admin.rolle.selectSystemrechte') : '---'"

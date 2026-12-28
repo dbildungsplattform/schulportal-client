@@ -4,7 +4,12 @@ import { nextTick } from 'vue';
 import { createRouter, createWebHistory, RouterView, type Router } from 'vue-router';
 import { VDialog } from 'vuetify/components';
 
-import { EmailAddressStatus, ServiceProviderSystem, type OrganisationResponse } from '@/api-client/generated';
+import {
+  EmailAddressStatus,
+  PersonLockOccasion,
+  ServiceProviderSystem,
+  type OrganisationResponse,
+} from '@/api-client/generated';
 import routes from '@/router/routes';
 import { useAuthStore, type AuthStore, type PersonenkontextRolleFields, type UserInfo } from '@/stores/AuthStore';
 import { useConfigStore, type ConfigStore } from '@/stores/ConfigStore';
@@ -954,6 +959,34 @@ describe('PersonDetailsView', () => {
       expect(personStore.lockPerson).toHaveBeenCalledExactlyOnceWith(mockPerson.person.id, {
         lock: true,
         locked_by: mockCurrentUser.personenkontexte?.[0]?.organisation.id,
+        locked_until: undefined,
+      });
+    });
+  });
+
+  test('it removes the manual lock when a Kopers lock also exists', async () => {
+    const { personStore, wrapper, mockPerson }: PersonDetailsSetup = await setup();
+    const manualLock: UserLock = DoFactory.getUserLock({
+      lockOccasion: PersonLockOccasion.ManuellGesperrt,
+      lockedUntil: undefined,
+    });
+    personStore.currentPerson!.person.isLocked = true;
+    personStore.currentPerson!.person.userLock = [
+      DoFactory.getUserLock({ lockOccasion: PersonLockOccasion.KopersGesperrt }),
+      manualLock,
+    ];
+    await nextTick();
+
+    await wrapper.get('[data-testid="open-lock-dialog-button"]').trigger('click');
+    const lockUserButton: HTMLButtonElement | null = document.querySelector('[data-testid="lock-user-button"]');
+    expect(lockUserButton?.disabled).toBe(false);
+    lockUserButton?.click();
+    await flushPromises();
+
+    await vi.waitFor((): void => {
+      expect(personStore.lockPerson).toHaveBeenCalledExactlyOnceWith(mockPerson.person.id, {
+        lock: false,
+        locked_by: manualLock.lockedBy,
         locked_until: undefined,
       });
     });

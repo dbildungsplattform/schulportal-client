@@ -230,7 +230,7 @@
           <div v-if="serviceProviderStore.currentServiceProvider">
             <v-row
               class="mt-2"
-              id="service-provider-info-row"
+              v-bind="{ id: 'service-provider-info-row' }"
             >
               <v-col class="pl-16">
                 <v-row>
@@ -410,7 +410,7 @@
                       >{{ t('none') }}</span
                     >
                     <v-chip
-                      else
+                      v-else
                       v-for="rolle in serviceProviderStore.currentServiceProvider.rollen"
                       :key="rolle.id"
                       class="ma-1"
@@ -564,6 +564,7 @@
                             item-title="name"
                             :placeholder="$t('admin.rolle.rolle')"
                             :hide-details="true"
+                            v-bind="{ required: true }"
                             @update:model-value="fetchRollenerweiterungen"
                           >
                             <template #prepend-item>
