@@ -16,6 +16,7 @@
     required?: boolean;
     selectedItemsProps?: BaseFieldProps & { error: boolean; 'error-messages': Array<string> };
     testId: string;
+    chips?: boolean;
   };
   type Emits = {
     (e: 'clearSelectedItems'): void;
@@ -24,7 +25,11 @@
 
   const emits: Emits = defineEmits<Emits>();
 
-  const props: Props = withDefaults(defineProps<Props>(), { highlightOnSelection: false, required: false });
+  const props: Props = withDefaults(defineProps<Props>(), {
+    highlightOnSelection: false,
+    required: false,
+    chips: false,
+  });
   const selectedItems: Ref<VuetifySelection> = defineModel<VuetifySelection>({ required: true });
   const search: Ref<string> = defineModel<string>('search', { required: true });
   type VuetifySelection = M extends true ? readonly Item[] : Item | null;
@@ -71,7 +76,7 @@
 <template>
   <v-autocomplete
     :id="props.id"
-    v-bind="props.selectedItemsProps"
+    v-bind="{ ...props.selectedItemsProps, required: props.required }"
     :model-value="autocompleteSelection"
     v-model:search="search"
     :class="{
@@ -89,12 +94,12 @@
     :multiple="props.allowMultipleSelect"
     :no-data-text="$t('noDataFound')"
     :placeholder="props.placeholder"
-    :required="props.required"
     variant="outlined"
     :hide-details="props.hideDetails"
     @click:clear="emits('clearSelectedItems')"
     @update:focused="emits('update:focused', $event)"
     @update:model-value="handleSelectionChanged"
+    :chips="props.chips"
   >
     <template
       v-if="$slots['prepend-item']"
