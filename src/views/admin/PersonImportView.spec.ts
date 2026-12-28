@@ -1,5 +1,5 @@
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount, VueWrapper } from '@vue/test-utils';
-import { expect, test, type Mock, type MockInstance } from 'vitest';
+import { expect, test, type MockInstance } from 'vitest';
 import { nextTick, type Component } from 'vue';
 import { createRouter, createWebHistory, type Router } from 'vue-router';
 
@@ -7,51 +7,31 @@ import { ImportDataItemStatus, type ImportResultResponse, type ImportUploadRespo
 import routes from '@/router/routes';
 import { useImportStore, type ImportStore } from '@/stores/ImportStore';
 import { useOrganisationStore, type Organisation, type OrganisationStore } from '@/stores/OrganisationStore';
-import { RollenArt, useRolleStore, type RolleStore } from '@/stores/RolleStore';
+import { RollenArt, useRolleStore, type RolleStore, type RolleWithServiceProvidersResponse } from '@/stores/RolleStore';
 import { DoFactory } from 'test/DoFactory';
 import PersonImportView from './PersonImportView.vue';
 
 enableAutoUnmount(afterEach);
 
-let wrapper: VueWrapper | null = null;
-let router: Router;
+type Setup = {
+  wrapper: VueWrapper<InstanceType<typeof PersonImportView>>;
+  router: Router;
+  importStore: ImportStore;
+  rolleStore: RolleStore;
+  schule: Organisation;
+  selectSchule: (value: string) => Promise<ReturnType<VueWrapper['findComponent']>>;
+  findRolleAutocomplete: () => VueWrapper;
+  getLernRolle: () => RolleWithServiceProvidersResponse;
+};
 
-const importStore: ImportStore = useImportStore();
-const organisationStore: OrganisationStore = useOrganisationStore();
-const rolleStore: RolleStore = useRolleStore();
-
-const schule: Organisation = DoFactory.getSchule();
-organisationStore.organisationenFilters.set('', {
-  total: 1,
-  loading: false,
-  filterResult: [schule, DoFactory.getSchule()],
-});
-
-rolleStore.allRollen = [
-  DoFactory.getRolleWithServiceProviders({
-    rollenart: RollenArt.Lehr,
-  }),
-  DoFactory.getRolleWithServiceProviders({
-    rollenart: RollenArt.Lern,
-  }),
-];
-
-async function selectSchule(value: string): Promise<ReturnType<VueWrapper['findComponent']> | undefined> {
-  const schuleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = wrapper
-    ?.findComponent({ ref: 'schulFilter' })
-    .findComponent('[data-testid="person-import-schule-select"]');
-  await schuleAutocomplete?.setValue(DoFactory.getSchule({ id: value }));
-  return schuleAutocomplete;
-}
-
-beforeEach(async () => {
+async function setup(): Promise<Setup> {
   document.body.innerHTML = `
     <div>
       <div id="app"></div>
     </div>
   `;
 
-  router = createRouter({
+  const router: Router = createRouter({
     history: createWebHistory(),
     routes,
   });
@@ -59,7 +39,18 @@ beforeEach(async () => {
   router.push('/');
   await router.isReady();
 
-  wrapper = mount(PersonImportView, {
+  const importStore: ImportStore = useImportStore();
+  const organisationStore: OrganisationStore = useOrganisationStore();
+  const rolleStore: RolleStore = useRolleStore();
+  const schule: Organisation = DoFactory.getSchule();
+  importStore.$reset();
+  vi.resetAllMocks();
+  organisationStore.organisationenFilters.set('', {
+    total: 1,
+    loading: false,
+    filterResult: [schule, DoFactory.getSchule()],
+  });
+  const wrapper: VueWrapper<InstanceType<typeof PersonImportView>> = mount(PersonImportView, {
     attachTo: document.getElementById('app') || '',
     global: {
       components: {
@@ -68,13 +59,36 @@ beforeEach(async () => {
       plugins: [router],
     },
   });
-
-  importStore.$reset();
-  vi.resetAllMocks();
-});
+  rolleStore.allRollen = [
+    DoFactory.getRolleWithServiceProviders({
+      rollenart: RollenArt.Lehr,
+    }),
+    DoFactory.getRolleWithServiceProviders({
+      rollenart: RollenArt.Lern,
+    }),
+  ];
+  await flushPromises();
+  async function selectSchule(value: string): Promise<ReturnType<VueWrapper['findComponent']>> {
+    const schuleAutocomplete: ReturnType<VueWrapper['findComponent']> = wrapper
+      .findComponent({ ref: 'schulFilter' })
+      .findComponent('[data-testid="person-import-schule-select"]');
+    await schuleAutocomplete.setValue(DoFactory.getSchule({ id: value }));
+    return schuleAutocomplete;
+  }
+  function findRolleAutocomplete(): VueWrapper {
+    return wrapper.findComponent({ name: 'UiAutocomplete' }).findComponent({ name: 'v-autocomplete' });
+  }
+  function getLernRolle(): RolleWithServiceProvidersResponse {
+    return rolleStore.allRollen.find(
+      (item: RolleWithServiceProvidersResponse): boolean => item.rollenart === RollenArt.Lern,
+    )!;
+  }
+  return { wrapper, router, importStore, rolleStore, schule, selectSchule, findRolleAutocomplete, getLernRolle };
+}
 
 describe('PersonImportView', () => {
-  test('it renders the person import view', () => {
+  test('it renders the person import view', async () => {
+    const { wrapper }: Setup = await setup();
     expect(wrapper?.find('[data-testid="person-import-headline"]').isVisible()).toBe(true);
     expect(wrapper?.find('[data-testid="person-import-schule-select"]').isVisible()).toBe(true);
     expect(wrapper?.find('[data-testid="rolle-select"]').isVisible()).toBe(true);
@@ -82,6 +96,7 @@ describe('PersonImportView', () => {
   });
 
   test('it shows validation messages', async () => {
+    const { wrapper }: Setup = await setup();
     expect(wrapper?.find('#person-import-schule-select-messages').text()).toBe('');
     expect(wrapper?.find('#rolle-select-messages').text()).toBe('');
     expect(wrapper?.find('[data-testid="file-input"]').text()).not.toContain('Eine CSV-Datei muss ausgewählt werden.');
@@ -98,12 +113,11 @@ describe('PersonImportView', () => {
   });
 
   test('it clears selects', async () => {
+    const { wrapper, schule, selectSchule, findRolleAutocomplete, getLernRolle }: Setup = await setup();
     const schuleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = await selectSchule(schule.id);
 
-    const rolleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = wrapper?.findComponent({
-      ref: 'rolle-select',
-    });
-    rolleAutocomplete?.setValue('SuS');
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
+    await rolleAutocomplete.setValue(getLernRolle());
     await nextTick();
 
     schuleAutocomplete?.find('.v-field__clearable').trigger('click');
@@ -114,6 +128,7 @@ describe('PersonImportView', () => {
   });
 
   test('it shows validation messages', async () => {
+    const { wrapper }: Setup = await setup();
     expect(wrapper?.find('#person-import-schule-select-messages').text()).toBe('');
     expect(wrapper?.find('#rolle-select-messages').text()).toBe('');
     expect(wrapper?.find('[data-testid="file-input"]').text()).not.toContain('Eine CSV-Datei muss ausgewählt werden.');
@@ -130,6 +145,7 @@ describe('PersonImportView', () => {
   });
 
   test('it uploads a file', async () => {
+    const { wrapper, importStore }: Setup = await setup();
     const mockFile: File = new File([''], 'personen.csv', { type: 'text/csv' });
     const fileInput: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="file-input"] input');
 
@@ -155,6 +171,7 @@ describe('PersonImportView', () => {
   });
 
   test('it shows invalid data', async () => {
+    const { wrapper, importStore }: Setup = await setup();
     const uploadResponse: ImportUploadResponse = (importStore.uploadResponse = {
       importvorgangId: '1234567890',
       isValid: false,
@@ -186,6 +203,7 @@ describe('PersonImportView', () => {
   });
 
   test('it executes the import and returns to form', async () => {
+    const { wrapper, importStore }: Setup = await setup();
     const mockFile: File = new File([''], 'personen.csv', { type: 'text/csv' });
     const fileInput: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="file-input"] input');
     importStore.executePersonenImport = vi.fn();
@@ -232,6 +250,7 @@ describe('PersonImportView', () => {
   });
 
   test('it cancels the import and returns to form', async () => {
+    const { wrapper, importStore }: Setup = await setup();
     const mockFile: File = new File([''], 'personen.csv', { type: 'text/csv' });
     const fileInput: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="file-input"] input');
     importStore.executePersonenImport = vi.fn();
@@ -280,6 +299,7 @@ describe('PersonImportView', () => {
   });
 
   test('it downloads an imported file through the download all button', async () => {
+    const { wrapper, importStore }: Setup = await setup();
     importStore.importResponse = {
       importvorgandId: '1',
       rollenname: 'itslearning-Schulbegleitung',
@@ -323,6 +343,7 @@ describe('PersonImportView', () => {
   });
 
   test('it downloads an imported file with only successful users through the download all button', async () => {
+    const { wrapper, importStore }: Setup = await setup();
     importStore.importResponse = {
       importvorgandId: '1',
       rollenname: 'itslearning-Schulbegleitung',
@@ -358,6 +379,7 @@ describe('PersonImportView', () => {
   });
 
   test('it downloads an imported file with only failed users through the download all button', async () => {
+    const { wrapper, importStore }: Setup = await setup();
     importStore.importResponse = {
       importvorgandId: '1',
       rollenname: 'itslearning-Schulbegleitung',
@@ -385,6 +407,7 @@ describe('PersonImportView', () => {
   });
 
   test('it does not duplicate rows when a page request fails during download', async () => {
+    const { wrapper, importStore }: Setup = await setup();
     vi.useFakeTimers();
 
     importStore.uploadResponse = {
@@ -466,6 +489,7 @@ describe('PersonImportView', () => {
   });
 
   test('it shows loading bar', async () => {
+    const { wrapper, importStore }: Setup = await setup();
     importStore.importProgress = 5;
     importStore.errorCode = null;
     await flushPromises();
@@ -473,7 +497,8 @@ describe('PersonImportView', () => {
     expect(wrapper?.find('[data-testid="import-progress-bar"]').isVisible()).toBe(true);
   });
 
-  test('it closes the layout card and navigates to person-management', () => {
+  test('it closes the layout card and navigates to person-management', async () => {
+    const { wrapper, router }: Setup = await setup();
     const push: MockInstance = vi.spyOn(router, 'push');
 
     wrapper
@@ -485,16 +510,17 @@ describe('PersonImportView', () => {
   });
 
   test('it resets the form for another upload', async () => {
+    const { wrapper, importStore, findRolleAutocomplete, getLernRolle }: Setup = await setup();
     const schuleAutocomplete: VueWrapper | undefined = wrapper
       ?.findComponent({ ref: 'schulFilter' })
       .findComponent({ ref: 'person-import-schule-select' });
-    const rolleAutocomplete: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
     const fileInput: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="file-input"] input');
     const mockFile: File = new File([''], 'personen.csv', { type: 'text/csv' });
 
     importStore.importProgress = 100;
     schuleAutocomplete?.setValue('Schule');
-    rolleAutocomplete?.setValue('SuS');
+    await rolleAutocomplete.setValue(getLernRolle());
     Object.defineProperty(fileInput?.element, 'files', {
       value: [mockFile],
     });
@@ -510,12 +536,11 @@ describe('PersonImportView', () => {
   });
 
   test('it resets the store and navigates when discarding', async () => {
+    const { wrapper, importStore, findRolleAutocomplete, getLernRolle }: Setup = await setup();
     const schuleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = wrapper
       ?.findComponent({ ref: 'schulFilter' })
       .findComponent({ ref: 'person-import-schule-select' });
-    const rolleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = wrapper?.findComponent({
-      ref: 'rolle-select',
-    });
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
     const fileInput: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="file-input"] input');
     const mockFile: File = new File([''], 'personen.csv', { type: 'text/csv' });
 
@@ -523,7 +548,7 @@ describe('PersonImportView', () => {
     importStore.uploadResponse = {} as ImportStore['uploadResponse'];
     importStore.importProgress = 100;
     schuleAutocomplete?.setValue('Schule');
-    rolleAutocomplete?.setValue('SuS');
+    await rolleAutocomplete.setValue(getLernRolle());
     Object.defineProperty(fileInput?.element, 'files', {
       value: [mockFile],
     });
@@ -544,25 +569,26 @@ describe('PersonImportView', () => {
   });
 
   test.each([['utf-8'], ['windows-1252']])('it reads files with %s encoding', async (encoding: string) => {
+    const { wrapper, importStore, schule, selectSchule, findRolleAutocomplete, getLernRolle }: Setup = await setup();
     // Setup test constants
     const totalImportDataItems: number = 1234;
 
     // Find components
-    const rolleAutocomplete: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
     const fileInput: DOMWrapper<Element> | undefined = wrapper?.find('[data-testid="file-input"] input');
 
     // Create mock file with specific encoding
-    const fileContent: ArrayBuffer | 'test' =
+    const fileContent: ArrayBuffer | string =
       encoding === 'windows-1252'
         ? new Uint8Array([0xc4, 0xd6, 0xdc]).buffer // ÄÖÜ in Windows-1252
-        : 'test';
+        : 'ÄÖÜ';
     const mockFile: File = new File([fileContent], 'personen.csv', {
       type: 'text/csv',
     });
 
     // Set form values
     await selectSchule(schule.id);
-    await rolleAutocomplete?.setValue('SuS');
+    await rolleAutocomplete.setValue(getLernRolle());
     Object.defineProperty(fileInput?.element, 'files', {
       value: [mockFile],
     });
@@ -572,23 +598,23 @@ describe('PersonImportView', () => {
     await nextTick();
 
     // Mock the upload function
-    const mockFunction: Mock = vi.fn(async () => {
-      importStore.importResponse = null;
-      importStore.uploadIsLoading = false;
-      importStore.importIsLoading = false;
-      importStore.errorCode = null;
-      importStore.importProgress = 0;
-      await nextTick();
-      importStore.uploadResponse = {
-        isValid: true,
-        importvorgangId: '7561564',
-        totalImportDataItems,
-        totalInvalidImportDataItems: 0,
-        invalidImportDataItems: [],
-      };
-    });
-    importStore.uploadPersonenImportFile = mockFunction;
-
+    const mockFunction: MockInstance<ImportStore['uploadPersonenImportFile']> = vi
+      .spyOn(importStore, 'uploadPersonenImportFile')
+      .mockImplementation(async () => {
+        importStore.importResponse = null;
+        importStore.uploadIsLoading = false;
+        importStore.importIsLoading = false;
+        importStore.errorCode = null;
+        importStore.importProgress = 0;
+        await nextTick();
+        importStore.uploadResponse = {
+          isValid: true,
+          importvorgangId: '7561564',
+          totalImportDataItems,
+          totalInvalidImportDataItems: 0,
+          invalidImportDataItems: [],
+        };
+      });
     // Submit form
     await wrapper?.find('[data-testid="person-import-form-submit-button"]').trigger('click');
     await flushPromises();
@@ -596,6 +622,20 @@ describe('PersonImportView', () => {
     // Wait for and verify mock function call
     await vi.waitUntil(() => mockFunction.mock.calls.length > 0, { timeout: 5000 });
     expect(mockFunction).toHaveBeenCalledOnce();
+    const [organisationId, rolleId, uploadedFile]: [string, string, File] = mockFunction.mock.calls[0]!;
+    expect(organisationId).toBe(schule.id);
+    expect(rolleId).toBe(getLernRolle().id);
+    expect(uploadedFile.name).toBe(mockFile.name);
+    expect(uploadedFile.type).toBe('text/csv;charset=utf-8');
+    const uploadedBytes: ArrayBuffer = await new Promise(
+      (resolve: (value: ArrayBuffer) => void, reject: (reason: Error) => void): void => {
+        const reader: FileReader = new FileReader();
+        reader.onload = (): void => resolve(reader.result as ArrayBuffer);
+        reader.onerror = (): void => reject(reader.error ?? new Error('Failed to read uploaded file'));
+        reader.readAsArrayBuffer(uploadedFile);
+      },
+    );
+    expect(Array.from(new Uint8Array(uploadedBytes))).toEqual(Array.from(new TextEncoder().encode('\uFEFFÄÖÜ')));
 
     // Verify success message
     await vi.waitUntil(() => wrapper?.find('[data-testid="person-upload-success-text"]').exists());
@@ -606,24 +646,24 @@ describe('PersonImportView', () => {
   });
 
   test('it clears selected rolle when clearSelectedRolle is called', async () => {
-    const rolleAutocomplete: VueWrapper | undefined = wrapper?.findComponent({ ref: 'rolle-select' });
-    rolleAutocomplete?.setValue('SuS');
+    const { rolleStore, findRolleAutocomplete }: Setup = await setup();
+    const rolleAutocomplete: VueWrapper = findRolleAutocomplete();
+    const selectedRolle: RolleWithServiceProvidersResponse = rolleStore.allRollen.find(
+      (rolle: RolleWithServiceProvidersResponse): boolean => rolle.rollenart === RollenArt.Lern,
+    )!;
+    await rolleAutocomplete.setValue(selectedRolle);
     await nextTick();
 
-    expect(rolleAutocomplete?.text()).toBe('SuS');
+    expect(rolleAutocomplete.text()).toContain(selectedRolle.name);
 
-    const clearButton: Element | null = document.body.querySelector('[data-testid="rolle-select"] i');
-    expect(clearButton).not.toBeNull();
-
-    if (clearButton) {
-      clearButton.dispatchEvent(new Event('click'));
-    }
+    rolleAutocomplete.vm.$emit('click:clear');
     await flushPromises();
 
-    expect(rolleAutocomplete?.attributes('value')).toBeUndefined();
+    expect(rolleAutocomplete.text()).not.toContain(selectedRolle.name);
   });
 
   test('it clears selected schule when clearSelectedSchule is called', async () => {
+    const { schule, selectSchule }: Setup = await setup();
     const schuleAutocomplete: ReturnType<VueWrapper['findComponent']> | undefined = await selectSchule(schule.id);
     await nextTick();
 
