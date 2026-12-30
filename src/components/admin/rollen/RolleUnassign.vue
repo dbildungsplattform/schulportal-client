@@ -196,7 +196,7 @@
               :block="mdAndDown"
               class="primary"
               data-testid="rolle-unassign-submit-button"
-              type="submit"
+              v-bind="{ type: 'submit' }"
               @click="handleRolleUnassign()"
             >
               {{ t('admin.rolle.bulkRollenzuordnung.unassignRolleZuordnung') }}

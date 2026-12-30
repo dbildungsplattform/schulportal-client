@@ -22,7 +22,7 @@
   <DialogLayout
     :model-value="isVisible"
     :title-id="titleId"
-    max-width="600px"
+    v-bind="{ 'max-width': '600px' }"
     @update:model-value="!$event && emit('close')"
   >
     <template #title>{{ props.header }}</template>

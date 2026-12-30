@@ -1,10 +1,10 @@
 <script setup lang="ts" generic="T">
-  import { ref, useId, type Ref } from 'vue';
-  import { useDisplay } from 'vuetify';
   import LayoutCard from '@/components/cards/LayoutCard.vue';
   import DialogLayout from '@/components/layout/DialogLayout.vue';
   import PrimaryButton from '@/components/ui/PrimaryButton.vue';
   import SecondaryButton from '@/components/ui/SecondaryButton.vue';
+  import { ref, useId, type Ref } from 'vue';
+  import { useDisplay } from 'vuetify';
 
   type Props<T> = {
     isDialogVisible: boolean;
@@ -117,7 +117,7 @@
     v-model="confirmCloseDialog"
     :title-id="closeConfirmationTitleId"
     hide-close-button
-    max-width="900"
+    v-bind="{ 'max-width': '900' }"
   >
     <template #title>{{ props.dialogTitle }}</template>
     <p class="text-error text-start">

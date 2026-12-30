@@ -326,7 +326,7 @@
               md="auto"
             >
               <PrimaryButton
-                :block="smAndDown"
+                v-bind="{ block: smAndDown }"
                 data-testid="organisationsbeziehungen-add-button"
                 @click="openSelector"
               >
@@ -350,7 +350,7 @@
             >
               <template #actions>
                 <SecondaryButton
-                  :disabled="selectedRelationships.length === 0 || organisationsbeziehungStore.loading"
+                  v-bind="{ disabled: selectedRelationships.length === 0 || organisationsbeziehungStore.loading }"
                   data-testid="organisationsbeziehungen-remove-button"
                   @click="showRemoveConfirmation = true"
                 >

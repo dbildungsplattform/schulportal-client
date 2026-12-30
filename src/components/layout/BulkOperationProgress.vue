@@ -56,7 +56,6 @@
     >
       <v-btn
         class="primary"
-        type="button"
         :data-testid="`${props.testIdBase}-finish`"
         @click="emit('finish')"
       >

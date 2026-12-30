@@ -1415,7 +1415,7 @@
     <DialogLayout
       :model-value="changePersonMetadataSuccessVisible"
       title-id="person-details-metadata-success-title"
-      max-width="600px"
+      v-bind="{ 'max-width': '600px' }"
       @update:model-value="!$event && closeChangePersonMetadataSuccessDialog()"
     >
       <template #title>{{ $t('admin.person.personalInfo') }}</template>
