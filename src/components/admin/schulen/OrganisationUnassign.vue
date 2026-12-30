@@ -129,7 +129,7 @@
               :disabled="bulkOperationStore.currentOperation?.isRunning"
               class="primary"
               data-testid="org-unassign-submit-button"
-              type="submit"
+              v-bind="{ type: 'submit' }"
               @click="handleOrgUnassign()"
             >
               {{ t('admin.person.bulkUnassignOrganisation.cancelZuordnung') }}

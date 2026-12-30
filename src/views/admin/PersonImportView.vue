@@ -10,6 +10,7 @@
   import SchulenFilter from '@/components/filter/SchulenFilter.vue';
   import FormRow from '@/components/form/FormRow.vue';
   import FormWrapper from '@/components/form/FormWrapper.vue';
+  import SuccessIcon from '@/components/icons/SuccessIcon.vue';
   import DialogLayout from '@/components/layout/DialogLayout.vue';
   import PrimaryButton from '@/components/ui/PrimaryButton.vue';
   import SecondaryButton from '@/components/ui/SecondaryButton.vue';
@@ -450,12 +451,7 @@
         <v-container>
           <v-row class="justify-center">
             <v-col cols="auto">
-              <v-icon
-                aria-hidden="true"
-                color="#1EAE9C"
-                icon="mdi-check-circle"
-                small
-              />
+              <SuccessIcon />
             </v-col>
           </v-row>
           <v-row class="justify-center">
@@ -589,12 +585,7 @@
           <v-container>
             <v-row class="justify-center">
               <v-col cols="auto">
-                <v-icon
-                  aria-hidden="true"
-                  color="#1EAE9C"
-                  icon="mdi-check-circle"
-                  small
-                />
+                <SuccessIcon />
               </v-col>
             </v-row>
             <v-row class="justify-center">
@@ -669,7 +660,7 @@
             <v-autocomplete
               id="rolle-select"
               ref="rolle-select"
-              v-bind="selectedRolleProps"
+              v-bind="{ ...selectedRolleProps, required: true }"
               v-model="selectedRolle"
               autocomplete="off"
               clearable
@@ -677,10 +668,9 @@
               density="compact"
               :items="lernRollen"
               item-value="value"
-              item-text="title"
+              item-title="title"
               :no-data-text="$t('noDataFound')"
               :placeholder="$t('admin.rolle.selectRolle')"
-              required="true"
               variant="outlined"
               @click:clear="clearSelectedRolle"
             />
@@ -695,13 +685,12 @@
           >
             <v-file-input
               v-model="selectedFile"
-              accept=".csv"
               data-testid="file-input"
               :label="$t('admin.import.selectOrDropFile')"
               prepend-icon=""
               prepend-inner-icon="mdi-paperclip"
               variant="outlined"
-              v-bind="selectedFilesProps"
+              v-bind="{ accept: '.csv', ...selectedFilesProps }"
             />
           </FormRow>
         </template>
@@ -790,7 +779,7 @@
       </SecondaryButton>
       <PrimaryButton
         data-testid="execute-import-button"
-        :disabled="importStore.importIsLoading"
+        v-bind="{ disabled: importStore.importIsLoading }"
         @click="executeImport()"
       >
         {{ $t('admin.import.executeImport') }}

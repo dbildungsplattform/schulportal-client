@@ -110,7 +110,7 @@
           class="primary"
           :data-testid="`${id}-submit-button`"
           :disabled="!canCommit || isLoading"
-          type="submit"
+          v-bind="{ type: 'submit' }"
         >
           {{ createButtonLabel }}
         </v-btn>

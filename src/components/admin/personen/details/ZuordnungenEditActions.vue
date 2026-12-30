@@ -42,7 +42,6 @@
     >
       <PersonenkontextDelete
         :error-code="personStore.errorCode"
-        :person="personStore.currentPerson"
         :disabled="props.selectedCount === 0 || props.isDeleteExternZuordnungDisabled"
         :disabled-tooltip-text="props.isDeleteExternZuordnungDisabled ? '' : undefined"
         :zuordnung-count="props.editableZuordnungenCount"

@@ -93,7 +93,7 @@
       >
         <v-row class="justify-center">
           <v-col
-            :id="confirmationId"
+            v-bind="{ id: confirmationId }"
             cols="12"
             class="text-body bold text-center"
             data-testid="person-bulk-lock-confirmation-text"

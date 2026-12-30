@@ -53,7 +53,7 @@
         hide-details
         :model-value="searchInput"
         :placeholder="$t('admin.searchResultTable')"
-        :title="$t('admin.organisation.beziehungen.searchHoverText')"
+        v-bind="{ title: $t('admin.organisation.beziehungen.searchHoverText') }"
         variant="outlined"
         @update:model-value="updateSearchInput"
       />

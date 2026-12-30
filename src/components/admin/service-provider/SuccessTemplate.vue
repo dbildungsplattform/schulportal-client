@@ -70,7 +70,6 @@
             :alt="item.alt"
             max-width="40"
             max-height="40"
-            contain
           />
         </template>
 
@@ -82,7 +81,6 @@
             :alt="item.alt"
             max-width="40"
             max-height="40"
-            contain
           />
         </template>
 

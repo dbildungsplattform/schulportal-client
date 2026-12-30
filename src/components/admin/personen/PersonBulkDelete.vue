@@ -120,7 +120,7 @@
               :disabled="bulkOperationStore.currentOperation?.isRunning"
               class="primary"
               data-testid="person-delete-submit-button"
-              type="submit"
+              v-bind="{ type: 'submit' }"
               @click="handleDeletePerson(Array.from(props.selectedPersonen.keys()))"
             >
               {{ $t('admin.person.deletePerson') }}

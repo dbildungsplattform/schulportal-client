@@ -312,7 +312,7 @@
           <v-container class="px-lg-16">
             <!-- Organisation, Rolle, Klasse zuordnen -->
             <PersonenkontextCreate
-              id="personenkontext-create"
+              v-bind="{ id: 'personenkontext-create' }"
               ref="personenkontext-create"
               v-model:selected-organisation="selectedOrganisation"
               v-model:selected-rolle="selectedRolle"
@@ -364,7 +364,7 @@
               :disabled="!canSubmitCreationForm || personenkontextStore.loading"
               class="primary"
               data-testid="zuordnung-creation-submit-button"
-              type="submit"
+              v-bind="{ type: 'submit' }"
             >
               {{ $t('person.addZuordnung') }}
             </v-btn>
@@ -390,7 +390,6 @@
               ref="klasse-change-form"
               v-model:selected-schule="selectedSchule"
               v-model:selected-new-klasse="selectedNewKlasse"
-              :is-edit-active="isEditActive"
               :readonly="true"
               :schulen="schulenForKlassenwechsel"
               :selected-schule-props="selectedSchuleProps"
@@ -413,7 +412,7 @@
                 class="primary"
                 data-testid="klasse-change-submit-button"
                 :disabled="isSubmitDisabled || organisationStore.loading"
-                type="submit"
+                v-bind="{ type: 'submit' }"
               >
                 {{ $t('transfer') }}
               </v-btn>
@@ -454,7 +453,7 @@
                 :disabled="!differentDateSelected"
                 class="primary"
                 data-testid="change-befristung-submit-button"
-                type="submit"
+                v-bind="{ type: 'submit' }"
               >
                 {{ $t('person.changeBefristung') }}
               </v-btn>

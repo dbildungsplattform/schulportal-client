@@ -142,7 +142,6 @@
             :rolleDialogMode="RolleDialogMode.UNASSIGN"
             :show-headline="false"
             :selected-organisation="selectedOrganisationFromFilter"
-            :initial-organisation="props.selectedOrganisationFromFilter"
             :rollen="rolleStore.rollenForPersonenkontextCreation"
             :selected-rolle-props="selectedRolleProps"
             v-model:selected-rolle="selectedRolle"

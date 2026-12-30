@@ -131,20 +131,18 @@
       <v-icon
         v-if="itslearningEnabled"
         class="ml-10"
-        :title="$t('admin.schule.retransmit')"
         data-testid="open-schule-itslearning-resync-dialog-icon"
         icon="mdi-reload"
         size="small"
-        v-bind="props"
+        v-bind="{ title: $t('admin.schule.retransmit'), ...props }"
       />
       <v-icon
         v-else
         class="ml-10"
-        :title="$t('admin.schule.enableNow')"
         data-testid="open-schule-itslearning-sync-dialog-icon"
         icon="mdi-power"
         size="small"
-        v-bind="props"
+        v-bind="{ title: $t('admin.schule.enableNow'), ...props }"
       />
     </template>
 

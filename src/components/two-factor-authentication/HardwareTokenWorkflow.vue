@@ -194,9 +194,8 @@
           density="compact"
           :disabled="false"
           :placeholder="t('admin.person.twoFactorAuthentication.serial')"
-          required="true"
           variant="outlined"
-          v-bind="selectedSeriennummerProps"
+          v-bind="{ required: true, ...selectedSeriennummerProps }"
         />
       </FormRow>
       <FormRow
@@ -214,9 +213,8 @@
           density="compact"
           :disabled="false"
           :placeholder="t('admin.person.twoFactorAuthentication.otpPlaceholder')"
-          required="true"
           variant="outlined"
-          v-bind="selectedOtpProps"
+          v-bind="{ required: true, ...selectedOtpProps }"
         />
       </FormRow>
     </FormWrapper>
@@ -229,7 +227,6 @@
       >
         <i18n-t
           keypath="admin.person.twoFactorAuthentication.errors.HARDWARE_TOKEN_SERVICE_FEHLER"
-          for="admin.person.twoFactorAuthentication.errors.iqshHelpdesk"
           tag="label"
         >
           <a

@@ -352,7 +352,6 @@
                     :hide-details="true"
                     :highlight-selection="true"
                     :selected-klassen="selectedKlassen"
-                    :total-klassen="totalKlassen"
                     :placeholder-text="t('admin.klasse.klassen')"
                     :administriert-von="administriertVonForKlassenFilter"
                     @update:selected-klassen="updateKlassenSelection"
@@ -390,7 +389,6 @@
           ref="resultTable"
           :current-page="searchFilterStore.klassenPage"
           data-testid="klasse-table"
-          :header="t('admin.klasse.management')"
           :items="finalKlassen || []"
           :loading="organisationStore.loading"
           :headers="headers"
@@ -439,7 +437,6 @@
           :schulname="klasseToDelete.schuleDetails ?? ''"
           :error-code="organisationStore.errorCode"
           :is-loading="organisationStore.loading"
-          :use-icon-activator="false"
           @on-delete-klasse="deleteKlasse"
           @on-close="handleKlasseDeleteCloseWrapper"
         />

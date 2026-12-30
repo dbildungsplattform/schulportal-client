@@ -273,11 +273,10 @@
     :multiple="Boolean(props.multiple)"
     :no-data-text="'noDataFound'"
     :placeholder="props.placeholderText ?? t('admin.schule.assignSchule')"
-    required="true"
     variant="outlined"
     @click:clear="organisationStore.resetOrganisationenFilter(props.storeKey)"
     @update:focused="handleFocusChange"
-    v-bind="selectedSchuleProps"
+    v-bind="{ required: true, ...selectedSchuleProps }"
     v-model="autocompleteSelection"
     v-model:search="searchInputSchulen"
     :hide-details

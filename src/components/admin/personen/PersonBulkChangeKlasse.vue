@@ -101,7 +101,7 @@
             >
               <label
                 for="bulk-change-klasse-select"
-                :required="true"
+                :data-required="true"
               >
                 {{ t('admin.person.bulkChangeKlasse.nextKlasse') }}
               </label>

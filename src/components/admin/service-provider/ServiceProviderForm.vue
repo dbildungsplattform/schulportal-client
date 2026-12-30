@@ -339,13 +339,12 @@
         >
           <v-text-field
             id="name-input"
-            v-bind="nameProps"
+            v-bind="{ ...nameProps, required: true }"
             v-model="name"
             autocomplete="off"
             data-testid="name-input"
             density="compact"
             :placeholder="$t('angebot.enterName')"
-            required
             variant="outlined"
           />
         </FormRow>
@@ -364,13 +363,12 @@
         >
           <v-text-field
             id="url-input"
-            v-bind="urlProps"
+            v-bind="{ ...urlProps, required: true }"
             v-model="url"
             autocomplete="off"
             data-testid="url-input"
             density="compact"
             :placeholder="$t('angebot.enterUrl')"
-            required
             variant="outlined"
           />
           <div class="d-flex justify-end">
@@ -413,9 +411,8 @@
           <!-- New SP: show selector (preselected when logoId is in initialValues) -->
           <LogoSelector
             v-else
-            id="logo-selector"
             v-model="logoId"
-            v-bind="logoIdProps"
+            v-bind="{ id: 'logo-selector', ...logoIdProps }"
             :readonly="false"
             data-testid="logo-selector"
           />
@@ -462,7 +459,7 @@
           <v-autocomplete
             :disabled="systemrecht !== RollenSystemRecht.AngeboteVerwalten"
             id="kategorie-select"
-            v-bind="kategorieProps"
+            v-bind="{ ...kategorieProps, required: true }"
             v-model="kategorie"
             autocomplete="off"
             clearable
@@ -473,7 +470,6 @@
             item-title="title"
             :no-data-text="$t('noDataFound')"
             :placeholder="$t('angebot.selectKategorie')"
-            required
             variant="outlined"
           />
         </FormRow>

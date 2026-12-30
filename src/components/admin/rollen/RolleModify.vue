@@ -361,7 +361,7 @@
             >
               <v-btn
                 :block="mdAndDown"
-                type="submit"
+                v-bind="{ type: 'submit' }"
                 class="primary"
                 :disabled="!canSubmit"
                 data-testid="rolle-modify-submit-button"
