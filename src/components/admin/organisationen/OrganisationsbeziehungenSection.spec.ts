@@ -34,6 +34,7 @@ type TestState = {
 };
 
 function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean = false, router?: Router): TestState {
+  document.body.innerHTML = '<div id="app"></div>';
   const store: OrganisationsbeziehungStore = useOrganisationsbeziehungStore();
   store.$reset();
   store.total = 90;
@@ -67,9 +68,10 @@ function setup(showDienststellennummerColumn: boolean = true, behoerde: boolean 
     organisationId: organisation.id,
     showDienststellennummerColumn,
   };
+  const attachTo: HTMLElement | string = document.getElementById('app') || '';
   const mountedWrapper: unknown = router
-    ? mount(RouterView, { attrs: props, global: { plugins: [router] } })
-    : mount(OrganisationsbeziehungenSection, { props });
+    ? mount(RouterView, { attachTo, attrs: props, global: { plugins: [router] } })
+    : mount(OrganisationsbeziehungenSection, { attachTo, props });
   const wrapper: VueWrapper = mountedWrapper as VueWrapper;
   async function openSection(): Promise<void> {
     await wrapper.get('[data-testid="organisationsbeziehungen-toggle-button"]').trigger('click');
