@@ -98,7 +98,7 @@ describe('OrganisationUnassign', () => {
 
     expect(unassignSpy).toHaveBeenCalledExactlyOnceWith(schule.id, [person.id]);
     expect(document.body.querySelector('[data-testid="person-bulk-error-layout-card"]')).toBeNull();
-    document.body.querySelector<HTMLButtonElement>('[data-testid="org-unassign-close-button"]')!.click();
+    document.body.querySelector<HTMLButtonElement>('[data-testid="org-unassign-finish"]')!.click();
     await flushPromises();
 
     expect(wrapper.emitted('update:dialogExit')).toEqual([[true]]);

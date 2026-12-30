@@ -93,7 +93,7 @@ describe('PersonBulkDelete', () => {
     };
     await flushPromises();
 
-    const successSelector: string = '[data-testid="person-delete-success-text"]';
+    const successSelector: string = '[data-testid="person-delete-success"]';
     expect(document.body.querySelector(successSelector)).toBeNull();
 
     bulkOperationStore.currentOperation = {
@@ -103,7 +103,7 @@ describe('PersonBulkDelete', () => {
       complete: true,
       successMessage: 'admin.person.deletePersonBulkSuccessMessage',
     };
-    await nextTick();
+    await flushPromises();
 
     expect(document.body.querySelector(successSelector)?.textContent?.trim()).toBe(
       'Die Benutzer wurden erfolgreich gelöscht.',
