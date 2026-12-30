@@ -11,6 +11,9 @@
   import FormRow from '@/components/form/FormRow.vue';
   import FormWrapper from '@/components/form/FormWrapper.vue';
   import SuccessIcon from '@/components/icons/SuccessIcon.vue';
+  import DialogLayout from '@/components/layout/DialogLayout.vue';
+  import PrimaryButton from '@/components/ui/PrimaryButton.vue';
+  import SecondaryButton from '@/components/ui/SecondaryButton.vue';
   import { useAutoselectedSchule } from '@/composables/useAutoselectedSchule';
   import { useOrganisationSelection } from '@/composables/useOrganisationSelection';
   import { ImportStore, useImportStore } from '@/stores/ImportStore';
@@ -27,7 +30,6 @@
     type RouteLocationNormalized,
     type Router,
   } from 'vue-router';
-  import { useDisplay } from 'vuetify';
   import { mixed, object, string } from 'yup';
 
   const importStore: ImportStore = useImportStore();
@@ -35,7 +37,6 @@
 
   const router: Router = useRouter();
   const { t }: Composer = useI18n({ useScope: 'global' });
-  const { smAndDown }: { smAndDown: Ref<boolean> } = useDisplay();
 
   const confirmationDialogVisible: Ref<boolean> = ref(false);
 
@@ -754,61 +755,37 @@
       </FormWrapper>
     </LayoutCard>
   </div>
-  <v-dialog
+  <DialogLayout
     v-model="confirmationDialogVisible"
-    persistent
+    title-id="person-import-confirmation-title"
+    hide-close-button
   >
-    <LayoutCard
+    <template #title>{{ $t('admin.person.import') }}</template>
+    <span
       v-if="confirmationDialogVisible"
-      :closable="false"
-      :header="$t('admin.person.import')"
+      data-testid="person-import-confirmation-text"
     >
-      <v-card-text>
-        <v-container>
-          <v-row class="text-body bold ml-2">
-            <v-col class="text-center">
-              <span data-testid="person-import-confirmation-text">
-                {{ $t('admin.import.confirmationText') }}
-              </span>
-            </v-col>
-          </v-row>
-        </v-container>
-      </v-card-text>
-      <v-card-actions class="justify-center">
-        <v-row class="justify-center">
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <v-btn
-              :block="smAndDown"
-              class="secondary"
-              data-testid="cancel-import-button"
-              @click="cancelImport()"
-            >
-              {{ $t('cancel') }}
-            </v-btn>
-          </v-col>
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <v-btn
-              :block="smAndDown"
-              class="primary"
-              data-testid="execute-import-button"
-              :disabled="importStore.importIsLoading"
-              @click="executeImport()"
-            >
-              {{ $t('admin.import.executeImport') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-actions>
-    </LayoutCard>
-  </v-dialog>
+      {{ $t('admin.import.confirmationText') }}
+    </span>
+    <template
+      v-if="confirmationDialogVisible"
+      #actions
+    >
+      <SecondaryButton
+        data-testid="cancel-import-button"
+        @click="cancelImport()"
+      >
+        {{ $t('cancel') }}
+      </SecondaryButton>
+      <PrimaryButton
+        data-testid="execute-import-button"
+        v-bind="{ disabled: importStore.importIsLoading }"
+        @click="executeImport()"
+      >
+        {{ $t('admin.import.executeImport') }}
+      </PrimaryButton>
+    </template>
+  </DialogLayout>
 </template>
 
 <style lang="scss" scoped>

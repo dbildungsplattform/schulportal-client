@@ -116,7 +116,7 @@ describe('RolleUnassign.vue', () => {
     await nextTick();
     expect(wrapper.findComponent({ name: 'PersonBulkError' }).exists()).toBe(false);
 
-    const closeButton: HTMLElement | null = document.body.querySelector('[data-testid="rolle-unassign-close-button"]');
+    const closeButton: HTMLElement | null = document.body.querySelector('[data-testid="rolle-unassign-finish"]');
     expect(closeButton).not.toBeNull();
     closeButton?.click();
     await nextTick();
@@ -184,7 +184,7 @@ describe('RolleUnassign.vue', () => {
     };
     await nextTick();
 
-    const progressBar: Element | null = document.body.querySelector('[data-testid="rolle-unassign-progressbar"]');
+    const progressBar: Element | null = document.body.querySelector('[data-testid="rolle-unassign-progress"]');
     expect(progressBar).not.toBeNull();
   });
 

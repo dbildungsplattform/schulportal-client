@@ -176,15 +176,13 @@ describe('PersonBulkChangeKlasse', () => {
       mountComponent();
       await nextTick();
 
-      const successMessageElement: Element = document.querySelector('[data-testid="bulk-change-klasse-success-text"]')!;
+      const successMessageElement: Element = document.querySelector('[data-testid="bulk-change-klasse-success"]')!;
       expect(successMessageElement).toBeNull();
 
-      const progressingNoticeElement: Element = document.querySelector(
-        '[data-testid="bulk-change-klasse-progressing-notice"]',
-      )!;
+      const progressingNoticeElement: Element = document.querySelector('[data-testid="bulk-change-klasse-notice"]')!;
       expect(progressingNoticeElement).not.toBeNull();
 
-      const progressBarElement: Element = document.querySelector('[data-testid="bulk-change-klasse-progressbar"]')!;
+      const progressBarElement: Element = document.querySelector('[data-testid="bulk-change-klasse-progress"]')!;
       expect(progressBarElement).not.toBeNull();
       expect(progressBarElement.textContent).toContain('50%');
     });
@@ -193,9 +191,7 @@ describe('PersonBulkChangeKlasse', () => {
       const wrapper: VueWrapper = mountComponent() as VueWrapper;
       await nextTick();
 
-      const successMessageElement: DOMWrapper<Element> = wrapper.find(
-        '[data-testid="bulk-change-klasse-success-text"]',
-      );
+      const successMessageElement: DOMWrapper<Element> = wrapper.find('[data-testid="bulk-change-klasse-success"]');
       expect(successMessageElement.exists()).toBe(false);
     });
   });
@@ -216,9 +212,7 @@ describe('PersonBulkChangeKlasse', () => {
       mountComponent();
       await nextTick();
 
-      const successMessageElement: Element = document.body.querySelector(
-        '[data-testid="bulk-change-klasse-success-text"]',
-      )!;
+      const successMessageElement: Element = document.body.querySelector('[data-testid="bulk-change-klasse-success"]')!;
       expect(successMessageElement).not.toBeNull();
     });
 
@@ -230,7 +224,7 @@ describe('PersonBulkChangeKlasse', () => {
 
       expect(spy).not.toHaveBeenCalled();
 
-      const button: Element = document.body.querySelector('[data-testid="bulk-change-klasse-close-button"]')!;
+      const button: Element = document.body.querySelector('[data-testid="bulk-change-klasse-finish"]')!;
       expect(button).not.toBeNull();
       button.dispatchEvent(new Event('click'));
       await flushPromises();

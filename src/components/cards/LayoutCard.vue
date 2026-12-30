@@ -1,7 +1,7 @@
 <script setup lang="ts">
   defineProps<{
     closable?: boolean;
-    header: string;
+    header?: string;
     padded?: boolean;
     showCloseText?: boolean;
     headlineTestId?: string;
@@ -30,7 +30,7 @@
           :data-testid="headlineTestId ?? 'layout-card-headline'"
           :title="headerHoverText"
         >
-          {{ header }}
+          <slot name="header">{{ header }}</slot>
         </h2>
       </v-col>
       <v-spacer v-if="closable" />
@@ -40,6 +40,7 @@
         class="text-right mr-md-3 mr-8"
       >
         <v-btn
+          :aria-label="$t('close')"
           class="hidden-sm-and-down"
           data-testid="close-layout-card-button"
           :ripple="false"

@@ -29,6 +29,18 @@
     data-testid="organisationsbeziehungen-filter"
   >
     <v-col
+      v-if="$slots['actions']"
+      class="d-flex align-center justify-start flex-wrap ga-3"
+      cols="12"
+      md="auto"
+    >
+      <slot name="actions" />
+    </v-col>
+    <v-spacer
+      v-if="$slots['actions']"
+      class="d-none d-md-flex"
+    />
+    <v-col
       cols="12"
       md="auto"
       class="organisationsbeziehungen-filter-column"

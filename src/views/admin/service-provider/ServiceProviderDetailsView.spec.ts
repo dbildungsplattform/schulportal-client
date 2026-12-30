@@ -61,9 +61,7 @@ async function mountComponent(): Promise<VueWrapper<InstanceType<typeof ServiceP
 }
 
 async function openRollenerweiterungenSection(): Promise<void> {
-  await wrapper
-    ?.find('[data-testid="open-schulspezifische-rollenerweiterungen-section-headline-button"]')
-    .trigger('click');
+  await wrapper?.find('[data-testid="schulspezifische-rollenerweiterungen-section-toggle-button"]').trigger('click');
   await nextTick();
 }
 

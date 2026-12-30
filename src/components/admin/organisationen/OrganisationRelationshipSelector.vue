@@ -2,6 +2,8 @@
   import SpshAlert from '@/components/alert/SpshAlert.vue';
   import BulkErrorDialog from '@/components/dialog/BulkErrorDialog.vue';
   import SearchField from '@/components/admin/SearchField.vue';
+  import BulkOperationProgress from '@/components/layout/BulkOperationProgress.vue';
+  import { useBlockNavigationWhile } from '@/composables/useBlockNavigationWhile';
   import {
     OrganisationsTyp,
     useOrganisationStore,
@@ -48,6 +50,8 @@
   }
 
   const isCreating: ComputedRef<boolean> = computed(() => organisationStore.relationshipBatch.isRunning);
+  useBlockNavigationWhile(isCreating);
+
   const isFinished: ComputedRef<boolean> = computed(() => organisationStore.relationshipBatch.isComplete);
   const errors: ComputedRef<RelationshipError[]> = computed(() =>
     organisationStore.relationshipBatch.failures.map(
@@ -325,62 +329,15 @@
           </v-col>
         </v-row>
       </template>
-      <template v-else>
-        <v-row
-          v-if="isCreating"
-          class="align-center justify-center"
-        >
-          <v-col cols="auto">
-            <v-icon
-              aria-hidden="true"
-              class="mr-2"
-              icon="mdi-alert-circle-outline"
-              size="small"
-            />
-            <span class="subtitle-2">{{ t('admin.doNotCloseBrowserNotice') }}</span>
-          </v-col>
-        </v-row>
-        <v-container
-          v-else-if="savedCount > 0"
-          data-testid="org-selector-success"
-        >
-          <v-row class="justify-center">
-            <v-col cols="auto">
-              <v-icon
-                color="success"
-                icon="mdi-check-circle"
-              />
-            </v-col>
-          </v-row>
-          <p class="mt-2 text-center bold">
-            {{ t('admin.organisation.relationshipsCreatedSuccessfully', savedCount) }}
-          </p>
-        </v-container>
-        <v-progress-linear
-          :model-value="progress"
-          color="primary"
-          height="25"
-          data-testid="org-selector-progress"
-        >
-          <template #default="{ value }">
-            <strong class="text-white">{{ Math.ceil(value) }}%</strong>
-          </template>
-        </v-progress-linear>
-        <v-row
-          v-if="isFinished"
-          class="justify-center my-4"
-        >
-          <v-col cols="auto">
-            <v-btn
-              class="primary"
-              data-testid="org-selector-finish-button"
-              @click="closeComponent"
-            >
-              {{ t('close') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-      </template>
+      <BulkOperationProgress
+        v-else
+        :title="t('admin.organisation.addRelationship')"
+        :is-running="isCreating"
+        :progress="progress"
+        :success-message="savedCount > 0 ? t('admin.organisation.relationshipsCreatedSuccessfully', savedCount) : null"
+        test-id-base="org-selector"
+        @finish="closeComponent"
+      />
     </v-container>
     <BulkErrorDialog
       v-if="showErrorDialog"

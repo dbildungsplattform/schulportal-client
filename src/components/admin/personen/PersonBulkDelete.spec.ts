@@ -64,7 +64,7 @@ describe('PersonBulkDelete', () => {
     await nextTick();
     const confirmation: Element | null = document.body.querySelector('[data-testid="person-delete-confirmation-text"]');
     const submitButton: Element | null = document.body.querySelector('[data-testid="person-delete-submit-button"]');
-    const success: Element | null = document.body.querySelector('[data-testid="person-delete-success-text"]');
+    const success: Element | null = document.body.querySelector('[data-testid="person-delete-success"]');
 
     await nextTick();
     await nextTick();
@@ -93,7 +93,7 @@ describe('PersonBulkDelete', () => {
     };
     await flushPromises();
 
-    const successSelector: string = '[data-testid="person-delete-success-text"]';
+    const successSelector: string = '[data-testid="person-delete-success"]';
     expect(document.body.querySelector(successSelector)).toBeNull();
 
     bulkOperationStore.currentOperation = {
@@ -103,7 +103,7 @@ describe('PersonBulkDelete', () => {
       complete: true,
       successMessage: 'admin.person.deletePersonBulkSuccessMessage',
     };
-    await nextTick();
+    await flushPromises();
 
     expect(document.body.querySelector(successSelector)?.textContent?.trim()).toBe(
       'Die Benutzer wurden erfolgreich gelöscht.',
@@ -123,7 +123,7 @@ describe('PersonBulkDelete', () => {
     await nextTick();
     const confirmation: Element | null = document.body.querySelector('[data-testid="person-delete-confirmation-text"]');
     const submitButton: Element | null = document.body.querySelector('[data-testid="person-delete-submit-button"]');
-    const success: Element | null = document.body.querySelector('[data-testid="person-delete-success-text"]');
+    const success: Element | null = document.body.querySelector('[data-testid="person-delete-success"]');
 
     await nextTick();
     await nextTick();

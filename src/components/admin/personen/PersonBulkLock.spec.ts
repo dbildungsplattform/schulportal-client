@@ -141,7 +141,7 @@ describe('PersonBulkLock', (): void => {
 
       expect(document.body.textContent).toContain('Die Benutzer wurden erfolgreich gesperrt.');
       const resetState: MockInstance = vi.spyOn(store, 'resetState');
-      await click('person-bulk-lock-close-button');
+      await click('person-bulk-lock-finish');
       expect(wrapper.emitted('update:dialogExit')).toEqual([[true]]);
       expect(resetState).toHaveBeenCalledOnce();
     });
@@ -162,7 +162,7 @@ describe('PersonBulkLock', (): void => {
       await nextTick();
       expect(document.body.textContent).toContain('Die Benutzer wurden erfolgreich entsperrt.');
       const resetState: MockInstance = vi.spyOn(store, 'resetState');
-      await click('person-bulk-lock-close-button');
+      await click('person-bulk-lock-finish');
       expect(wrapper.emitted('update:dialogExit')).toEqual([[true]]);
       expect(resetState).toHaveBeenCalledOnce();
     });
